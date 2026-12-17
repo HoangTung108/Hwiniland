@@ -80,6 +80,18 @@ pub fn screen_state(windows: &[AppWindow], screen: RectI) -> (bool, bool) {
     (front.is_some_and(fills), windows.iter().any(|w| w.zoomed || fills(w) || snapped_under_island(w, screen)))
 }
 
+/// Island mode follows the front app, not maximized windows behind it.
+/// Keep screen_state unchanged for monitor selection and dock policy.
+pub fn island_screen_state(windows: &[AppWindow], screen: RectI) -> (bool, bool) {
+    let fills = |w: &AppWindow| is_fullscreen(w.rect, screen, &w.class) && (!w.zoomed || !w.framed);
+    let front = windows.iter().take_while(|w| !is_desktop(&w.class))
+        .find(|w| !w.topmost || fills(w));
+    match front {
+        Some(w) => (fills(w), w.zoomed),
+        None => (false, false),
+    }
+}
+
 /// True when an app intersects the closed island's visible footprint.
 pub fn overlaps_island(windows: &[AppWindow], island: RectI) -> bool {
     windows.iter().take_while(|w| !is_desktop(&w.class)).any(|w| {
@@ -291,6 +303,19 @@ mod tests {
         assert_eq!(screen_state(&[small.clone(), max], SCREEN), (false, true));
         assert_eq!(screen_state(&[small], SCREEN), (false, false));
         assert_eq!(screen_state(&[], SCREEN), (false, false));
+    }
+
+    #[test]
+    fn island_restores_when_front_app_is_no_longer_maximized() {
+        let max = app(SCREEN, true);
+        let small = app(RectI { left: 400, top: 200, right: 900, bottom: 600 }, false);
+        let desktop = AppWindow { class: "Progman".into(), ..app(SCREEN, false) };
+        assert_eq!(island_screen_state(&[max.clone()], SCREEN), (false, true));
+        assert_eq!(island_screen_state(&[small.clone(), max.clone()], SCREEN), (false, false));
+        assert_eq!(island_screen_state(&[desktop, max], SCREEN), (false, false));
+        assert_eq!(island_screen_state(&[small], SCREEN), (false, false));
+        assert_eq!(island_screen_state(&[], SCREEN), (false, false));
+        assert_eq!(island_screen_state(&[app(SCREEN, false)], SCREEN), (true, false));
     }
 
     #[test]

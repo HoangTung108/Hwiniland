@@ -62,6 +62,8 @@ impl RectF {
 pub enum SizeClass {
     /// A thin line at the very top edge (a maximized window is underneath).
     Slim,
+    MicroMusic,
+    MicroNotification,
     /// Closed with nothing going on: just the time and the day.
     Idle,
     Collapsed,
@@ -71,14 +73,15 @@ pub enum SizeClass {
     Level,
     /// A brief popup with two lines of text (a notification).
     Popup,
+    Notification,
     Expanded,
 }
 
 impl SizeClass {
-    pub const ALL: [SizeClass; 7] = [SizeClass::Slim, SizeClass::Idle, SizeClass::Collapsed, SizeClass::Music, SizeClass::Level, SizeClass::Popup, SizeClass::Expanded];
+    pub const ALL: [SizeClass; 10] = [SizeClass::Slim, SizeClass::MicroMusic, SizeClass::MicroNotification, SizeClass::Idle, SizeClass::Collapsed, SizeClass::Music, SizeClass::Level, SizeClass::Popup, SizeClass::Notification, SizeClass::Expanded];
 
     pub fn is_popup(self) -> bool {
-        matches!(self, SizeClass::Level | SizeClass::Popup)
+        matches!(self, SizeClass::Level | SizeClass::Popup | SizeClass::Notification | SizeClass::MicroNotification)
     }
 }
 
@@ -99,10 +102,12 @@ pub const SLIM_H_MAX: f32 = 12.0;
 /// Island size in DIPs for a state.
 pub fn island_size_dip(cfg: &IslandCfg, size: SizeClass) -> (f32, f32) {
     match size {
-        SizeClass::Slim => (cfg.slim_w, cfg.slim_h.clamp(SLIM_H_MIN, SLIM_H_MAX)),
+        SizeClass::Slim => (144.0, 18.0),
+        SizeClass::MicroMusic | SizeClass::MicroNotification => (440.0, 18.0),
         SizeClass::Idle => ((IDLE_WIDTH + 2.0 * shoulder_dip(cfg, size)).max(cfg.collapsed_w).min(COMPACT_MAX_W), IDLE_HEIGHT),
         SizeClass::Collapsed => (cfg.collapsed_w, cfg.collapsed_h),
-        SizeClass::Music => (390.0_f32.max(island_size_dip(cfg, SizeClass::Idle).0), 64.0),
+        SizeClass::Notification => island_size_dip(cfg, SizeClass::Music),
+        SizeClass::Music => (500.0_f32.max(island_size_dip(cfg, SizeClass::Idle).0), 44.0),
         SizeClass::Level | SizeClass::Popup => {
             let (w, h) = if size == SizeClass::Level { LEVEL_SIZE } else { POPUP_SIZE };
             ((w + 2.0 * shoulder_dip(cfg, size)).min(cfg.expanded_w), h)
@@ -117,7 +122,7 @@ pub fn island_rect(monitor: RectI, scale: f32, cfg: &IslandCfg, size: SizeClass)
     let w = (w_dip * scale).round() as i32;
     let h = (h_dip * scale).round() as i32;
     let top = match (cfg.shape, size) {
-        (_, SizeClass::Slim) | (Shape::Hanging, _) => monitor.top,
+        (_, SizeClass::Slim | SizeClass::MicroMusic | SizeClass::MicroNotification) | (Shape::Hanging, _) => monitor.top,
         (Shape::Floating, _) => monitor.top + (cfg.top_offset * scale).round() as i32,
     };
     let left = monitor.left + (monitor.width() - w) / 2;
@@ -168,7 +173,7 @@ pub const SHOULDER_DIP: f32 = 12.0;
 /// as the slim line (too thin to carry a curve).
 pub fn shoulder_dip(cfg: &IslandCfg, size: SizeClass) -> f32 {
     match (cfg.shape, size) {
-        (Shape::Hanging, SizeClass::Slim) | (Shape::Floating, _) => 0.0,
+        (Shape::Hanging, SizeClass::Slim | SizeClass::MicroMusic | SizeClass::MicroNotification) | (Shape::Floating, _) => 0.0,
         (Shape::Hanging, _) => SHOULDER_DIP,
     }
 }
@@ -177,7 +182,8 @@ pub fn shoulder_dip(cfg: &IslandCfg, size: SizeClass) -> f32 {
 pub fn corner_radius(cfg: &IslandCfg, size: SizeClass, scale: f32) -> f32 {
     let (_, h) = island_size_dip(cfg, size);
     let r = match size {
-        SizeClass::Slim | SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music => cfg.radius_collapsed,
+        SizeClass::Slim | SizeClass::MicroMusic | SizeClass::MicroNotification => h / 2.0,
+        SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Notification => cfg.radius_collapsed,
         SizeClass::Level | SizeClass::Popup | SizeClass::Expanded => cfg.radius_expanded,
     };
     r.min(h / 2.0) * scale
@@ -205,11 +211,11 @@ mod tests {
     use crate::config::{IslandCfg, Shape};
 
     #[test]
-    fn the_thin_line_is_never_thinner_than_two_or_thicker_than_twelve() {
+    fn time_drop_has_fixed_height() {
         let with = |slim_h| IslandCfg { slim_h, ..IslandCfg::default() };
-        assert_eq!(island_size_dip(&with(0.5), SizeClass::Slim).1, 2.0);
-        assert_eq!(island_size_dip(&with(3.0), SizeClass::Slim).1, 3.0);
-        assert_eq!(island_size_dip(&with(40.0), SizeClass::Slim).1, 12.0);
+        assert_eq!(island_size_dip(&with(0.5), SizeClass::Slim).1, 18.0);
+        assert_eq!(island_size_dip(&with(3.0), SizeClass::Slim).1, 18.0);
+        assert_eq!(island_size_dip(&with(40.0), SizeClass::Slim).1, 18.0);
     }
 
     #[test]
@@ -258,8 +264,8 @@ mod tests {
         let m = RectI { left: 0, top: 0, right: 1920, bottom: 1080 };
         let cfg = IslandCfg::default();
         let r = island_rect(m, 1.25, &cfg, SizeClass::Slim);
-        assert_eq!((r.width(), r.height(), r.top), (150, 8, 0));
-        assert_eq!(corner_radius(&cfg, SizeClass::Slim, 1.25), 3.75);
+        assert_eq!((r.width(), r.height(), r.top), (180, 23, 0));
+        assert_eq!(corner_radius(&cfg, SizeClass::Slim, 1.25), 11.25);
     }
 
     #[test]
@@ -285,9 +291,9 @@ mod tests {
     #[test]
     fn the_closed_island_with_a_song_title_is_wider_but_never_wider_than_open() {
         let cfg = IslandCfg::default();
-        assert_eq!(island_size_dip(&cfg, SizeClass::Music), (390.0, 64.0));
+        assert_eq!(island_size_dip(&cfg, SizeClass::Music), (500.0, 44.0));
         let narrow = IslandCfg { expanded_w: OPEN_WIDTH_MIN, collapsed_w: 500.0, ..cfg.clone() };
-        assert_eq!(island_size_dip(&narrow, SizeClass::Music).0, 390.0);
+        assert_eq!(island_size_dip(&narrow, SizeClass::Music).0, 500.0);
         assert_eq!(corner_radius(&cfg, SizeClass::Music, 1.0), corner_radius(&cfg, SizeClass::Collapsed, 1.0));
     }
 
@@ -365,4 +371,23 @@ mod tests {
         let width = |w| island_size_dip(&IslandCfg { expanded_w: w, ..IslandCfg::default() }, SizeClass::Expanded).0;
         assert_eq!((width(440.0), width(560.0), width(800.0)), (OPEN_WIDTH_MIN, 560.0, 800.0));
     }
+}
+
+#[cfg(test)]
+#[test]
+fn notification_matches_music_geometry() {
+    let cfg = IslandCfg::default();
+    assert_eq!(island_size_dip(&cfg, SizeClass::Notification), island_size_dip(&cfg, SizeClass::Music));
+    assert!(SizeClass::Notification.is_popup());
+}
+
+#[test]
+fn micro_states_keep_the_same_height() {
+    let cfg = IslandCfg::default();
+    for size in [SizeClass::MicroMusic, SizeClass::MicroNotification] {
+        assert_eq!(island_size_dip(&cfg, size), (440.0, 18.0));
+        assert_eq!(shoulder_dip(&cfg, size), 0.0);
+    }
+    assert!(SizeClass::MicroNotification.is_popup());
+    assert!(!SizeClass::MicroMusic.is_popup());
 }

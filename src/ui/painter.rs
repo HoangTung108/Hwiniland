@@ -40,6 +40,8 @@ struct RhythmMeter {
     sampled: Option<u64>,
     target: f32,
     level: f32,
+    history: [f32; 16],
+    cursor: usize,
 }
 thread_local! { static RHYTHM: RefCell<RhythmMeter> = RefCell::new(RhythmMeter::default()); }
 
@@ -47,7 +49,7 @@ pub(crate) fn reset_music_wave() {
     RHYTHM.with(|m| *m.borrow_mut() = RhythmMeter::default());
 }
 
-fn rhythm_level(now: u64) -> f32 {
+fn rhythm_level(now: u64) -> (f32, [f32; 16]) {
     RHYTHM.with(|cell| {
         let mut m = cell.borrow_mut();
         if m.refreshed.is_none_or(|at| now.saturating_sub(at) >= 5000) {
@@ -62,11 +64,14 @@ fn rhythm_level(now: u64) -> f32 {
         if m.sampled.is_none_or(|at| now.saturating_sub(at) >= 80) {
             m.target = m.meter.as_ref().and_then(|v| unsafe { v.GetPeakValue().ok() })
                 .filter(|v| v.is_finite()).unwrap_or(0.0).clamp(0.0, 1.0).sqrt();
+            let slot = m.cursor;
+            m.history[slot] = m.target;
+            m.cursor = (slot + 1) % 16;
             m.sampled = Some(now);
         }
         let k = if m.target > m.level { 0.45 } else { 0.18 };
         m.level += (m.target - m.level) * k;
-        m.level
+        (m.level, std::array::from_fn(|i| m.history[(m.cursor + i) % 16]))
     })
 }
 
@@ -595,19 +600,22 @@ impl Painter<'_> {
         if w <= 0.0 { return; }
         let width = (r.h * 0.27).min(1.6);
         let now = unsafe { windows::Win32::System::SystemInformation::GetTickCount64() };
-        let level = if playing { rhythm_level(now) } else { 0.0 };
-        let amplitude = if playing { (r.h - width) * (0.13 + 0.20 * level) } else { 0.0 };
+        let (level, history) = if playing { rhythm_level(now) } else { (0.0, [0.0; 16]) };
+        let amplitude = if playing { (r.h - width) * (0.16 + 0.28 * level) } else { 0.0 };
         let travel = (now % 1800) as f32 / 1800.0 * std::f32::consts::TAU;
         // Fixed stack storage, bounded tessellation; no per-frame Vec allocation.
-        let mut pts = [Vector2 { x: 0.0, y: 0.0 }; 97];
-        let n = ((w / 3.5).ceil() as usize).clamp(1, 96);
-        let period = (r.w / 7.0).clamp(24.0, 58.0);
+        let mut pts = [Vector2 { x: 0.0, y: 0.0 }; 193];
+        let n = ((w / 2.5).ceil() as usize).clamp(1, 192);
+        let period = (r.w / 19.0).clamp(16.0, 32.0);
         for (i, point) in pts[..=n].iter_mut().enumerate() {
             let x = w * i as f32 / n as f32;
             let phase = x / period * std::f32::consts::TAU;
-            let envelope = 0.78 + 0.22 * (phase * 0.37).cos();
+            let band = (x / r.w * 15.0).clamp(0.0, 15.0);
+            let lo = band.floor() as usize;
+            let local = history[lo] + (history[(lo + 1).min(15)] - history[lo]) * band.fract();
+            let envelope = 0.40 + 0.60 * local;
             let taper = (x / 8.0).min(1.0) * ((w - x) / 8.0).min(1.0);
-            *point = Vector2 { x: r.x + x, y: cy - amplitude * (phase - travel).sin() * envelope * taper };
+            *point = Vector2 { x: r.x + x, y: cy - amplitude * ((phase - travel).sin() * 0.82 + (phase * 2.0 - travel * 2.0).sin() * 0.18) * envelope * taper };
         }
         self.push_clip(RectF { w, ..r });
         self.stroke(&pts[..=n], width, accent);

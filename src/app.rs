@@ -109,6 +109,9 @@ const IDLE_MIN_SCALE: f32 = 0.82;
 const DRAG_START_DIP: f32 = 6.0;
 /// Live activity on the closed island: art at the left, bars at the right (DIP).
 const LIVE_ART: f32 = 22.0;
+const STATUS_HEADER_H: f32 = 34.0;
+const MINI_WAVE_H: f32 = 9.0;
+fn over_tabs(y: f32) -> bool { (STATUS_HEADER_H..STATUS_HEADER_H + TAB_ROW_HEIGHT).contains(&y) }
 const LIVE_BARS_W: f32 = 19.5;
 const LIVE_BARS_H: f32 = 14.0;
 const LIVE_PAD: f32 = 7.0;
@@ -236,7 +239,7 @@ fn needs_redraw(size: SizeClass, changed: bool, before: Option<crate::config::Rg
 }
 
 fn shape_of(island: &crate::config::IslandCfg, size: SizeClass, scale: f32) -> (f32, Option<crate::render::shoulder::Edge>, f32) {
-    let hang = island.shape == crate::config::Shape::Hanging || size == SizeClass::Slim;
+    let hang = island.shape == crate::config::Shape::Hanging || matches!(size, SizeClass::Slim | SizeClass::MicroMusic | SizeClass::MicroNotification);
     let edge = hang.then_some(crate::render::shoulder::Edge::Top);
     (corner_radius(island, size, scale), edge, crate::layout::shoulder_dip(island, size) * scale)
 }
@@ -264,6 +267,22 @@ fn live_middle(size: SizeClass, clock: bool) -> LiveMiddle {
         (_, true) => LiveMiddle::Clock,
         (_, false) => LiveMiddle::Empty,
     }
+}
+
+/// Keep status and media in separate horizontal lanes, with no shared pixels.
+fn mini_lanes(full: RectF) -> (RectF, RectF) {
+    let status_w = (full.w * 0.46).max(0.0);
+    let gap = 6.0_f32.min((full.w - status_w).max(0.0));
+    (RectF { w: status_w, ..full }, RectF { x: full.x + status_w + gap, w: (full.w - status_w - gap).max(0.0), ..full })
+}
+
+#[test]
+fn mini_lanes_do_not_overlap() {
+    let full = RectF { x: 12.0, y: 0.0, w: 476.0, h: 44.0 };
+    let (status, media) = mini_lanes(full);
+    assert!(status.x + status.w < media.x);
+    assert!((media.x + media.w - full.x - full.w).abs() < 0.01);
+    assert_eq!(media.h, full.h);
 }
 
 /// Between the cover and the moving bars: where the song's title goes.
@@ -317,7 +336,7 @@ fn draw_live_title(p: &mut Painter, area: RectF, l: &crate::panels::Live, theme:
 
 fn paint_marquee(p: &mut Painter, theme: &crate::config::Theme, state: &MiniMarquee) {
     let area = state.area;
-    let text_h = (area.h - if state.progress.is_some() { 5.0 } else { 0.0 }).max(0.0);
+    let text_h = (area.h - if state.progress.is_some() { MINI_WAVE_H + 1.0 } else { 0.0 }).max(0.0);
     let title = TextStyle { size: 12.0, weight: 600, color: theme.text, ..TextStyle::default() };
     let row = if state.artist.is_empty() { RectF { y: area.y, h: text_h, ..area } }
         else { RectF { y: area.y, h: text_h * 0.55, ..area } };
@@ -444,7 +463,10 @@ fn draw_compact_info(p: &mut Painter, area: RectF, theme: &crate::config::Theme,
     if short_date { dw = measure(p, &date, &date_style); }
     if tw + dw + gap + weather_width > room { dw = 0.0; }
     let total = tw + if dw > 0.0 { gap + dw } else { 0.0 } + weather_width;
-    let x = area.x + ((area.w - total) / 2.0).max(0.0);
+    let spare = (room - total).max(0.0);
+    let extra_gap = if dw > 0.0 && show_weather { spare / 2.0 } else { 0.0 };
+    let x = if extra_gap > 0.0 { area.x + 4.0 } else { area.x + ((area.w - total) / 2.0).max(0.0) };
+    let gap = gap + extra_gap;
     let y = area.y;
     p.push_clip(area);
     p.text(&time, RectF { x, y, w: tw, h }, &clock_style);
@@ -488,7 +510,7 @@ fn draw_activity_progress(p: &mut Painter, area: RectF, value: f32, color: crate
 
 fn draw_mini_music_progress(p: &mut Painter, area: RectF, value: f32) {
     if area.w > 0.0 && area.h >= 12.0 {
-        p.music_progress(RectF { y: area.y + area.h - 4.0, h: 4.0, ..area }, value, true);
+        p.music_progress(RectF { y: area.y + area.h - MINI_WAVE_H, h: MINI_WAVE_H, ..area }, value, true);
     }
 }
 
@@ -884,11 +906,14 @@ impl App {
     /// none is left, returns to the closed island (or opens it if hovered).
     fn show_current_popup(&mut self) {
         let now = Self::now_ms();
+        let was_notification = matches!(self.size, SizeClass::Notification | SizeClass::MicroNotification);
         let current = self.popups.current(now);
         // A notification can be clicked to open its app; the rest let
         // clicks through to what is under them.
         let clickable = matches!(current, Some(PopupKind::Notification { .. } | PopupKind::Volume { .. }));
-        let showing = current.map(PopupKind::size);
+        let showing = current.map(PopupKind::size).map(|size| {
+            if size == SizeClass::Notification && self.presence == Presence::Slim { SizeClass::MicroNotification } else { size }
+        });
         if self.size != SizeClass::Expanded {
             overlay::set_click_through(self.hwnd(), !clickable || self.presence == Presence::Hidden);
         }
@@ -902,7 +927,7 @@ impl App {
                 return;
             }
             if self.size.is_popup() {
-                if self.cursor_inside() {
+                if !was_notification && self.cursor_inside() {
                     self.expand();
                 } else {
                     self.close_popup();
@@ -925,6 +950,9 @@ impl App {
         } else {
             self.redraw();
         }
+        if matches!(size, SizeClass::Notification | SizeClass::MicroNotification) {
+            overlay::set_click_through(self.hwnd(), self.presence == Presence::Hidden);
+        }
         if self.presence == Presence::Hidden && self.popups.showing_notification() {
             self.come_to_front();
             self.apply_visibility();
@@ -939,9 +967,14 @@ impl App {
 
     /// Back to the closed island from a popup.
     fn close_popup(&mut self) {
+        let was_notification = matches!(self.size, SizeClass::Notification | SizeClass::MicroNotification);
         let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
         if let Err(e) = self.place(self.rest_size(), true) {
             log::debug(&format!("popup close failed: {e}"));
+        } else if was_notification {
+            self.dwell.block_until_leave();
+            self.redraw();
+            let _ = self.visual.fade_content(1.0, FADE_IN_MS, FADE_IN_DELAY_MS);
         }
     }
 
@@ -956,7 +989,7 @@ impl App {
 
     /// The size the island takes while closed.
     fn rest_size(&self) -> SizeClass {
-        if self.presence == Presence::Slim { SizeClass::Slim } else if self.is_live() { SizeClass::Music } else { SizeClass::Idle }
+        if self.presence == Presence::Slim { if self.is_live() { SizeClass::MicroMusic } else { SizeClass::Slim } } else if self.is_live() { SizeClass::Music } else { SizeClass::Idle }
     }
 
     /// Whether music started or ended while closed, for another size, or to
@@ -964,7 +997,7 @@ impl App {
     fn rest_changed(&self) -> bool {
         let closed = self.size != SizeClass::Expanded && !self.size.is_popup();
         let rest = self.rest_size();
-        let seen = !unseen(rest, self.is_live(), self.cfg.current.island.idle);
+        let seen = self.presence == Presence::Slim || !unseen(rest, self.is_live(), self.cfg.current.island.idle);
         closed && !self.paused && self.presence != Presence::Hidden && (self.size != rest || self.visual.is_seen() != seen)
     }
 
@@ -998,7 +1031,7 @@ impl App {
         let area = self.island_area();
         let target = island_rect(area, scale, island, size);
         let (radius, hang, shoulder) = shape_of(island, size, scale);
-        let seen = !unseen(size, self.is_live(), island.idle);
+        let seen = self.presence == Presence::Slim || !unseen(size, self.is_live(), island.idle);
         let tsize = Vector2 { x: target.width() as f32, y: target.height() as f32 };
         let frame = frame_rect(area, scale, island);
         let moved = self.window_rect != frame;
@@ -1010,9 +1043,11 @@ impl App {
         let offset = Vector2 { x: (target.left - frame.left) as f32, y: (target.top - frame.top) as f32 };
         self.visual.set_shape(tsize, offset, radius, hang, shoulder, animate && !moved)?;
         self.visual.set_seen(seen, animate && !moved)?;
-        let mini = matches!(size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music);
+        let mini = matches!(size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Notification);
         self.visual.set_mini_transparent(mini, animate && !moved)?;
-        if mini || size == SizeClass::Slim {
+        if matches!(size, SizeClass::Notification | SizeClass::MicroNotification) {
+            overlay::set_click_through(self.hwnd(), self.presence == Presence::Hidden);
+        } else if mini || matches!(size, SizeClass::Slim | SizeClass::MicroMusic) {
             overlay::set_click_through(self.hwnd(), true);
         }
         self.size = size;
@@ -1028,17 +1063,13 @@ impl App {
         let screen = self.monitor.rect;
         if self.fullscreen_reveal { return screen; }
         let clear = (BAR_CLEAR_DIP * self.monitor.scale).round() as i32;
-        crate::layout::island_space(screen, crate::monitors::work_area(screen), clear, self.cfg.current.island.reserve)
+        crate::layout::island_space(screen, crate::monitors::work_area(screen), clear, self.reserved.is_some())
     }
 
     /// Has Windows keep the strip above the closed island free, or stop (#28).
     fn keep_room(&mut self) {
-        let island = &self.cfg.current.island;
-        let want = (island.reserve && !self.paused && self.presence != Presence::Hidden && !self.fullscreen_reveal).then(|| crate::layout::reserved_strip(self.monitor.rect, self.monitor.scale, island));
-        self.reserved = taskbar::appbar::apply(self.hwnd(), taskbar::geometry::Side::Top, self.reserved, want);
-        if want.is_some() && self.reserved.is_none() {
-            log::debug("island: Windows wouldn't keep room for it");
-        }
+        // Liquid Drop never reserves a screen-wide strip.
+        self.reserved = taskbar::appbar::apply(self.hwnd(), taskbar::geometry::Side::Top, self.reserved, None);
     }
 
     /// A bar came, went or moved: the island goes below it, or back up.
@@ -1125,12 +1156,9 @@ impl App {
             match size {
                 SizeClass::Expanded => {
                     p.keep_shapes();
-                    // Keep tabs at the top so pointer, wheel and touch coordinates agree.
-                    let footer = RectF { x: full.x + 12.0, y: full.y + full.h - 22.0, w: (full.w - 24.0).max(1.0), h: 20.0 };
-                    let ink = theme.text;
-                    p.round_rect(footer, 8.0, crate::config::Rgba(ink.0, ink.1, ink.2, 0x0C));
-                    draw_compact_info(p, footer, &theme, None, weather.as_ref());
-                    let full = RectF { h: full.h - 22.0, ..full };
+                    let header = RectF { x: full.x + 12.0, y: full.y, w: (full.w - 24.0).max(1.0), h: STATUS_HEADER_H };
+                    draw_compact_info(p, header, &theme, None, weather.as_ref());
+                    let full = RectF { y: full.y + STATUS_HEADER_H, h: (full.h - STATUS_HEADER_H).max(0.0), ..full };
                     let area = draw_tabs(p, full, &order, order[active], marker, &mut hits);
                     if matches!(update::status(), Status::Ready(_)) {
                         draw_update(p, full, order.len(), &mut hits);
@@ -1138,10 +1166,55 @@ impl App {
                     panels[active].draw(p, area, &mut hits);
                     shapes = p.take_shapes();
                 }
-                SizeClass::Slim => {
-                    // No room for art here: the line may glow in the music's colour.
-                    if let Some(c) = glow {
-                        p.round_rect(full, full.h / 2.0, c);
+                SizeClass::Slim | SizeClass::MicroMusic | SizeClass::MicroNotification => {
+                    let outer = full;
+                    let full = if size == SizeClass::Slim { outer } else { RectF { w: 144.0, ..outer } };
+                    // Horizontal Drop: one compact status line at the top edge.
+                    let (time, date) = clock::compact_status();
+                    let time_style = TextStyle { size: 12.0, weight: 600, color: theme.text, align: Align::Center, ..TextStyle::default() };
+                    let mut date_style = TextStyle { size: 10.0, color: theme.subtext, align: Align::Center, ..TextStyle::default() };
+                    let tw = p.text_width(&time, &time_style) + 2.0;
+                    let gap = 8.0;
+                    let available = (full.w - 12.0 - tw - gap).max(1.0);
+                    let dw = p.text_width(&date, &date_style).max(1.0);
+                    date_style.size *= (available / dw).clamp(0.65, 1.0);
+                    let dw = (p.text_width(&date, &date_style) + 2.0).min(available);
+                    let x = full.x + (full.w - tw - gap - dw) / 2.0;
+                    p.push_clip(full);
+                    p.text(&time, RectF { x, w: tw, ..full }, &time_style);
+                    p.round_rect(RectF { x: x + tw + gap / 2.0, y: full.y + 5.0, w: 1.0, h: (full.h - 10.0).max(1.0) }, 0.5, theme.subtext);
+                    p.text(&date, RectF { x: x + tw + gap, w: dw, ..full }, &date_style);
+                    p.pop_clip();
+                    if size != SizeClass::Slim {
+                        let lane = RectF { x: outer.x + 148.0, w: (outer.w - 156.0).max(1.0), ..outer };
+                        let style = TextStyle { size: 10.0, color: theme.text, ..TextStyle::default() };
+                        p.push_clip(lane);
+                        if size == SizeClass::MicroMusic {
+                            if let Some(l) = &live {
+                                let art = RectF { x: lane.x, y: lane.y + 2.0, w: 14.0, h: 14.0 };
+                                if let Some(bmp) = &l.art { p.image(bmp, art, 7.0); }
+                                else { p.icon('\u{E8D6}', art, 11.0, l.color); }
+                                let wave = RectF { x: lane.x + lane.w - 54.0, y: lane.y + 3.0, w: 54.0, h: 12.0 };
+                                let title = RectF { x: lane.x + 19.0, w: (lane.w - 79.0).max(1.0), ..lane };
+                                let width = p.text_width(&l.title, &style) + 2.0;
+                                if marquee.title != l.title { marquee.title.clone_from(&l.title); marquee.started = now; }
+                                let offset = if l.playing { marquee_offset(width, title.w, now.saturating_sub(marquee.started)) } else { 0.0 };
+                                p.push_clip(title);
+                                if width > title.w && l.playing {
+                                    for x in [title.x - offset, title.x - offset + width + 24.0] {
+                                        p.moving_text(&l.title, RectF { x, w: width, ..title }, &style);
+                                    }
+                                } else { p.text(&l.title, title, &style); }
+                                p.pop_clip();
+                                if let Some(v) = progress { p.music_progress(wave, v, l.playing); }
+                            }
+                        } else if let Some(PopupKind::Notification { app, title, .. }) = &popup_kind {
+                            let app_style = TextStyle { weight: 600, ..style };
+                            let aw = (p.text_width(app, &app_style) + 4.0).min(lane.w * 0.35);
+                            p.text(app, RectF { w: aw, ..lane }, &app_style);
+                            p.text(title, RectF { x: lane.x + aw + 4.0, w: (lane.w - aw - 4.0).max(1.0), ..lane }, &style);
+                        }
+                        p.pop_clip();
                     }
                 }
                 SizeClass::Idle => {
@@ -1151,6 +1224,15 @@ impl App {
                     if let Some(d) = dot { draw_indicator(p, &d, RectF { x: full.x+full.w-mark, w: mark, ..full }, 9.0, d.color); }
                     if let Some(v) = progress { draw_activity_progress(p, full, v, theme.accent); }
                 }
+                SizeClass::Notification => {
+                    let (status, notice) = mini_lanes(full);
+                    draw_compact_info(p, status, &theme, None, weather.as_ref());
+                    if let Some(k) = &popup_kind {
+                        p.push_clip(notice);
+                        popup::draw(p, notice, k, &mut hits);
+                        p.pop_clip();
+                    }
+                }
                 SizeClass::Level | SizeClass::Popup if popup_kind.is_some() => {
                     if let Some(k) = &popup_kind {
                         popup::draw(p, full, k, &mut hits);
@@ -1159,14 +1241,21 @@ impl App {
                 SizeClass::Collapsed | SizeClass::Music if live.is_some() => {
                     let dot = panels.iter().find(|p| p.id() == PanelId::Notifications).and_then(|p| p.strip_indicator());
                     let mark = dot.as_ref().map_or(0.0, |d| indicator_width(p, d, 12.0) + 4.0);
-                    draw_compact_info(p, RectF { h: 34.0, w: (full.w - mark).max(0.0), ..full }, &theme, None, weather.as_ref());
-                    if let Some(d) = dot { draw_indicator(p, &d, RectF { x: full.x + full.w - mark, w: mark, h: 34.0, ..full }, 9.0, d.color); }
-                    let full = RectF { y: full.y + 34.0, h: full.h - 34.0, ..full };
+                    let (status, media) = mini_lanes(full);
+                    draw_compact_info(p, RectF { w: (status.w - mark).max(0.0), ..status }, &theme, None, weather.as_ref());
+                    if let Some(d) = dot { draw_indicator(p, &d, RectF { x: status.x + status.w - mark, w: mark, ..status }, 9.0, d.color); }
+                    let full = media;
                     if let Some(l) = &live {
                         let r = RectF { x: full.x + LIVE_PAD, y: full.y + (full.h - LIVE_ART) / 2.0, w: LIVE_ART, h: LIVE_ART };
                         match &l.art {
-                            Some(bmp) => p.image(bmp, r, 7.0),
-                            None => p.icon('\u{E8D6}', r, 13.0, l.color),
+                            Some(bmp) => {
+                                p.image(bmp, r, r.w / 2.0);
+                                p.circle(r.x + r.w / 2.0, r.y + r.h / 2.0, 1.8, crate::config::Rgba(18, 18, 22, 230));
+                            }
+                            None => {
+                                p.round_rect(r, r.w / 2.0, crate::config::Rgba(l.color.0, l.color.1, l.color.2, 32));
+                                p.icon('\u{E8D6}', r, 13.0, l.color);
+                            }
                         }
                         marquee.progress = progress;
                         if let Some(v) = progress { draw_mini_music_progress(p, live_title_area(full), v); }
@@ -1336,7 +1425,7 @@ impl App {
         if state.progress.is_none() && (offset - state.last_offset).abs() < 0.01 { return; }
         state.last_offset = offset;
         let theme = self.cfg.current.active_theme();
-        let region = if state.scrolling { state.area } else { RectF { y: state.area.y + state.area.h - 4.0, h: 4.0, ..state.area } };
+        let region = if state.scrolling { state.area } else { RectF { y: state.area.y + state.area.h - MINI_WAVE_H, h: MINI_WAVE_H, ..state.area } };
         let result = draw_region(self.visual.content_surface(), &self.dev.dwrite, &self.text,
             theme, self.monitor.scale, region, |p| {
                 if let Some(v) = state.progress { draw_mini_music_progress(p, state.area, v); }
@@ -1351,13 +1440,14 @@ impl App {
     }
 
     fn shows_clock(&self) -> bool {
-        matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Expanded)
+        matches!(self.size, SizeClass::Slim | SizeClass::MicroMusic | SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Expanded)
     }
 
     /// Use the panel rate again as soon as the tab marker settles.
     fn update_tick(&self) {
         let music_visible = !self.paused && self.presence != Presence::Hidden && self.is_live()
             && ((self.size == SizeClass::Expanded && self.panels[self.active].id() == PanelId::Music)
+                || self.size == SizeClass::MicroMusic
                 || (matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && self.mini_marquee.progress.is_some()));
         if !music_visible { crate::ui::painter::reset_music_wave(); }
         let want = if !self.paused && self.presence != Presence::Hidden && self.size == SizeClass::Expanded {
@@ -1374,8 +1464,8 @@ impl App {
             }
             let activity = matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music) && (self.is_live() || self.panels.iter().any(|p| p.countdown().is_some()));
             if !self.paused && self.presence != Presence::Hidden && (self.shows_clock() || activity) {
-                let counting = activity || self.panels.iter().any(|p| p.countdown().is_some());
-                SetTimer(Some(self.hwnd()), TIMER_IDLE, if self.mini_marquee.scrolling && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) { 16 } else if self.mini_marquee.progress.is_some() && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) { 33 } else if counting { COUNTDOWN_MS } else { clock::delay_now() }, None);
+                let counting = self.size != SizeClass::Slim && (activity || self.panels.iter().any(|p| p.countdown().is_some()));
+                SetTimer(Some(self.hwnd()), TIMER_IDLE, if self.size == SizeClass::MicroMusic { 50 } else if self.mini_marquee.scrolling && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) { 16 } else if self.mini_marquee.progress.is_some() && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) { 33 } else if counting { COUNTDOWN_MS } else { clock::delay_now() }, None);
             } else {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_IDLE);
             }
@@ -1391,7 +1481,7 @@ impl App {
                 let (w, h) = island_size_dip(&self.cfg.current.island, self.size);
                 let sh = crate::layout::shoulder_dip(&self.cfg.current.island, self.size);
                 let s = self.monitor.scale;
-                Some(((w - sh - LIVE_PAD - 4.0 - LIVE_BARS_W) * s, (18.0 + (h - 18.0 - LIVE_BARS_H) / 2.0) * s, LIVE_BARS_H * s, s, col))
+                Some(((w - sh - LIVE_PAD - 4.0 - LIVE_BARS_W) * s, ((h - LIVE_BARS_H) / 2.0) * s, LIVE_BARS_H * s, s, col))
             }
             _ => None,
         };
@@ -1853,7 +1943,7 @@ impl App {
         self.tell_tabs();
         self.fullscreen_reveal = false;
         self.presence = self.compute_presence();
-        if self.size != SizeClass::Expanded {
+        if self.size != SizeClass::Expanded && !self.size.is_popup() {
             self.size = self.rest_size();
         }
         self.refresh_monitor();
@@ -1931,20 +2021,16 @@ impl App {
 
     /// Foreground hooks run only when something depends on them.
     fn update_foreground_watch(&self) {
-        let i = &self.cfg.current.island;
-        if i.hide_in_fullscreen || i.dodge != Dodge::Off || taskbar::enabled() || self.cfg.current.general.follow == FollowMode::Auto {
-            foreground::start(self.hwnd());
-        } else {
-            foreground::stop();
-        }
+        // Maximized detection is always needed for Liquid Drop.
+        foreground::start(self.hwnd());
     }
 
     fn compute_presence(&self) -> Presence {
         let cfg = &self.cfg.current.island;
         let screen = self.monitor.rect;
         let windows = foreground::app_windows(screen);
-        let (fullscreen, _) = foreground::screen_state(&windows, screen);
-        presence(fullscreen, false, cfg)
+        let (fullscreen, maximized) = foreground::island_screen_state(&windows, screen);
+        if maximized && !fullscreen { Presence::Slim } else { presence(fullscreen, maximized, cfg) }
     }
 
     fn on_foreground(&mut self) {
@@ -1977,6 +2063,7 @@ impl App {
         self.presence = new;
         self.keep_room();
         if self.popups.showing_notification() && self.size.is_popup() {
+            self.show_current_popup();
             overlay::set_click_through(self.hwnd(), new == Presence::Hidden);
             if new == Presence::Hidden { self.come_to_front(); }
             self.apply_visibility();
@@ -1987,15 +2074,20 @@ impl App {
             unsafe { let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP); }
             if self.size.is_popup() { self.close_popup(); }
             self.collapse();
+        } else if new == Presence::Slim && self.size == SizeClass::Expanded {
+            self.collapse();
         } else if self.size != SizeClass::Expanded {
             let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
             // Coming back from hidden: jump, don't animate from a stale shape.
             if let Err(e) = self.place(self.rest_size(), !was_hidden) {
                 log::debug(&format!("presence place failed: {e}"));
-            }
-            if was_hidden {
+            } else {
                 self.redraw();
-                let _ = self.visual.set_content_opacity(1.0);
+                if was_hidden {
+                    let _ = self.visual.set_content_opacity(1.0);
+                } else {
+                    let _ = self.visual.fade_content(1.0, FADE_IN_MS, FADE_IN_DELAY_MS);
+                }
             }
         }
         let _ = self.visual.set_bars(None);
@@ -2013,7 +2105,7 @@ impl App {
         let now = Self::now_ms();
         // Some borderless players change style without a foreground event.
         // Reuse the cursor timer, but enumerate windows at most twice a second.
-        if self.cfg.current.island.hide_in_fullscreen && now.saturating_sub(self.fullscreen_checked_at) >= 500 {
+        if now.saturating_sub(self.fullscreen_checked_at) >= 500 {
             self.fullscreen_checked_at = now;
             let raw = self.compute_presence();
             let expected = if self.fullscreen_reveal { Presence::Hidden } else { self.presence };
@@ -2076,7 +2168,7 @@ impl App {
             }
             return;
         }
-        if inside && matches!(self.popups.current(Self::now_ms()), Some(PopupKind::Volume { .. })) {
+        if inside && matches!(self.popups.current(Self::now_ms()), Some(PopupKind::Volume { .. } | PopupKind::Notification { .. })) {
             return;
         }
         if self.dwell.update(inside, now, delay) {
@@ -2316,7 +2408,7 @@ impl App {
             WM_LBUTTONDOWN => {
                 let (x, y) = self.dip_from_lparam(lparam);
                 // A mouse may drag a tab; a finger swipes between them.
-                if self.size == SizeClass::Expanded && y < TAB_ROW_HEIGHT && !touch::from_finger() {
+                if self.size == SizeClass::Expanded && over_tabs(y) && !touch::from_finger() {
                     if let Some(Action::SelectTab(id)) = hit_test(&self.hits, x, y).map(|h| h.action.clone()) {
                         self.tab_drag = Some((id, x, false));
                         self.press = None;
@@ -2346,7 +2438,7 @@ impl App {
                 // A finger may swipe or scroll: it doesn't drag items out.
                 if self.size == SizeClass::Expanded && self.dragging.is_none() && !self.pressed_in && touch::from_finger() {
                     self.press = None;
-                    self.touch = Some(TouchDrag::new(x, y, y < TAB_ROW_HEIGHT));
+                    self.touch = Some(TouchDrag::new(x, y, over_tabs(y)));
                     unsafe {
                         SetCapture(self.hwnd());
                     }
@@ -2379,7 +2471,7 @@ impl App {
             }
             WM_TIMER if wparam.0 == TIMER_IDLE => {
                 // Refresh the compact activity once per second.
-                if !self.paused && self.presence != Presence::Hidden && matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Expanded) {
+                if !self.paused && self.presence != Presence::Hidden && matches!(self.size, SizeClass::Slim | SizeClass::MicroMusic | SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Expanded) {
                     if (self.mini_marquee.scrolling || self.mini_marquee.progress.is_some()) && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) { self.tick_marquee(); } else { self.redraw(); }
                 }
                 Some(LRESULT(0))
@@ -2496,7 +2588,7 @@ impl App {
                 let s = self.monitor.scale;
                 let (x, y) = ((sx - self.target_rect.left) as f32 / s, (sy - self.target_rect.top) as f32 / s);
                 // Over the tabs it goes from tab to tab: down is the next one.
-                if y < TAB_ROW_HEIGHT {
+                if over_tabs(y) {
                     self.turn_tabs(-delta);
                     return Some(LRESULT(0));
                 }
@@ -2529,7 +2621,7 @@ impl App {
                 }
                 let (x, y) = self.dip_from_lparam(lparam);
                 let notches = self.touch.as_mut().map_or(0, |t| t.move_to(x, y));
-                if notches != 0 && y >= TAB_ROW_HEIGHT {
+                if notches != 0 && y >= STATUS_HEADER_H + TAB_ROW_HEIGHT {
                     self.panels[self.active].on_hover(x, y);
                     if self.panels[self.active].on_wheel(notches) {
                         self.redraw();
@@ -3146,4 +3238,10 @@ mod tests {
         let theme = crate::config::Theme::default();
         crate::ui::painter::shot::clear("closed", 160, 30, |p| draw_idle(p, RectF { x: 0.0, y: 0.0, w: 160.0, h: 30.0 }, &theme, None, None));
     }
+}
+#[test]
+fn status_header_is_not_a_tab() {
+    assert!(!over_tabs(10.0));
+    assert!(over_tabs(STATUS_HEADER_H + 1.0));
+    assert!(!over_tabs(STATUS_HEADER_H + TAB_ROW_HEIGHT));
 }

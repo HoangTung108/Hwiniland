@@ -24,7 +24,7 @@ use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 const ART: f32 = 88.0;
-const ART_RADIUS: f32 = 20.0;
+const ART_RADIUS: f32 = ART / 2.0;
 /// Decoded art size (px); big enough for the panel at 200 % scaling.
 const ART_DECODE_PX: u32 = 128;
 const GLYPH_PLAY: char = '\u{E768}';
@@ -248,7 +248,7 @@ fn draw_controls(
 
 /// The same capsule as the mini island, scaled for the seek hit area.
 fn draw_seek(p: &mut Painter, r: RectF, frac: f32, playing: bool) {
-    p.music_progress(RectF { y: r.y - 2.5, h: 5.0, ..r }, frac, playing);
+    p.music_progress(RectF { y: r.y - 7.0, h: 14.0, ..r }, frac, playing);
 }
 
 /// Lyrics kept for this many recent tracks.
@@ -489,10 +489,17 @@ impl MusicPanel {
         if phase.is_none() {
             p.round_rect(art, ART_RADIUS, Rgba(0, 0, 0, PAUSED_SHADE));
         }
+        // A circular record sleeve with a subtle rim and spindle hole.
+        p.round_rect_stroke(art, ART_RADIUS, 1.0, Rgba(theme.text.0, theme.text.1, theme.text.2, 0x38));
+        if self.art.is_some() {
+            let (cx, cy) = (art.x + art.w / 2.0, art.y + art.h / 2.0);
+            p.circle(cx, cy, 5.0, Rgba(18, 18, 22, 230));
+            p.circle(cx, cy, 1.8, Rgba(220, 220, 225, 210));
+        }
         let ring = RectF { x: art.x + art.w - 22.0, y: art.y + art.h - 22.0, w: 30.0, h: 30.0 };
-        p.round_rect(ring, 10.0, Rgba(theme.tint.0, theme.tint.1, theme.tint.2, 0xFF));
+        p.round_rect(ring, ring.w / 2.0, Rgba(theme.tint.0, theme.tint.1, theme.tint.2, 0xFF));
         let badge = ring.inset(3.0);
-        p.round_rect(badge, 8.0, accent);
+        p.round_rect(badge, badge.w / 2.0, accent);
         let ink = ink_on(accent);
         let (bar_w, gap, tall) = (2.6, 2.4, badge.h * 0.56);
         let x0 = badge.x + (badge.w - 3.0 * bar_w - 2.0 * gap) / 2.0;
