@@ -38,7 +38,7 @@ const FORGET_W: f32 = 24.0;
 const ICON: f32 = 18.0;
 /// Icons are kept at this size (px) and drawn smaller.
 const ICON_PX: i32 = 32;
-const MOST_ICONS: usize = 300;
+const MOST_ICONS: usize = 32;
 const DETAIL_W: f32 = 190.0;
 const SHOW_W: f32 = 26.0;
 const WEB: &str = "https://www.google.com/search?q=";
@@ -67,6 +67,7 @@ pub enum SearchAction {
 #[derive(Default)]
 pub struct SearchPanel {
     field: Field,
+    open: bool,
     apps: Vec<AppItem>,
     /// The files for what is typed (or was, until new ones come).
     files: Vec<String>,
@@ -231,12 +232,12 @@ impl SearchPanel {
 
     fn want_icons(&mut self) {
         let Some(shell) = &self.shell else { return };
-        if self.icons.len() > MOST_ICONS {
+        if self.icons_asked.len() >= MOST_ICONS {
             self.icons.clear();
             self.icons_asked.clear();
         }
         for of in self.found.iter().filter_map(|f| icon_of(&f.target)) {
-            if self.icons_asked.insert(of.clone()) {
+            if self.icons_asked.len() < MOST_ICONS && self.icons_asked.insert(of.clone()) {
                 shell.icon(&of, ICON_PX);
             }
         }
@@ -367,6 +368,7 @@ impl Panel for SearchPanel {
     }
 
     fn on_open(&mut self, ctx: &mut Ctx) {
+        self.open = true;
         let shell = self.shell.get_or_insert_with(|| Shell::start(ctx.tx.clone()));
         // Apps may have been installed since; the old list serves meanwhile.
         shell.apps();
@@ -378,10 +380,16 @@ impl Panel for SearchPanel {
     }
 
     fn on_close(&mut self, _ctx: &mut Ctx) {
+        self.open = false;
+        self.shell = None;
+        self.index = None;
+        self.icons = HashMap::new();
+        self.icons_asked = HashSet::new();
+        self.apps = Vec::new();
         self.field.release();
         self.field.text.clear();
-        self.files.clear();
-        self.found.clear();
+        self.files = Vec::new();
+        self.found = Vec::new();
         self.selected = 0;
         self.scroll = 0.0;
         self.seen = 0;
@@ -515,6 +523,7 @@ impl Panel for SearchPanel {
 
     fn on_event(&mut self, e: &AppEvent, ctx: &mut Ctx) -> bool {
         let AppEvent::Search(news) = e else { return false };
+        if !self.open { return false; }
         match news {
             News::Apps(list) => {
                 self.apps = list.clone();
@@ -528,12 +537,13 @@ impl Panel for SearchPanel {
                 self.files = paths.clone().unwrap_or_default();
                 self.refresh();
             }
-            News::Icon { of, size, pixels } => match upload_pbgra(ctx.dev, size.0, size.1, pixels) {
+            News::Icon { of, size, pixels } if self.icons_asked.contains(of) => match upload_pbgra(ctx.dev, size.0, size.1, pixels) {
                 Ok(bmp) => {
                     self.icons.insert(of.clone(), bmp);
                 }
                 Err(e) => log::debug(&format!("search icon failed: {e}")),
             },
+            News::Icon { .. } => return false,
         }
         true
     }

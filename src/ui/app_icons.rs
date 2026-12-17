@@ -18,7 +18,7 @@ use crate::taskbar::pins::valid_app_id;
 
 /// Pictures are read at this size (px) and drawn smaller.
 const PX: i32 = 48;
-const MAX_ICONS: usize = 24;
+const MAX_ICONS: usize = 16;
 
 thread_local! {
     /// None: asked for, or the app has no picture.

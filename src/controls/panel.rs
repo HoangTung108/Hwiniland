@@ -1136,6 +1136,7 @@ impl Panel for ControlsPanel {
     fn on_close(&mut self, _ctx: &mut Ctx) {
         // Dropping the service ends its thread.
         self.service = None;
+        self.state = None;
         self.tray_page = false;
         self.tray_offset = 0;
         self.tray_icons.clear();
@@ -1368,7 +1369,7 @@ impl Panel for ControlsPanel {
         match e {
             AppEvent::TrayChanged if self.tray_page => { self.refresh_tray(ctx); true }
             AppEvent::Controls(s) => {
-                if self.service.as_ref().is_some_and(|v| v.is_old(s)) {
+                if self.service.as_ref().is_none_or(|v| v.is_old(s)) {
                     return false;
                 }
                 self.pending = None;

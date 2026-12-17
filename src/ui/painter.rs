@@ -283,7 +283,7 @@ impl Painter<'_> {
                 let _ = f.SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP);
             }
             let mut formats = self.cache.formats.borrow_mut();
-            if formats.len() >= 96 {
+            if formats.len() >= 48 {
                 if let Some(old) = formats.keys().next().copied() { formats.remove(&old); }
             }
             formats.insert(key, f.clone());

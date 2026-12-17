@@ -524,6 +524,8 @@ impl Panel for MusicPanel {
     }
 
     fn on_close(&mut self, _ctx: &mut Ctx) {
+        self.places = Vec::new();
+        self.brands = Brands::default();
         self.drag = None;
     }
 
