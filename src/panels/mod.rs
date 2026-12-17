@@ -216,8 +216,13 @@ pub trait Panel {
         None
     }
     fn activity_progress(&self) -> Option<f32> { None }
+    fn refresh_compact(&mut self, _ctx: &mut Ctx) {}
+
     fn compact_weather(&self) -> Option<(String, crate::widgets::sky::Sky, bool)> { None }
     /// Something live to show on the closed island (music playing).
+    fn live_color(&self) -> Option<Rgba> {
+        self.live().map(|l| l.color)
+    }
     fn live(&self) -> Option<Live> {
         None
     }

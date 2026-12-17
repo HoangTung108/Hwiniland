@@ -775,11 +775,11 @@ impl Host {
             lang: self.lang.clone(),
             start_logo: self.cfg.start_logo,
             start: self.cfg.start,
-            battery: self.battery,
-            net: self.cfg.network.then_some(self.net),
-            net_rates: self.live.as_ref().map(|l| l.rates),
-            sound: self.sound.filter(|_| self.cfg.sound),
-            quick: self.cfg.quick.shows(self.battery.is_some()),
+            battery: None,
+            net: None,
+            net_rates: None,
+            sound: None,
+            quick: false,
             tasks,
             tray,
             chevron,
@@ -903,7 +903,7 @@ impl Host {
         }
         self.check_explorer();
         self.refresh_hiding();
-        self.keep_search_clear();
+        self.keep_shell_panel_clear();
         // Also called as the front window moves: the rest is only for a new one.
         let front = winwatch::foreground();
         if front != self.front {
@@ -915,16 +915,16 @@ impl Host {
         }
     }
 
-    /// Windows' Search, placed for Windows' hidden taskbar, would cover the
+    /// Windows' Start and Search, placed for Windows' hidden taskbar, would cover the
     /// dock on its screen: it goes just clear of it.
-    fn keep_search_clear(&self) {
-        winwatch::move_search(|panel| {
+    fn keep_shell_panel_clear(&self) {
+        winwatch::move_shell_panel(|panel| {
             let bar = self.bars.iter().find(|b| {
                 let m = b.monitor.rect;
                 panel.left < m.right && m.left < panel.right && panel.top < m.bottom && m.top < panel.bottom
             })?;
             let gap = (SEARCH_GAP_DIP * bar.monitor.scale).round() as i32;
-            geometry::clear_of(panel, bar.area, bar.side, gap)
+            geometry::clear_of_on_screen(panel, bar.area, bar.monitor.rect, bar.side, gap)
         });
     }
 
@@ -1246,7 +1246,10 @@ impl Host {
             WM_TIMER if wp.0 == TIMER_LOOK => self.on_look_timer(hwnd),
             WM_TIMER if wp.0 == TIMER_EXPLORER => self.on_explorer_timer(hwnd),
             WM_TIMER if wp.0 == TIMER_DEAD => self.on_dead_timer(hwnd),
-            WM_TIMER if wp.0 == TIMER_LANG_WATCH => self.refresh_lang(),
+            WM_TIMER if wp.0 == TIMER_LANG_WATCH => {
+                self.refresh_lang();
+                self.refresh_hiding();
+            },
             WM_TIMER if wp.0 == TIMER_LANG => {
                 unsafe {
                     let _ = KillTimer(Some(hwnd), TIMER_LANG);
@@ -1345,6 +1348,13 @@ impl Host {
         let new = part.map(|p| (key, p));
         if new == self.hover {
             return;
+        }
+        if let Some((old, _)) = self.hover {
+            if old != key {
+                if let Some(bar) = self.bars.iter_mut().find(|b| b.hwnd.0 as isize == old) {
+                    bar.show_hover(None, &self.theme);
+                }
+            }
         }
         self.hover = new;
         self.tip.hide();
@@ -1521,4 +1531,22 @@ mod tests {
         // Turning auto-hide on or off moves windows, not the docks.
         assert!(same_bars(&base, &TaskbarCfg { autohide: false, ..base.clone() }));
     }
+}
+
+/// The existing tray receiver is shared with the island; no second receiver.
+pub(crate) fn island_tray() -> Vec<tray::host::Icon> {
+    enter(|slot| slot.as_ref().map(|h| h.tray_view.shown.iter().chain(&h.tray_view.more).cloned().collect()).unwrap_or_default()).unwrap_or_default()
+}
+pub(crate) fn island_tray_click(id: tray::parse::TrayId, right: bool) {
+    let Some(icon) = island_tray().into_iter().find(|i| i.id == id) else { return };
+    let mut pt = windows::Win32::Foundation::POINT::default();
+    if unsafe { windows::Win32::UI::WindowsAndMessaging::GetCursorPos(&mut pt) }.is_ok() {
+        let click = if right { tray::click::TrayClick::Right } else { tray::click::TrayClick::Left };
+        tray::click::post_click(&icon, click, (pt.x, pt.y));
+    }
+}
+
+/// Cached connection status, maintained by the existing network watcher.
+pub(crate) fn island_network() -> bar::Net {
+    enter(|slot| slot.as_ref().map(|h| h.net)).flatten().unwrap_or(bar::Net::Offline)
 }

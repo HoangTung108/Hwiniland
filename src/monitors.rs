@@ -87,10 +87,20 @@ pub fn pick_monitor<'a>(
         FollowMode::Follow => by_id(cursor_monitor),
         FollowMode::Fixed => by_id(fixed),
         FollowMode::Primary => None,
+        FollowMode::Auto => by_id(fixed).or_else(|| monitors.iter().find(|m| !m.primary)),
     };
     preferred
         .or_else(|| monitors.iter().find(|m| m.primary))
         .or_else(|| monitors.first())
+}
+
+/// Prefer an unobstructed secondary display, keeping the current display
+/// within the same priority tier to avoid jumping between equivalent screens.
+pub fn pick_auto<'a>(monitors: &'a [MonitorInfo], fixed: Option<&str>, current: Option<&str>, busy: impl Fn(&MonitorInfo) -> bool) -> Option<&'a MonitorInfo> {
+    if let Some(m) = monitors.iter().find(|m| Some(m.id.as_str()) == fixed) {
+        return Some(m);
+    }
+    monitors.iter().min_by_key(|m| (busy(m), m.primary, Some(m.id.as_str()) != current))
 }
 
 /// Window classes that cover the screen but are never "fullscreen apps".
@@ -144,6 +154,15 @@ mod tests {
             MonitorInfo { id: r"\.\DISPLAY1".into(), rect: RectI { left: 0, top: 0, right: 1920, bottom: 1080 }, scale: 1.0, primary: true },
             MonitorInfo { id: r"\.\DISPLAY2".into(), rect: RectI { left: 1920, top: 0, right: 4480, bottom: 1440 }, scale: 1.25, primary: false },
         ]
+    }
+
+    #[test]
+    fn auto_prefers_clear_secondary_and_respects_fixed() {
+        let m = mons();
+        assert_eq!(pick_auto(&m, None, None, |_| false).unwrap().id, m[1].id);
+        assert_eq!(pick_auto(&m, None, None, |x| !x.primary).unwrap().id, m[0].id);
+        assert_eq!(pick_auto(&m, Some(&m[1].id), None, |_| true).unwrap().id, m[1].id);
+        assert!(pick_auto(&[], None, None, |_| false).is_none());
     }
 
     #[test]

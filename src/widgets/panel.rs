@@ -51,6 +51,11 @@ const TICK_MS: u32 = 1000;
 const FRESH_MS: u64 = 30 * 60_000;
 /// After a failure, opening the tab again tries once more.
 const RETRY_MS: u64 = 20_000;
+const MAX_STALE_MS: u64 = 2 * 60 * 60 * 1000;
+
+fn effective_place(place: &str) -> &str {
+    if place.trim().is_empty() || place.trim().eq_ignore_ascii_case("auto") { "auto" } else { place.trim() }
+}
 /// The countdown ring at most; a narrow tile gets a smaller one.
 const RING: f32 = 104.0;
 const RING_W: f32 = 6.0;
@@ -82,6 +87,7 @@ pub struct WidgetsPanel {
     field: Field,
     editing: bool,
     report: Option<Report>,
+    last_success: Option<u64>,
     trouble: Option<Trouble>,
     /// When the weather was last asked for, and whether an answer is due.
     asked: Option<u64>,
@@ -167,16 +173,18 @@ impl WidgetsPanel {
     fn follow(&mut self, ctx: &Ctx) {
         let w = &ctx.cfg.widgets;
         self.units = w.units;
-        if self.place != w.place.trim() {
-            self.place = w.place.trim().to_string();
+        if self.place != effective_place(&w.place) {
+            self.place = effective_place(&w.place).to_string();
             self.report = None;
+            self.last_success = None;
             self.trouble = None;
             self.asked = None;
+            self.waiting = false;
         }
     }
 
     fn ask(&mut self, ctx: &Ctx) {
-        if self.place.is_empty() || !stale(self.asked, self.trouble.is_some(), now_ms()) {
+        if self.waiting || self.place.is_empty() || !stale(self.asked, self.trouble.is_some(), now_ms()) {
             return;
         }
         self.asked = Some(now_ms());
@@ -194,7 +202,7 @@ impl WidgetsPanel {
         p.round_rect(r, RADIUS, faint(theme.text, TILE_ALPHA));
         let inner = r.inset(PAD);
         match &self.report {
-            Some(w) if !self.editing => self.draw_report(p, inner, w, &theme, hits),
+            Some(w) if !self.editing && self.last_success.is_some_and(|t| now_ms().saturating_sub(t) <= MAX_STALE_MS) => self.draw_report(p, inner, w, &theme, hits),
             _ => self.draw_ask(p, inner, &theme, hits),
         }
     }
@@ -346,10 +354,12 @@ impl WidgetsPanel {
     fn save_place(&mut self, place: String, ctx: &Ctx) {
         match save_key("widgets", "place", &toml_string(&place)) {
             Ok(_) => {
-                self.place = place;
+                self.place = effective_place(&place).to_string();
                 self.report = None;
+            self.last_success = None;
                 self.trouble = None;
                 self.asked = None;
+                self.waiting = false;
                 self.ask(ctx);
             }
             Err(e) => log::debug(&e),
@@ -421,6 +431,7 @@ impl Panel for WidgetsPanel {
                 match answer {
                     Ok(r) => {
                         self.report = Some(r.clone());
+                        self.last_success = Some(now_ms());
                         self.trouble = None;
                     }
                     Err(t) => self.trouble = Some(*t),
@@ -452,9 +463,7 @@ impl Panel for WidgetsPanel {
             '\r' => {
                 let text = self.field.text.trim().to_string();
                 self.stop_editing();
-                if !text.is_empty() {
-                    self.save_place(text, ctx);
-                }
+                self.save_place(text, ctx);
             }
             '\u{1b}' => self.stop_editing(),
             c => self.field.type_char(c),
@@ -466,10 +475,17 @@ impl Panel for WidgetsPanel {
         std::mem::take(&mut self.popups)
     }
 
+    fn refresh_compact(&mut self, ctx: &mut Ctx) {
+        self.follow(ctx);
+        self.ask(ctx);
+    }
+
     fn compact_weather(&self) -> Option<(String, Sky, bool)> {
         let r = self.report.as_ref()?;
-        if !r.now.is_finite() || self.trouble.is_some() { return None; }
-        Some((degrees_unit(r.now, weather::fahrenheit(self.units, &r.country)), r.sky, r.is_day))
+        if !r.now.is_finite() || self.last_success.is_none_or(|t| now_ms().saturating_sub(t) > MAX_STALE_MS) { return None; }
+        let mut temp = degrees_unit(r.now, weather::fahrenheit(self.units, &r.country));
+        if self.trouble.is_some() { temp.insert(0, '~'); }
+        Some((temp, r.sky, r.is_day))
     }
 
     fn activity_progress(&self) -> Option<f32> {
@@ -576,7 +592,7 @@ mod tests {
         let days = vec![day(7, Sky::Partly, 9.0, 3.0), day(8, Sky::Clear, 11.0, 2.0), day(9, Sky::Rain, 8.0, 5.0), day(10, Sky::Cloudy, 7.0, 4.0), day(11, Sky::Snow, 1.0, -3.0)];
         let report = Report { place: "Lisbon".into(), country: "PT".into(), now: 8.0, feels: 6.0, sky: Sky::Partly, words: "Partly cloudy", is_day: true, days };
         let drive = |letter, free: &str, value| Drive { letter, free: free.into(), value };
-        let mut w = WidgetsPanel { report: Some(report), place: "Lisbon".into(), ..WidgetsPanel::new() };
+        let mut w = WidgetsPanel { report: Some(report), last_success: Some(now_ms()), place: "Lisbon".into(), ..WidgetsPanel::new() };
         w.drives = vec![drive('C', "182 GB", 0.62), drive('D', "640 GB", 0.34)];
         crate::ui::painter::shot::tab(PanelId::Widgets, |p, area, hits| w.draw(p, area, hits));
     }

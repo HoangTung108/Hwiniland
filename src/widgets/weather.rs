@@ -1,5 +1,5 @@
 //! Weather from Open-Meteo (free, no account). Asked only once the user has
-//! typed a place; the place's name and position are all that is sent.
+//! selected a place or automatic location; only weather query data is sent.
 
 use serde_json::Value;
 
@@ -129,11 +129,89 @@ fn parse_report(place: Place, v: &Value) -> Option<Report> {
     Some(Report { place: place.name, country: place.country, now: num(now, "temperature_2m")?, feels: num(now, "apparent_temperature")?, sky, words, is_day, days })
 }
 
+// Resolve only on the existing weather worker, never on the UI thread.
+fn region() -> String {
+    windows::Globalization::GeographicRegion::new()
+        .and_then(|r| r.CodeTwoLetter())
+        .map(|s| String::from_utf16_lossy(&s))
+        .unwrap_or_default()
+}
+
+fn timezone() -> String {
+    use windows::Win32::System::Time::{DYNAMIC_TIME_ZONE_INFORMATION, GetDynamicTimeZoneInformation};
+    let mut info = DYNAMIC_TIME_ZONE_INFORMATION::default();
+    if unsafe { GetDynamicTimeZoneInformation(&mut info) } == u32::MAX { return String::new(); }
+    let n = info.TimeZoneKeyName.iter().position(|&c| c == 0).unwrap_or(info.TimeZoneKeyName.len());
+    String::from_utf16_lossy(&info.TimeZoneKeyName[..n])
+}
+
+fn representative(zone: &str, country: &str) -> Option<(&'static str, &'static str)> {
+    Some(match (zone, country) {
+        ("SE Asia Standard Time", "VN") => ("Hanoi", "VN"),
+        ("SE Asia Standard Time", "KH") => ("Phnom Penh", "KH"),
+        ("SE Asia Standard Time", "LA") => ("Vientiane", "LA"),
+        ("SE Asia Standard Time", _) => ("Bangkok", "TH"),
+        ("Tokyo Standard Time", _) => ("Tokyo", "JP"),
+        ("Korea Standard Time", _) => ("Seoul", "KR"),
+        ("China Standard Time", _) => ("Beijing", "CN"),
+        ("Singapore Standard Time", "MY") => ("Kuala Lumpur", "MY"),
+        ("Singapore Standard Time", _) => ("Singapore", "SG"),
+        ("India Standard Time", _) => ("New Delhi", "IN"),
+        ("GMT Standard Time", "IE") => ("Dublin", "IE"),
+        ("GMT Standard Time", _) => ("London", "GB"),
+        ("W. Europe Standard Time", "IT") => ("Rome", "IT"),
+        ("W. Europe Standard Time", _) => ("Berlin", "DE"),
+        ("Romance Standard Time", "ES") => ("Madrid", "ES"),
+        ("Romance Standard Time", _) => ("Paris", "FR"),
+        ("Eastern Standard Time", "CA") => ("Toronto", "CA"),
+        ("Eastern Standard Time", _) => ("New York", "US"),
+        ("Central Standard Time", _) => ("Chicago", "US"),
+        ("Mountain Standard Time", _) => ("Denver", "US"),
+        ("Pacific Standard Time", "CA") => ("Vancouver", "CA"),
+        ("Pacific Standard Time", _) => ("Los Angeles", "US"),
+        ("AUS Eastern Standard Time", _) => ("Sydney", "AU"),
+        ("New Zealand Standard Time", _) => ("Auckland", "NZ"),
+        (_, "VN") => ("Hanoi", "VN"),
+        (_, "TH") => ("Bangkok", "TH"),
+        (_, "GB") => ("London", "GB"),
+        (_, "FR") => ("Paris", "FR"),
+        (_, "DE") => ("Berlin", "DE"),
+        _ => return None,
+    })
+}
+
+fn device_place(country: &str) -> Option<Place> {
+    use windows::Devices::Geolocation::{Geolocator, PositionStatus};
+    use windows::Foundation::TimeSpan;
+    let locator = Geolocator::new().ok()?;
+    if matches!(locator.LocationStatus().ok()?, PositionStatus::Disabled | PositionStatus::NotAvailable) { return None; }
+    // Do not request permission or change Windows privacy settings.
+    let position = locator.GetGeopositionAsyncWithAgeAndTimeout(
+        TimeSpan { duration: 300 * 10_000_000 }, TimeSpan { duration: 5 * 10_000_000 }
+    ).ok()?.join().ok()?;
+    let point = position.Coordinate().ok()?.Point().ok()?.Position().ok()?;
+    let (lat, lon) = (point.Latitude, point.Longitude);
+    if !lat.is_finite() || !lon.is_finite() || lat.abs() > 90.0 || lon.abs() > 180.0 { return None; }
+    Some(Place { name: format!("{lat:.2}, {lon:.2}"), country: country.into(), at: (lat, lon) })
+}
+
 fn look_up(asked: &str) -> windows::core::Result<Result<Report, Trouble>> {
     let net = Net::new()?;
-    let find = format!("https://geocoding-api.open-meteo.com/v1/search?name={}&count=1&language=en&format=json", url_encode(asked));
-    let Some(found) = net.json(&find)? else { return Ok(Err(Trouble::Offline)) };
-    let Some(place) = parse_place(&found) else { return Ok(Err(Trouble::NoSuchPlace)) };
+    let automatic = asked.trim().eq_ignore_ascii_case("auto") || asked.trim().is_empty();
+    let country = if automatic { region() } else { String::new() };
+    let direct = if automatic { device_place(&country) } else { None };
+    let place = if let Some(place) = direct { place } else {
+        let (name, filter) = if automatic {
+            let Some((name, code)) = representative(&timezone(), &country) else { return Ok(Err(Trouble::NoSuchPlace)); };
+            (name, format!("&countryCode={code}"))
+        } else {
+            (match asked.trim() { "Hà Nội" | "hà nội" | "Ha Noi" | "ha noi" => "Hanoi", other => other }, String::new())
+        };
+        let find = format!("https://geocoding-api.open-meteo.com/v1/search?name={}&count=1&language=en&format=json{filter}", url_encode(name));
+        let Some(found) = net.bytes_up_to(&find, 128 * 1024)?.and_then(|b| serde_json::from_slice::<Value>(&b).ok()) else { return Ok(Err(Trouble::Offline)) };
+        let Some(place) = parse_place(&found) else { return Ok(Err(Trouble::NoSuchPlace)) };
+        place
+    };
     let (lat, lon) = place.at;
     let url = format!(
         "https://api.open-meteo.com/v1/forecast?latitude={lat:.2}&longitude={lon:.2}\
@@ -141,7 +219,7 @@ fn look_up(asked: &str) -> windows::core::Result<Result<Report, Trouble>> {
          &daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days={}",
         DAYS + 1
     );
-    Ok(net.json(&url)?.and_then(|v| parse_report(place, &v)).ok_or(Trouble::Offline))
+    Ok(net.bytes_up_to(&url, 128 * 1024)?.and_then(|b| serde_json::from_slice::<Value>(&b).ok()).and_then(|v| parse_report(place, &v)).ok_or(Trouble::Offline))
 }
 
 /// Asks in the background; `AppEvent::Weather` brings the answer.
@@ -161,6 +239,13 @@ mod tests {
 
     const ANSWER: &str = r#"{"current":{"time":"2026-12-06T21:00","temperature_2m":9.0,"apparent_temperature":7.1,"weather_code":3,"is_day":0},
         "daily":{"time":["2026-12-06","2026-12-07"],"weather_code":[3,61],"temperature_2m_max":[9.4,8.9],"temperature_2m_min":[8.7,-7.4]}}"#;
+
+    #[test]
+    fn timezone_fallback_respects_region() {
+        assert_eq!(representative("SE Asia Standard Time", "VN"), Some(("Hanoi", "VN")));
+        assert_eq!(representative("SE Asia Standard Time", "TH"), Some(("Bangkok", "TH")));
+        assert_eq!(representative("unknown", ""), None);
+    }
 
     fn london() -> Place {
         Place { name: "London".into(), country: "GB".into(), at: (51.5, -0.12) }

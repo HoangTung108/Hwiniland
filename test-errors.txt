@@ -1,0 +1,87 @@
+   Compiling Hwiniland v0.1.0 (D:\SourceCode\Hwiniland)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 34.29s
+     Running unittests src\main.rs (target\x86_64-pc-windows-msvc\debug\build\Hwiniland/9026c56c4a20c34c\out\Hwiniland-9026c56c4a20c34c.exe)
+
+running 1049 tests
+test app::compact_activity_survives_slim_mode ... ok
+test app::mini_marquee_waits_scrolls_and_repeats ... ok
+test app::tests::a_click_on_a_notification_opens_the_app_it_came_from ... ok
+test app::tests::a_composition_is_retyped_only_where_it_changed ... ok
+test app::tests::a_fullscreen_hidden_island_still_follows_the_cursor ... ok
+test app::tests::a_long_clock_shrinks_to_fit_then_lets_the_day_go ... ok
+test app::tests::a_notification_showing_opens_the_island_on_its_tab ... ok
+test app::tests::a_solid_closed_island_hides_what_is_behind_but_the_open_one_stays_glass ... ok
+test app::tests::battery_opens_the_notch_tab_or_windows_quick_settings ... ok
+test app::tests::characters_that_come_in_two_are_put_together ... ok
+test app::tests::notch_opened_from_the_dock_waits_for_the_pointer ... ok
+test app::tests::picture_closed ... ignored, a picture for the README
+test app::tests::slim_line_redraws_when_the_music_colour_changes ... ok
+test app::tests::the_calendar_stands_in_for_silent_music_only ... ok
+test app::tests::the_clock_fits_between_the_cover_and_the_bars_of_the_closed_island ... ok
+test app::tests::the_island_comes_to_the_front_when_it_opens_or_shows_a_popup ... ok
+test app::tests::the_middle_of_the_music_island_shows_the_title_the_clock_or_nothing ... ok
+test app::tests::the_music_colour_is_on_the_closed_island_only ... ok
+test app::tests::the_song_title_goes_between_the_cover_and_the_bars ... ok
+test app::tests::the_thin_line_takes_the_music_colour_only_when_asked ... ok
+test app::tests::the_tray_icon_can_be_hidden_with_or_without_the_dock ... ok
+test app::tests::the_unread_badge_is_a_small_pill_centred_on_its_line ... ok
+test app::tests::windows_quick_settings_on_the_battery_keeps_island_audio ... ok
+test autostart::tests::needs_update_only_when_entry_differs ... ok
+test autostart::tests::run_command_quotes_the_exe_path ... ok
+test calendar::dates::tests::days_count_there_and_back_over_centuries ... ok
+test calendar::dates::tests::distances_read_naturally ... ok
+test calendar::dates::tests::months_roll_over_the_year_and_stop_at_the_ends ... ok
+test calendar::dates::tests::the_grid_holds_the_whole_month_from_the_right_weekday ... ok
+test calendar::dates::tests::weekdays_and_weeks_match_known_dates ... ok
+test calendar::feeds::tests::a_calendar_removed_while_fetching_takes_no_one_elses_events ... ok
+test calendar::feeds::tests::a_calendar_that_cant_be_read_keeps_its_last_events ... ok
+test calendar::feeds::tests::a_calendar_without_a_name_is_named_after_where_it_comes_from ... ok
+test calendar::feeds::tests::a_calendars_secret_link_is_never_printed ... ok
+test calendar::feeds::tests::an_event_is_on_every_day_it_touches ... ok
+test calendar::feeds::tests::each_calendar_gets_a_colour_of_its_own ... ok
+test calendar::feeds::tests::live_a_public_google_calendar_reads ... ignored, fetches Google's public holiday calendar
+test calendar::feeds::tests::only_web_links_are_taken_and_webcal_is_https ... ok
+test calendar::feeds::tests::removing_a_calendar_leaves_the_others_events ... ok
+test calendar::feeds::tests::the_note_comes_within_ten_minutes_of_the_start_and_only_once ... ok
+test calendar::feeds::tests::the_same_link_twice_or_one_too_many_is_refused ... ok
+test calendar::ics::tests::a_broken_rule_still_shows_the_event_once ... ok
+test calendar::ics::tests::a_duration_gives_the_end_and_a_nameless_event_has_a_title ... ok
+test calendar::ics::tests::a_long_title_is_kept_whole ... ok
+test calendar::ics::tests::a_meeting_comes_out_in_local_time ... ok
+test calendar::ics::tests::a_moved_time_of_a_repeating_event_replaces_the_planned_one ... ok
+test calendar::ics::tests::a_repeating_all_day_event_and_one_without_end_stay_in_the_window ... ok
+test calendar::ics::tests::a_time_the_clock_skips_and_a_mozilla_zone_still_show ... ok
+test calendar::ics::tests::a_time_without_a_zone_and_an_unknown_zone_stay_as_written ... ok
+test calendar::ics::tests::a_web_page_is_no_calendar ... ok
+test calendar::ics::tests::a_weekly_event_repeats_without_its_skipped_week ... ok
+test calendar::ics::tests::a_zoned_time_is_turned_into_local_time ... ok
+test calendar::ics::tests::an_all_day_event_takes_its_day ... ok
+test calendar::ics::tests::cancelled_events_are_left_out_and_text_is_unescaped_and_unfolded ... ok
+test calendar::ics::tests::events_without_an_id_are_not_taken_for_moved_ones ... ok
+test calendar::ics::tests::far_off_dates_and_huge_numbers_are_left_out_without_harm ... ok
+test calendar::ics::tests::outlooks_windows_zone_names_are_understood ... ok
+test calendar::ics::tests::rules_more_often_than_daily_show_the_event_once ... ok
+test calendar::ics::tests::the_calendar_says_its_name ... ok
+test calendar::ics::tests::the_event_count_is_bounded_and_full_titles_are_kept ... ok
+test calendar::panel::tests::a_full_day_scrolls_to_its_last_reminder_and_no_further ... ok
+test calendar::panel::tests::a_long_event_title_goes_on_below_its_time ... ok
+test calendar::panel::tests::a_month_that_glides_is_named_by_the_nearest ... ok
+test calendar::panel::tests::a_reminder_goes_to_its_day_and_words_without_a_time_stay ... ok
+test calendar::panel::tests::an_event_says_when_it_is_on_the_day_shown ... ok
+test calendar::panel::tests::film_calendar ... ignored, for scripts/film.py
+test calendar::panel::tests::look_calendar ... ignored, pictures to look at
+test calendar::panel::tests::look_calendar_with_events ... ignored, pictures to look at
+test calendar::panel::tests::months_are_counted_and_named_back ... ok
+test calendar::panel::tests::numbers_stay_readable_on_any_accent ... ok
+test calendar::panel::tests::picking_a_neighbouring_months_day_goes_there ... ok
+test calendar::panel::tests::picture_calendar ... ignored, a picture for the README
+test calendar::panel::tests::the_wheel_moves_whole_months_and_collects_small_steps ... ok
+test calendar::remind::tests::days_have_their_own ... ok
+test calendar::remind::tests::each_is_said_once_even_after_the_app_was_off ... ok
+test calendar::remind::tests::near_days_are_called_so ... ok
+test calendar::remind::tests::those_said_go_after_a_week_the_others_never ... ok
+test calendar::repeat::tests::every_rule_gives_what_the_rrule_crate_gives ... error: test failed, to rerun pass `--bin Hwiniland`
+
+Caused by:
+  process didn't exit successfully: `D:\SourceCode\Hwiniland\target\x86_64-pc-windows-msvc\debug\build\Hwiniland/9026c56c4a20c34c\out\Hwiniland-9026c56c4a20c34c.exe --test-threads=1` (exit code: 1)
+note: test exited abnormally; to see the full output pass --no-capture to the harness.

@@ -18,6 +18,7 @@ All apps	所有应用
 All day	全天
 Allow it in Windows Settings › Privacy & security › Notifications	请在 Windows 设置 › 隐私和安全性 › 通知中允许
 Alt+Space	Alt+Space
+Always	始终
 Animation speed	动画速度
 App	应用
 Appearance	外观
@@ -180,6 +181,9 @@ How quickly the island opens and closes	灵动岛打开和关闭的速度
 How thick the dock is	程序坞的粗细
 How thick the line is over maximised windows	窗口最大化时细线的粗细
 Hwiniland Dock	Hwiniland 自己的程序坞
+Hwiniland Setup	Hwiniland 安装程序
+Hwiniland is removed	Hwiniland 已卸载
+Hwiniland is running	Hwiniland 正在运行
 Hwiniland is still in use: {}	Hwiniland 仍在使用中：{}
 Hwiniland is still running and couldn't be closed: {}	Hwiniland 仍在运行，无法关闭：{}
 Hwiniland isn't in that folder any more	Hwiniland 已不在该文件夹中
@@ -194,7 +198,6 @@ Install	安装
 Install and restart	安装并重启
 Install update	安装更新
 Installed apps	已安装的应用
-Installing. Windows asks for your permission for notifications…	正在安装。Windows 会请求通知权限…
 Installing…	正在安装…
 Into Word it needs Office or LibreOffice	转换为 Word 需要 Office 或 LibreOffice
 Into another format	转为其他格式
@@ -320,8 +323,6 @@ Notification access is off	通知访问权限已关闭
 Notifications	通知
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	通知未设置：{}。你可以稍后在“通知”标签页中设置。
 Notifications couldn't be set up: {}	无法设置通知：{}
-Notifications in the island	灵动岛中的通知
-Notifications need your permission	通知需要你的许可
 Notifications: not set up yet: see the Notifications tab	通知：尚未设置，请查看“通知”标签页
 Notifications: set up	通知：已设置
 Ocean	海洋
@@ -369,9 +370,6 @@ Permission wasn't given	未获得许可
 Pin to taskbar	固定到任务栏
 Pinned	已固定
 Pinned items are always kept	已固定的项目始终保留
-PixelPerch Setup	PixelPerch 安装程序
-PixelPerch is removed	PixelPerch 已卸载
-PixelPerch is running	PixelPerch 正在运行
 PixelPerch's controls on the island, or Windows' quick settings	灵动岛上的 PixelPerch 控件，或 Windows 快速设置
 Player to follow	优先显示的播放器
 Pop up when Windows' banners are off	关闭 Windows 通知横幅后仍弹出提醒
@@ -396,8 +394,8 @@ Recovery	恢复
 Reminder	提醒
 Remote Desktop	远程桌面
 Remove	卸载
-Remove PixelPerch	卸载 PixelPerch
-Remove PixelPerch from this PC?	要从此电脑卸载 PixelPerch 吗？
+Remove Hwiniland	卸载 Hwiniland
+Remove Hwiniland from this PC?	要从此电脑卸载 Hwiniland 吗？
 Removing. Windows may ask for your permission…	正在卸载。Windows 可能会请求你的许可…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	将指针停在屏幕顶部的灵动岛上即可打开。它会随 Windows 启动；此项及其他所有选项都在其设置中。
 Restart	重启
@@ -407,7 +405,6 @@ Same as Windows	与 Windows 相同
 Saved as {}	已另存为 {}
 Saved just now	刚刚已保存
 Saved {} ago	{}前已保存
-Say Yes when Windows asks	Windows 询问时，请选择“是”
 Screen	屏幕
 Screen time	屏幕使用时间
 Screen {}	屏幕 {}
@@ -418,8 +415,6 @@ Search on the dock	程序坞上的搜索
 Search the web for “{}”	在网上搜索“{}”
 Second screen only	仅第二屏幕
 Secured	安全
-Set up	设置
-Setting up	正在设置
 Settings	设置
 Settings and clipboard history live here	设置和剪贴板历史记录保存在这里
 Settings error	设置错误
@@ -566,7 +561,7 @@ Whatever you start shows up here	你启动的任何程序都会显示在这里
 When a network connects or disconnects	网络连接或断开时
 When nothing is playing	未播放时
 When several apps have music, the island shows this one	多个应用同时播放音乐时，灵动岛会显示所选播放器
-Where PixelPerch goes	PixelPerch 的安装位置
+Where Hwiniland goes	Hwiniland 的安装位置
 Where things are kept, and the version	数据存放位置和版本
 Which monitor shows the island	在哪个显示器上显示灵动岛
 Which tabs the open island has, and their keys	灵动岛展开后的标签页及其快捷键
@@ -580,8 +575,6 @@ Windows	Windows
 Windows Security	Windows 安全中心
 Windows Update	Windows 更新
 Windows accent colour	Windows 强调色
-Windows asks for your permission once	Windows 会请求一次你的许可
-Windows asks once; PixelPerch then restarts	Windows 会询问一次，随后 PixelPerch 将重启
 Windows behind don't show through; music colours still do	后方窗口不会透出；音乐颜色仍会显示
 Windows blue	Windows 蓝色
 Windows can't read that picture	Windows 无法读取该图片

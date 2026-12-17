@@ -1,4 +1,4 @@
-//! Smart dock: keep windowed apps visible and tuck into the edge in fullscreen.
+//! Smart dock: keep ordinary windowed apps visible and tuck for maximized or fullscreen apps.
 //! Pushing the pointer against the edge brings a tucked dock back; it goes
 //! again once the pointer has left it.
 //!
@@ -230,6 +230,16 @@ mod tests {
         assert_eq!(cover(&[], BarHide::Fullscreen), Cover::Clear);
         assert_eq!(cover(&[win(SCREEN, true, false)], BarHide::Fullscreen), Cover::Clear);
         assert_eq!(cover(&[win(SCREEN, false, false)], BarHide::Fullscreen), Cover::Fullscreen);
+    }
+
+    #[test]
+    fn default_dock_hides_for_maximized_and_fullscreen() {
+        let mode = crate::config::TaskbarCfg::default().hiding();
+        let small = win(RectI { left: 400, top: 200, right: 900, bottom: 600 }, false, false);
+        assert_eq!(cover(&[], mode), Cover::Clear);
+        assert_eq!(cover(&[small], mode), Cover::Clear);
+        assert_eq!(cover(&[win(SCREEN, true, false)], mode), Cover::Window);
+        assert_eq!(cover(&[win(SCREEN, false, false)], mode), Cover::Fullscreen);
     }
 
     #[test]

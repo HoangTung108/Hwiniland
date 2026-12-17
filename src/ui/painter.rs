@@ -121,7 +121,42 @@ pub fn draw_on<F: FnOnce(&mut Painter)>(
         let ctx: ID2D1DeviceContext = interop.BeginDraw(None, &mut offset)?;
         place(&ctx, scale, offset);
         ctx.Clear(Some(&D2D1_COLOR_F::default()));
-        let brush = ctx.CreateSolidColorBrush(&d2d_color(theme.text), None)?;
+        let brush = match ctx.CreateSolidColorBrush(&d2d_color(theme.text), None) {
+            Ok(brush) => brush,
+            Err(e) => {
+                let _ = interop.EndDraw();
+                return Err(e);
+            }
+        };
+        let mut p = Painter { ctx, theme, dwrite, cache, brush, shapes: None };
+        f(&mut p);
+        interop.EndDraw()
+    }
+}
+
+/// Update only the requested physical-pixel rectangle of the existing surface.
+pub fn draw_region<F: FnOnce(&mut Painter)>(
+    surface: &CompositionDrawingSurface, dwrite: &IDWriteFactory, cache: &TextCache,
+    theme: &Theme, scale: f32, region: RectF, f: F,
+) -> Result<()> {
+    use windows::Win32::Foundation::RECT;
+    let rect = RECT { left: (region.x * scale).floor() as i32,
+        top: (region.y * scale).floor() as i32,
+        right: ((region.x + region.w) * scale).ceil() as i32,
+        bottom: ((region.y + region.h) * scale).ceil() as i32 };
+    if rect.right <= rect.left || rect.bottom <= rect.top { return Ok(()); }
+    unsafe {
+        let interop: ICompositionDrawingSurfaceInterop = surface.cast()?;
+        let mut offset = POINT::default();
+        let ctx: ID2D1DeviceContext = interop.BeginDraw(Some(&rect), &mut offset)?;
+        offset.x -= rect.left;
+        offset.y -= rect.top;
+        place(&ctx, scale, offset);
+        ctx.Clear(Some(&D2D1_COLOR_F::default()));
+        let brush = match ctx.CreateSolidColorBrush(&d2d_color(theme.text), None) {
+            Ok(b) => b,
+            Err(e) => { let _ = interop.EndDraw(); return Err(e); }
+        };
         let mut p = Painter { ctx, theme, dwrite, cache, brush, shapes: None };
         f(&mut p);
         interop.EndDraw()
@@ -200,7 +235,11 @@ impl Painter<'_> {
             } else {
                 let _ = f.SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP);
             }
-            self.cache.formats.borrow_mut().insert(key, f.clone());
+            let mut formats = self.cache.formats.borrow_mut();
+            if formats.len() >= 96 {
+                if let Some(old) = formats.keys().next().copied() { formats.remove(&old); }
+            }
+            formats.insert(key, f.clone());
             Some(f)
         }
     }
@@ -247,6 +286,16 @@ impl Painter<'_> {
     pub fn text(&mut self, s: &str, r: RectF, st: &TextStyle) {
         let fam = if st.mono { Family::Mono } else { Family::Text };
         self.draw_string(s, r, st.size, st.weight, fam, st.align, st.ellipsis, st.color);
+    }
+
+    /// Moving text must not snap to device pixels at every animation frame.
+    pub fn moving_text(&mut self, s: &str, r: RectF, st: &TextStyle) {
+        use windows::Win32::Graphics::Direct2D::D2D1_DRAW_TEXT_OPTIONS_NO_SNAP;
+        let Some(f) = self.format(st.size, st.weight, Family::Text, st.align, true, right_to_left(s)) else { return; };
+        self.set(st.color);
+        let wide = HSTRING::from(s);
+        unsafe { self.ctx.DrawText(&wide, &f, &d2d_rect(r), &self.brush,
+            D2D1_DRAW_TEXT_OPTIONS_CLIP | D2D1_DRAW_TEXT_OPTIONS_NO_SNAP, DWRITE_MEASURING_MODE_NATURAL); }
     }
 
     /// The width `s` takes in style `st` (DIPs), on one line.

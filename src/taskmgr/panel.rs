@@ -173,6 +173,8 @@ impl TaskPanel {
 
     fn take_sample(&mut self, s: &SystemSample, ctx: &Ctx) {
         self.hist.record(s);
+        let paths: std::collections::HashSet<&String> = s.apps.iter().filter_map(|r| r.exe_path.as_ref()).collect();
+        self.icons.retain(|path, _| paths.contains(path));
         for path in s.apps.iter().filter_map(|r| r.exe_path.as_ref()) {
             if !self.icons.contains_key(path) {
                 self.icons.insert(path.clone(), exe_icon(ctx.dev, path).ok());
@@ -400,6 +402,8 @@ impl Panel for TaskPanel {
     fn on_close(&mut self, _ctx: &mut Ctx) {
         self.find.release();
         self.find.text.clear();
+        self.icons.clear();
+        self.sample = None;
         if let Some(s) = self.sampler.take() {
             s.stop();
         }
@@ -410,12 +414,12 @@ impl Panel for TaskPanel {
 
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
         let theme = p.theme.clone();
-        let Some(s) = self.sample.clone() else {
+        let Some(s) = self.sample.as_ref() else {
             let st = TextStyle { size: 13.0, color: theme.subtext, align: Align::Center, ..TextStyle::default() };
             p.text(tr("Measuring…"), area, &st);
             return;
         };
-        let tiles = self.tiles(&s, theme.accent);
+        let tiles = self.tiles(s, theme.accent);
         let tw = (area.w - GAP * 4.0) / 5.0;
         for (i, t) in tiles.iter().enumerate() {
             let r = RectF { x: area.x + i as f32 * (tw + GAP), y: area.y, w: tw, h: TILE_H };

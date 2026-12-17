@@ -56,7 +56,7 @@ pub fn players_seen() -> Vec<String> {
 }
 
 /// Largest thumbnail we read (bytes); art is small, this guards odd sources.
-const MAX_ART_BYTES: u32 = 4 * 1024 * 1024;
+const MAX_ART_BYTES: u32 = 1024 * 1024;
 const TICKS_PER_MS: i64 = 10_000;
 
 struct Tracked {
@@ -266,6 +266,7 @@ fn refresh(weak: &Weak<Shared>) {
     if let Ok(mut seen) = SEEN.lock() {
         for t in &st.sessions {
             if !t.id.is_empty() && !seen.iter().any(|s| s.eq_ignore_ascii_case(&t.id)) {
+                if seen.len() >= 64 { seen.remove(0); }
                 seen.push(t.id.clone());
             }
         }

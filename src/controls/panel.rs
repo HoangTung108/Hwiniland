@@ -73,6 +73,10 @@ pub enum CtlAction {
     AccessRow(AccessItem),
     ProjectRow(ProjectMode),
     CastRow,
+    TrayPage,
+    TrayIcon(crate::taskbar::tray::parse::TrayId),
+    TrayNext,
+    NetworkSettings,
 }
 
 /// What sits at the right end of a page row.
@@ -495,6 +499,9 @@ pub struct ControlsPanel {
     detail_scroll: f32,
     /// A network or device being connected (cleared by the next state).
     pending: Option<String>,
+    tray_page: bool,
+    tray_offset: usize,
+    tray_icons: Vec<(crate::taskbar::tray::host::Icon, Option<windows::Win32::Graphics::Direct2D::ID2D1Bitmap1>)>,
 }
 
 impl ControlsPanel {
@@ -515,7 +522,20 @@ impl ControlsPanel {
             detail: None,
             detail_scroll: 0.0,
             pending: None,
+            tray_page: false,
+            tray_offset: 0,
+            tray_icons: Vec::new(),
         }
+    }
+
+    fn refresh_tray(&mut self, ctx: &Ctx) {
+        let icons = crate::taskbar::island_tray();
+        self.tray_offset = self.tray_offset.min(icons.len().saturating_sub(1) / 8 * 8);
+        let old = std::mem::take(&mut self.tray_icons);
+        self.tray_icons = icons.into_iter().skip(self.tray_offset).take(8).map(|ic| {
+            let bmp = old.iter().find(|(prev, _)| prev.id == ic.id && prev.icon.as_ref().map(|h| h.handle()) == ic.icon.as_ref().map(|h| h.handle())).map(|(_, bmp)| bmp.clone()).unwrap_or_else(|| ic.icon.as_ref().and_then(|h| crate::render::image::icon_bitmap(ctx.dev, h.handle(), 32).ok()));
+            (ic, bmp)
+        }).collect();
     }
 
     fn act(&self, a: ControlAction) {
@@ -1106,6 +1126,9 @@ impl Panel for ControlsPanel {
     fn on_close(&mut self, _ctx: &mut Ctx) {
         // Dropping the service ends its thread.
         self.service = None;
+        self.tray_page = false;
+        self.tray_offset = 0;
+        self.tray_icons.clear();
         self.dragging = None;
         self.last_send = None;
         self.outputs_open = false;
@@ -1117,6 +1140,39 @@ impl Panel for ControlsPanel {
     }
 
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
+        if self.tray_page {
+            let st = TextStyle { size: 12.0, color: p.theme.text, align: Align::Center, ..TextStyle::default() };
+            let fg = p.theme.text;
+            let back = RectF { w: 32.0, h: 26.0, ..area };
+            card(p, back);
+            p.icon('\u{E72B}', back, 14.0, fg);
+            hits.push(HitRegion { rect: back, action: Action::Ctl(CtlAction::TrayPage), drag: false });
+            p.text(tr("Tray icons"), RectF { x: area.x + 36.0, w: (area.w - 72.0).max(1.0), h: 26.0, ..area }, &st);
+            let next = RectF { x: area.x + area.w - 32.0, ..back };
+            card(p, next);
+            p.icon('\u{E76C}', next, 14.0, fg);
+            hits.push(HitRegion { rect: next, action: Action::Ctl(CtlAction::TrayNext), drag: false });
+            // Prefer a single horizontal strip on wide dashboards, two rows otherwise.
+            let cols: usize = if area.w >= 460.0 { 8 } else { 4 };
+            let rows = 8_usize.div_ceil(cols);
+            let gap = 6.0;
+            let cell = ((area.w - 2.0 * gap - (cols - 1) as f32 * gap) / cols as f32)
+                .min((area.h - 36.0 - (rows - 1) as f32 * gap) / rows as f32).clamp(1.0, 52.0);
+            let width = cols as f32 * cell + (cols - 1) as f32 * gap;
+            let height = rows as f32 * cell + (rows - 1) as f32 * gap;
+            let x = area.x + (area.w - width) / 2.0;
+            let y = area.y + 30.0 + ((area.h - 30.0 - height) / 2.0).max(0.0);
+            for (i, (ic, bmp)) in self.tray_icons.iter().enumerate() {
+                let r = RectF { x: x + (i % cols) as f32 * (cell + gap), y: y + (i / cols) as f32 * (cell + gap), w: cell, h: cell };
+                card(p, r);
+                let sz = 28.0_f32.min(cell * 0.65);
+                let icon = RectF { x: r.x + (cell - sz) / 2.0, y: r.y + (cell - sz) / 2.0, w: sz, h: sz };
+                if let Some(bmp) = bmp { p.scaled_image(bmp, icon); }
+                else { p.icon('\u{E7C3}', icon, sz, fg); }
+                hits.push(HitRegion { rect: r, action: Action::Ctl(CtlAction::TrayIcon(ic.id)), drag: false });
+            }
+            return;
+        }
         let Some(st) = self.state.clone() else {
             let t = TextStyle { size: 12.5, color: p.theme.subtext, align: Align::Center, ..TextStyle::default() };
             return p.text(tr("Loading controls…"), area, &t);
@@ -1138,12 +1194,41 @@ impl Panel for ControlsPanel {
             self.draw_brightness(p, brightness, &st, hits);
         }
         self.draw_footer(p, RectF { y: area.y + area.h - FOOT_H, h: FOOT_H, ..RectF { w: left_w, ..area } }, &st, hits);
-        self.draw_tiles(p, right, &st, hits);
+        let footer = RectF { y: right.y + right.h - 24.0, h: 24.0, ..right };
+        self.draw_tiles(p, RectF { h: (right.h - 24.0).max(1.0), ..right }, &st, hits);
+        let style = TextStyle { size: 11.0, color: p.theme.text, ..TextStyle::default() };
+        let tray = RectF { w: footer.w / 2.0 - 3.0, ..footer };
+        let net = RectF { x: tray.x + tray.w + 6.0, ..tray };
+        let fg = p.theme.text;
+        for r in [tray, net] {
+            p.round_rect(r, TILE_RADIUS, fade(fg, 0x16));
+            p.round_rect_stroke(r, TILE_RADIUS, 1.0, fade(fg, 0x24));
+        }
+        p.icon('\u{E70E}', RectF { w: 24.0, ..tray }, 14.0, fg);
+        p.text(tr("Tray icons"), RectF { x: tray.x + 24.0, w: (tray.w - 26.0).max(1.0), ..tray }, &style);
+        let label = match crate::taskbar::island_network() {
+            crate::taskbar::bar::Net::Wired => tr("Wired"),
+            crate::taskbar::bar::Net::Wifi(_) => tr("Wi-Fi"),
+            _ => tr("Network and internet"),
+        };
+        let glyph = match crate::taskbar::island_network() {
+            crate::taskbar::bar::Net::Wired => '\u{E839}',
+            crate::taskbar::bar::Net::Wifi(_) => '\u{E701}',
+            _ => '\u{E774}',
+        };
+        p.icon(glyph, RectF { w: 24.0, ..net }, 14.0, fg);
+        p.text(label, RectF { x: net.x + 24.0, w: (net.w - 26.0).max(1.0), ..net }, &style);
+        hits.push(HitRegion { rect: tray, action: Action::Ctl(CtlAction::TrayPage), drag: false });
+        hits.push(HitRegion { rect: net, action: Action::Ctl(CtlAction::NetworkSettings), drag: false });
     }
 
-    fn on_action(&mut self, a: &Action, _ctx: &mut Ctx) -> bool {
+    fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
         let Action::Ctl(a) = a else { return false };
         match a {
+            CtlAction::TrayPage => { self.tray_page = !self.tray_page; self.tray_offset = 0; if self.tray_page { self.refresh_tray(ctx); } else { self.tray_icons.clear(); } true }
+            CtlAction::TrayNext => { self.tray_offset += 8; if self.tray_offset >= crate::taskbar::island_tray().len() { self.tray_offset = 0; } self.refresh_tray(ctx); true }
+            CtlAction::TrayIcon(id) => { crate::taskbar::island_tray_click(*id, false); false }
+            CtlAction::NetworkSettings => { self.act(ControlAction::Open("ms-settings:network-status")); false }
             CtlAction::Slider(_) => false,
             CtlAction::Slide(s, f, done) => self.slide(*s, *f, *done),
             CtlAction::ShowOutputs => {
@@ -1262,8 +1347,9 @@ impl Panel for ControlsPanel {
         changed
     }
 
-    fn on_event(&mut self, e: &AppEvent, _ctx: &mut Ctx) -> bool {
+    fn on_event(&mut self, e: &AppEvent, ctx: &mut Ctx) -> bool {
         match e {
+            AppEvent::TrayChanged if self.tray_page => { self.refresh_tray(ctx); true }
             AppEvent::Controls(s) => {
                 if self.service.as_ref().is_some_and(|v| v.is_old(s)) {
                     return false;

@@ -12,7 +12,7 @@
 //! ```
 //!
 //! Size, offset and corner radius are animated by the compositor itself
-//! (spring animations), so the app does no per-frame work.
+//! (finite keyframe animations), so the app does no per-frame work.
 
 use windows::Foundation::Numerics::{Vector2, Vector3};
 use windows::Foundation::{IReference, TimeSpan, TypedEventHandler};
@@ -43,6 +43,7 @@ pub struct IslandVisual {
     geometry: CompositionRoundedRectangleGeometry,
     backdrop: SpriteVisual,
     tint: SpriteVisual,
+    mini_transparent: bool,
     content: SpriteVisual,
     /// The glass highlight under the hovered taskbar icon.
     hl: SpriteVisual,
@@ -54,11 +55,13 @@ pub struct IslandVisual {
     /// Whether the island is drawn (see `set_seen`).
     seen: bool,
     surface: CompositionDrawingSurface,
+    surface_size: (f32, f32),
     /// Equaliser bars shown on the closed island while music plays; animated
     /// by the compositor so the app does no per-frame work.
     bars: ContainerVisual,
     bar_sprites: Vec<SpriteVisual>,
     bars_on: bool,
+    bars_place: Option<(f32, f32, f32, f32, Rgba)>,
     hwnd: isize,
     dev_compositor: windows::UI::Composition::Compositor,
     shoulders: Shoulders,
@@ -139,6 +142,26 @@ fn spring3(c: &windows::UI::Composition::Compositor, pace: f32, v: Vector3) -> R
     a.SetDampingRatio(SPRING_DAMPING)?;
     a.SetPeriod(period(pace))?;
     Ok(a)
+}
+
+/// Finite compositor-only morph. All geometry properties share a duration,
+/// avoiding independently settling springs and extra application redraws.
+fn morph2(c: &Compositor, pace: f32, v: Vector2) -> Result<Vector2KeyFrameAnimation> {
+    let a = c.CreateVector2KeyFrameAnimation()?;
+    a.InsertKeyFrame(1.0, v)?;
+    a.SetDuration(morph_duration(pace))?;
+    Ok(a)
+}
+
+fn morph3(c: &Compositor, pace: f32, v: Vector3) -> Result<Vector3KeyFrameAnimation> {
+    let a = c.CreateVector3KeyFrameAnimation()?;
+    a.InsertKeyFrame(1.0, v)?;
+    a.SetDuration(morph_duration(pace))?;
+    Ok(a)
+}
+
+fn morph_duration(pace: f32) -> TimeSpan {
+    TimeSpan { duration: ((150.0 * pace).clamp(1.0, 450.0) as i64) * 10_000 }
 }
 
 fn fade(c: &windows::UI::Composition::Compositor, pace: f32, to: f32, ms: i64) -> Result<windows::UI::Composition::ScalarKeyFrameAnimation> {
@@ -236,6 +259,7 @@ impl IslandVisual {
             geometry,
             backdrop,
             tint,
+            mini_transparent: false,
             content,
             hl,
             hl_geo,
@@ -244,9 +268,11 @@ impl IslandVisual {
             bar_geo,
             seen: true,
             surface,
+            surface_size: (1.0, 1.0),
             bars,
             bar_sprites: Vec::new(),
             bars_on: false,
+            bars_place: None,
             hwnd: hwnd.0 as isize,
             dev_compositor: c.clone(),
             shoulders,
@@ -288,6 +314,13 @@ impl IslandVisual {
 
     pub fn set_theme(&mut self, t: &Theme) -> Result<()> {
         let c = &self.dev_compositor;
+        if self.content_from_island {
+            let tint: CompositionBrush = c.CreateColorBrushWithColor(color(t.tint))?.cast()?;
+            self.backdrop.SetBrush(&tint)?;
+            self.tint.SetBrush(None::<&CompositionBrush>)?;
+            self.shoulders.set_brushes(&tint, None)?;
+            return Ok(());
+        }
         match t.backdrop {
             // Transparency effects off: Windows would paint the blur as a flat
             // colour, so show the desktop through a denser tint instead.
@@ -323,6 +356,20 @@ impl IslandVisual {
         Ok(())
     }
 
+    /// Fade only the background layers, leaving text and media untouched.
+    pub fn set_mini_transparent(&mut self, transparent: bool, animate: bool) -> Result<()> {
+        if self.mini_transparent == transparent { return Ok(()); }
+        let to = if transparent { 0.0 } else { 1.0 };
+        let ms = if animate { 150 } else { 1 };
+        let property = HSTRING::from("Opacity");
+        for v in [&self.backdrop, &self.tint] {
+            v.StartAnimation(&property, &fade(&self.dev_compositor, self.pace, to, ms)?)?;
+        }
+        self.shoulders.fade_opacity(to, ms, self.pace)?;
+        self.mini_transparent = transparent;
+        Ok(())
+    }
+
     /// Shows or hides the whole island (fullscreen apps, tray "Pause").
     pub fn set_visible(&self, visible: bool) -> Result<()> {
         self.root.SetIsVisible(visible)
@@ -348,7 +395,7 @@ impl IslandVisual {
     /// radius (all physical pixels). An island that `hang`s from an edge has
     /// square corners on that edge (flush with the screen) and, with
     /// `shoulder` > 0, curved shoulders at both ends of the body there.
-    /// With `animate`, the compositor springs to the new values and
+    /// With `animate`, the compositor morphs to the new values and
     /// `WM_APP_ANIM_DONE` is posted when it settles.
     pub fn set_shape(&mut self, size: Vector2, offset: Vector2, radius: f32, hang: Option<Edge>, shoulder: f32, animate: bool) -> Result<()> {
         let r = Vector2 { x: radius, y: radius };
@@ -382,12 +429,11 @@ impl IslandVisual {
         }
 
         let batch = c.CreateScopedBatch(CompositionBatchTypes::Animation)?;
-        self.island.StartAnimation(&HSTRING::from("Size"), &spring2(c, self.pace, size)?)?;
-        self.island.StartAnimation(&HSTRING::from("Offset"), &spring3(c, self.pace, off3)?)?;
-        self.geometry.StartAnimation(&HSTRING::from("Size"), &spring2(c, self.pace, geo_size)?)?;
-        self.geometry.StartAnimation(&HSTRING::from("Offset"), &spring2(c, self.pace, geo_off)?)?;
-        self.geometry.StartAnimation(&HSTRING::from("CornerRadius"), &spring2(c, self.pace, r)?)?;
-        batch.End()?;
+        self.island.StartAnimation(&HSTRING::from("Size"), &morph2(c, self.pace, size)?)?;
+        self.island.StartAnimation(&HSTRING::from("Offset"), &morph3(c, self.pace, off3)?)?;
+        self.geometry.StartAnimation(&HSTRING::from("Size"), &morph2(c, self.pace, geo_size)?)?;
+        self.geometry.StartAnimation(&HSTRING::from("Offset"), &morph2(c, self.pace, geo_off)?)?;
+        self.geometry.StartAnimation(&HSTRING::from("CornerRadius"), &morph2(c, self.pace, r)?)?;
 
         let hwnd = self.hwnd;
         batch.Completed(&TypedEventHandler::new(move |_, _| {
@@ -396,6 +442,7 @@ impl IslandVisual {
             }
             Ok(())
         }))?;
+        batch.End()?;
         Ok(())
     }
 
@@ -542,6 +589,7 @@ impl IslandVisual {
     /// `h` tall, in `color`; `None` hides and stops them.
     pub fn set_bars(&mut self, place: Option<(f32, f32, f32, f32, Rgba)>) -> Result<()> {
         const DURATIONS_MS: [i64; 4] = [820, 640, 960, 720];
+        if self.bars_place == place { return Ok(()); }
         let Some((x, y, h, scale, col)) = place else {
             if self.bars_on {
                 for b in &self.bar_sprites {
@@ -550,6 +598,7 @@ impl IslandVisual {
                 self.bars.SetIsVisible(false)?;
                 self.bars_on = false;
             }
+            self.bars_place = None;
             return Ok(());
         };
         let c = &self.dev_compositor;
@@ -577,18 +626,23 @@ impl IslandVisual {
         }
         self.bars.SetIsVisible(true)?;
         self.bars_on = true;
+        self.bars_place = place;
         Ok(())
     }
 
     /// Resizes the content drawing surface (physical pixels) and the visual showing it.
     pub fn resize_content(&mut self, dev: &RenderDevice, w: f32, h: f32) -> Result<()> {
-        self.surface = dev.create_surface(w, h)?;
-        let brush = self.dev_compositor.CreateSurfaceBrushWithSurface(&self.surface)?;
+        if self.surface_size == (w, h) { return Ok(()); }
+        let surface = dev.create_surface(w, h)?;
+        let brush = self.dev_compositor.CreateSurfaceBrushWithSurface(&surface)?;
         brush.SetStretch(CompositionStretch::None)?;
         brush.SetHorizontalAlignmentRatio(0.0)?;
         brush.SetVerticalAlignmentRatio(0.0)?;
         self.content.SetBrush(&brush)?;
-        self.content.SetSize(Vector2 { x: w, y: h })
+        self.content.SetSize(Vector2 { x: w, y: h })?;
+        self.surface = surface;
+        self.surface_size = (w, h);
+        Ok(())
     }
 
     pub fn content_surface(&self) -> &CompositionDrawingSurface {

@@ -1,5 +1,6 @@
 [CmdletBinding()]
 param([switch]$SkipTests)
+if ($SkipTests) { throw "Release requires all tests. For local debugging use cargo build directly." }
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $target = 'x86_64-pc-windows-msvc'
@@ -8,11 +9,13 @@ $stage = Join-Path $root 'target\distribution\portable'
 $oldFlags = $env:RUSTFLAGS
 $oldTarget = $env:CARGO_TARGET_DIR
 function Invoke-Cargo([string[]]$CargoArgs) {
+    Write-Host "Running cargo $($CargoArgs -join ' ')"
     & cargo @CargoArgs
     if ($LASTEXITCODE -ne 0) { throw "Cargo failed: $($CargoArgs -join ' ')" }
 }
 Push-Location $root
 try {
+    if ($env:NP_WRITE_KEYS) { throw 'Unset NP_WRITE_KEYS before building a release.' }
     if (-not (Test-Path 'Cargo.toml')) { throw 'Run from the Hwiniland project.' }
     & rustup target add $target
     if ($LASTEXITCODE -ne 0) { throw 'Rust target installation failed.' }
@@ -20,7 +23,9 @@ try {
     $env:CARGO_TARGET_DIR = Join-Path $root 'target'
     if (-not (Test-Path 'Cargo.lock')) { Invoke-Cargo -CargoArgs @('generate-lockfile') }
     Invoke-Cargo -CargoArgs @('check','--locked','--all-targets','--target',$target)
-    if (-not $SkipTests) { Invoke-Cargo -CargoArgs @('test','--locked','--target',$target) }
+    Invoke-Cargo -CargoArgs @('test','--locked','--target',$target,'settings::model::tests::')
+    Invoke-Cargo -CargoArgs @('test','--locked','--target',$target,'i18n::keys::')
+    Invoke-Cargo -CargoArgs @('test','--locked','--target',$target,'--','--test-threads=1')
     Invoke-Cargo -CargoArgs @('build','--locked','--release','--target',$target)
     $exe = Join-Path $root "target\$target\release\Hwiniland.exe"
     if (-not (Test-Path $exe -PathType Leaf)) { throw 'Release executable not found.' }

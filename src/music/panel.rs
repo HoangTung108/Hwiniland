@@ -26,7 +26,7 @@ use crate::ui::painter::{Align, Painter, TextStyle};
 const ART: f32 = 88.0;
 const ART_RADIUS: f32 = 20.0;
 /// Decoded art size (px); big enough for the panel at 200 % scaling.
-const ART_DECODE_PX: u32 = 192;
+const ART_DECODE_PX: u32 = 128;
 const GLYPH_PLAY: char = '\u{E768}';
 const GLYPH_PAUSE: char = '\u{E769}';
 const GLYPH_PREV: char = '\u{E892}';
@@ -268,7 +268,7 @@ fn draw_seek(p: &mut Painter, r: RectF, frac: f32, phase: Option<f32>, accent: R
 }
 
 /// Lyrics kept for this many recent tracks.
-const LYRICS_CACHE: usize = 20;
+const LYRICS_CACHE: usize = 8;
 
 type TrackKey = (String, String);
 
@@ -692,6 +692,10 @@ impl Panel for MusicPanel {
     fn activity_progress(&self) -> Option<f32> {
         let s = self.snap.as_ref()?;
         (s.playing && s.duration_ms > 0).then(|| (estimate_position(s, now_ms()) as f64 / s.duration_ms as f64).clamp(0.0, 1.0) as f32)
+    }
+
+    fn live_color(&self) -> Option<Rgba> {
+        self.snap.as_ref().filter(|s| s.playing).map(|_| self.art_accent.unwrap_or(Rgba(0xFF, 0xFF, 0xFF, 0xFF)))
     }
 
     fn live(&self) -> Option<Live> {

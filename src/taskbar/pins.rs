@@ -398,11 +398,26 @@ fn current_path(p: &str) -> String {
     moved_to(p, &dirs).filter(|n| std::path::Path::new(n).exists()).unwrap_or_else(|| p.to_string())
 }
 
+/// Direct executable paths need no shell-item parsing first. Shortcuts and
+/// other shell objects retain their original resolution order.
+fn direct_executable(path: &str) -> bool {
+    let p = std::path::Path::new(path);
+    p.is_absolute() && p.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("exe"))
+}
+
+fn launch_path(path: &str) -> bool {
+    if direct_executable(path) {
+        open_path(path) || invoke_item(path)
+    } else {
+        invoke_item(path) || open_path(path)
+    }
+}
+
 /// Opens a pin (or a new window of an app). False when it couldn't.
 pub fn launch(entry: &str) -> bool {
     let ok = match pin_target(entry) {
         PinTarget::App(id) => launch_app(&id),
-        PinTarget::Path(p) => !p.chars().any(char::is_control) && { let path = current_path(&p); invoke_item(&path) || open_path(&path) },
+        PinTarget::Path(p) => !p.chars().any(char::is_control) && { let path = current_path(&p); launch_path(&path) },
     };
     if !ok {
         crate::log::debug("taskbar: an app failed to open");
@@ -422,6 +437,13 @@ pub fn entry_for_window(w: &TaskWindow) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_absolute_executables_use_the_direct_launch_path() {
+        assert!(direct_executable(r"C:\Apps\Editor.EXE"));
+        assert!(!direct_executable(r"C:\Apps\Editor.lnk"));
+        assert!(!direct_executable("Editor.exe"));
+    }
 
     #[test]
     fn a_pin_into_a_version_folder_that_is_gone_opens_the_newest_one() {

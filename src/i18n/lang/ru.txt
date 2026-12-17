@@ -18,6 +18,7 @@ All apps	Все приложения
 All day	Весь день
 Allow it in Windows Settings › Privacy & security › Notifications	Разрешите в разделе Параметры Windows › Конфиденциальность и защита › Уведомления
 Alt+Space	Alt+Пробел
+Always	Всегда
 Animation speed	Скорость анимации
 App	Приложение
 Appearance	Внешний вид
@@ -180,6 +181,9 @@ How quickly the island opens and closes	Как быстро остров отк�
 How thick the dock is	Толщина дока
 How thick the line is over maximised windows	Толщина линии над развернутыми окнами
 Hwiniland Dock	Собственный док Hwiniland
+Hwiniland Setup	Установка Hwiniland
+Hwiniland is removed	Hwiniland удален
+Hwiniland is running	Hwiniland запущен
 Hwiniland is still in use: {}	Hwiniland все еще используется: {}
 Hwiniland is still running and couldn't be closed: {}	Hwiniland все еще работает, и его не удалось закрыть: {}
 Hwiniland isn't in that folder any more	Hwiniland больше нет в этой папке
@@ -194,7 +198,6 @@ Install	Установить
 Install and restart	Установить и перезапустить
 Install update	Установить обновление
 Installed apps	Установленные приложения
-Installing. Windows asks for your permission for notifications…	Установка. Windows запросит разрешение на уведомления…
 Installing…	Установка…
 Into Word it needs Office or LibreOffice	Для Word нужен Office или LibreOffice
 Into another format	В другой формат
@@ -320,8 +323,6 @@ Notification access is off	Доступ к уведомлениям выключ
 Notifications	Уведомления
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	Уведомления не настроены: {}. Это можно сделать позже на вкладке «Уведомления».
 Notifications couldn't be set up: {}	Не удалось настроить уведомления: {}
-Notifications in the island	Уведомления на острове
-Notifications need your permission	Для уведомлений нужно ваше разрешение
 Notifications: not set up yet: see the Notifications tab	Уведомления: еще не настроены, см. вкладку «Уведомления»
 Notifications: set up	Уведомления: настроены
 Ocean	Океан
@@ -369,9 +370,6 @@ Permission wasn't given	Разрешение не получено
 Pin to taskbar	Закрепить на панели задач
 Pinned	Закреплённые
 Pinned items are always kept	Закрепленные элементы сохраняются всегда
-PixelPerch Setup	Установка PixelPerch
-PixelPerch is removed	PixelPerch удален
-PixelPerch is running	PixelPerch запущен
 PixelPerch's controls on the island, or Windows' quick settings	Элементы управления PixelPerch на острове или быстрые параметры Windows
 Player to follow	Предпочитаемый плеер
 Pop up when Windows' banners are off	Показывать уведомления и без баннеров Windows
@@ -396,8 +394,8 @@ Recovery	Восстановление
 Reminder	Напоминание
 Remote Desktop	Удаленный рабочий стол
 Remove	Удалить
-Remove PixelPerch	Удалить PixelPerch
-Remove PixelPerch from this PC?	Удалить PixelPerch с этого компьютера?
+Remove Hwiniland	Удалить Hwiniland
+Remove Hwiniland from this PC?	Удалить Hwiniland с этого компьютера?
 Removing. Windows may ask for your permission…	Удаление. Windows может запросить разрешение…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Наведите указатель на остров вверху экрана, чтобы открыть его. Он запускается вместе с Windows; это и все остальное настраивается в его параметрах.
 Restart	Перезапустить
@@ -407,7 +405,6 @@ Same as Windows	Как в Windows
 Saved as {}	Сохранено как {}
 Saved just now	Сохранено только что
 Saved {} ago	Сохранено {} назад
-Say Yes when Windows asks	Нажмите «Да», когда Windows спросит
 Screen	Экран
 Screen time	Экранное время
 Screen {}	Экран {}
@@ -418,8 +415,6 @@ Search on the dock	Поиск в доке
 Search the web for “{}”	Искать «{}» в Интернете
 Second screen only	Только второй экран
 Secured	Защищено
-Set up	Настроить
-Setting up	Настройка
 Settings	Параметры
 Settings and clipboard history live here	Здесь хранятся параметры и журнал буфера обмена
 Settings error	Ошибка параметров
@@ -566,7 +561,7 @@ Whatever you start shows up here	Здесь появится все, что вы
 When a network connects or disconnects	Когда сеть подключается или отключается
 When nothing is playing	Когда ничего не играет
 When several apps have music, the island shows this one	Если музыку воспроизводят несколько приложений, на острове виден выбранный плеер
-Where PixelPerch goes	Куда установить PixelPerch
+Where Hwiniland goes	Куда установить Hwiniland
 Where things are kept, and the version	Где хранятся данные, и версия
 Which monitor shows the island	На каком мониторе показывать остров
 Which tabs the open island has, and their keys	Какие вкладки есть у открытого острова и их клавиши
@@ -580,8 +575,6 @@ Windows	Windows
 Windows Security	Безопасность Windows
 Windows Update	Центр обновления Windows
 Windows accent colour	Акцентный цвет Windows
-Windows asks for your permission once	Windows запросит разрешение один раз
-Windows asks once; PixelPerch then restarts	Windows спросит один раз, затем PixelPerch перезапустится
 Windows behind don't show through; music colours still do	Окна позади не просвечивают, а цвета музыки — да
 Windows blue	Синий Windows
 Windows can't read that picture	Windows не удается прочитать это изображение

@@ -147,9 +147,10 @@ pub fn pages() -> Vec<Page> {
                     Control::Choice {
                         table: "general",
                         key: "follow",
-                        options: &[("follow", k!("Follow mouse")), ("primary", k!("Main screen"))],
+                        options: &[("auto", k!("Automatic")), ("follow", k!("Follow mouse")), ("primary", k!("Main screen"))],
                         get: |c| match c.general.follow {
                             FollowMode::Primary => "primary",
+                            FollowMode::Auto => "auto",
                             _ => "follow",
                         },
                     },
@@ -326,8 +327,8 @@ pub fn pages() -> Vec<Page> {
                         key: "hide",
                         options: &[("maximized", k!("Over maximised windows")), ("fullscreen", k!("Hide in fullscreen"))],
                         get: |c| match c.taskbar.hide {
-                            BarHide::Always | BarHide::Fullscreen => "fullscreen",
-                            BarHide::Maximized | BarHide::Off => "maximized",
+                            BarHide::Fullscreen => "fullscreen",
+                            BarHide::Always | BarHide::Maximized | BarHide::Off => "maximized",
                         },
                     },
                 ),
@@ -405,7 +406,7 @@ pub fn pages() -> Vec<Page> {
                     Control::Choice {
                         table: "taskbar",
                         key: "quick",
-                        options: &[("auto", k!("Desktop PCs only")), ("fullscreen", k!("Hide in fullscreen")), ("never", k!("Never"))],
+                        options: &[("auto", k!("Desktop PCs only")), ("always", k!("Always")), ("never", k!("Never"))],
                         get: |c| match c.taskbar.quick {
                             QuickButton::Auto => "auto",
                             QuickButton::Always => "always",
@@ -625,9 +626,13 @@ mod tests {
     fn choice_options_are_valid_values() {
         for page in pages() {
             for r in page.rows {
-                if let Control::Choice { table, key, options, .. } = r.control {
+                if let Control::Choice { table, key, options, get } = r.control {
+                    let mut seen = std::collections::BTreeSet::new();
                     for (v, _) in options {
-                        assert!(crate::config::parse(&set_value("", table, key, &toml_string(v))).is_ok(), "{table}.{key} = {v}");
+                        assert!(seen.insert(*v), "duplicate choice: {table}.{key} = {v}");
+                        let parsed = crate::config::parse(&set_value("", table, key, &toml_string(v)))
+                            .unwrap_or_else(|e| panic!("{table}.{key} = {v}: {e}"));
+                        assert_eq!(get(&parsed), *v, "choice must round-trip: {table}.{key}");
                     }
                 }
             }

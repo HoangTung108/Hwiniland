@@ -68,6 +68,7 @@ impl Listener {
             }
             if let Err(e) = run(&tx, &rx, refresh) {
                 log::debug(&format!("notifications listener stopped: {e}"));
+                tx.send(AppEvent::NotificationAccess(false));
             }
         });
         if let Err(e) = spawned {
@@ -78,6 +79,10 @@ impl Listener {
 
     pub fn set_active(&self, on: bool) {
         let _ = self.cmd.send(Cmd::Active(on));
+    }
+
+    pub fn refresh(&self) {
+        let _ = self.cmd.send(Cmd::Refresh);
     }
 
     pub fn dismiss(&self, id: u32) {
@@ -96,12 +101,30 @@ impl Drop for Listener {
 }
 
 fn run(tx: &EventSender, rx: &Receiver<Cmd>, refresh: Sender<Cmd>) -> windows::core::Result<()> {
-    let l = UserNotificationListener::Current()?;
-    let status = l.RequestAccessAsync()?.join()?;
-    if status != UserNotificationListenerAccessStatus::Allowed {
+    // Retry only on explicit refresh/activation, not a busy loop.
+    let l = loop {
+        let attempt = (|| -> windows::core::Result<Option<UserNotificationListener>> {
+            let l = UserNotificationListener::Current()?;
+            let status = l.GetAccessStatus()?;
+            let status = if status == UserNotificationListenerAccessStatus::Unspecified {
+                l.RequestAccessAsync()?.join()?
+            } else { status };
+            Ok((status == UserNotificationListenerAccessStatus::Allowed).then_some(l))
+        })();
+        match attempt {
+            Ok(Some(l)) => break l,
+            Ok(None) => log::debug("notifications: Windows access not granted"),
+            Err(e) => log::debug(&format!("notifications: access failed: {e}; package identity: {}", has_package_identity())),
+        }
         tx.send(AppEvent::NotificationAccess(false));
-        return Ok(());
-    }
+        loop {
+            match next(rx, None) {
+                None => return Ok(()),
+                Some(Cmd::Refresh) => break,
+                _ => {}
+            }
+        }
+    };
     tx.send(AppEvent::NotificationAccess(true));
     // Change events are the cheap path; many desktop apps don't get them,
     // so fall back to polling while the island is on screen.
@@ -133,7 +156,7 @@ fn serve(l: &UserNotificationListener, tx: &EventSender, rx: &Receiver<Cmd>, eve
         Err(e) => log::debug(&format!("notifications read failed: {e}")),
     };
     send(l);
-    while let Some(cmd) = next(rx, (active && !events).then_some(Duration::from_millis(POLL_MS))) {
+    while let Some(cmd) = next(rx, active.then_some(Duration::from_millis(POLL_MS))) {
         match cmd {
             Cmd::Active(on) => {
                 active = on;
@@ -179,6 +202,8 @@ fn read_all(l: &UserNotificationListener) -> windows::core::Result<Vec<NotifItem
             Err(e) => log::debug(&format!("notification skipped: {e}")),
         }
     }
+    out.sort_by(|a, b| b.at_ms.cmp(&a.at_ms).then(b.id.cmp(&a.id)));
+    out.truncate(128);
     Ok(out)
 }
 
@@ -194,14 +219,31 @@ fn to_item(n: &UserNotification) -> windows::core::Result<NotifItem> {
         .map(|els| els.into_iter().filter_map(|t| t.Text().ok()).map(|s| s.to_string_lossy()).collect())
         .unwrap_or_default();
     let (title, body) = split_text(&lines);
+    let app = source_label(app, &aumid);
     let at_ms = winrt_time_to_unix_ms(n.CreationTime()?.universal_time);
     Ok(NotifItem { id: n.Id()?, aumid, app, title, body, at_ms })
+}
+
+// Browser web push arrives as a Windows toast, often under a browser or PWA
+// AUMID. Preserve the supplied display name (including installed web apps).
+fn source_label(app: String, aumid: &str) -> String {
+    if !app.trim().is_empty() { return app; }
+    let id = aumid.to_ascii_lowercase();
+    let browser = [("chrome", "Google Chrome"), ("microsoftedge", "Microsoft Edge"),
+        ("msedge", "Microsoft Edge"), ("firefox", "Firefox"), ("brave", "Brave"),
+        ("vivaldi", "Vivaldi"), ("opera", "Opera")];
+    for (prefix, label) in browser {
+        if id == prefix || id.starts_with(&format!("{prefix}.")) || id.starts_with(&format!("{prefix}_")) {
+            return label.to_owned();
+        }
+    }
+    aumid.to_owned()
 }
 
 fn digest(items: &[NotifItem]) -> u64 {
     let mut h = DefaultHasher::new();
     for i in items {
-        (i.id, &i.title, &i.body).hash(&mut h);
+        (i.id, &i.aumid, &i.title, &i.body, i.at_ms).hash(&mut h);
     }
     h.finish().max(1)
 }
@@ -209,6 +251,14 @@ fn digest(items: &[NotifItem]) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn browser_toasts_keep_web_app_names_and_have_fallbacks() {
+        assert_eq!(source_label("Gmail".into(), "Chrome._crx_abc"), "Gmail");
+        assert_eq!(source_label(String::new(), "Chrome._crx_abc"), "Google Chrome");
+        assert_eq!(source_label(String::new(), "MSEdge.exe"), "Microsoft Edge");
+        assert_eq!(source_label(String::new(), "Firefox-unknown"), "Firefox-unknown");
+    }
 
     #[test]
     fn winrt_time_converts_to_unix_ms() {

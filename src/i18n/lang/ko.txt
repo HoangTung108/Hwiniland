@@ -18,6 +18,7 @@ All apps	모든 앱
 All day	종일
 Allow it in Windows Settings › Privacy & security › Notifications	Windows 설정 › 개인 정보 및 보안 › 알림에서 허용하세요
 Alt+Space	Alt+Space
+Always	항상
 Animation speed	애니메이션 속도
 App	앱
 Appearance	외관
@@ -180,6 +181,9 @@ How quickly the island opens and closes	아일랜드가 열리고 닫히는 속�
 How thick the dock is	독 두께
 How thick the line is over maximised windows	최대화된 창 위에 표시되는 선의 두께
 Hwiniland Dock	Hwiniland 전용 독
+Hwiniland Setup	Hwiniland 설치
+Hwiniland is removed	Hwiniland가 제거되었습니다
+Hwiniland is running	Hwiniland가 실행 중입니다
 Hwiniland is still in use: {}	Hwiniland가 아직 사용 중입니다: {}
 Hwiniland is still running and couldn't be closed: {}	Hwiniland가 아직 실행 중이며 닫을 수 없습니다: {}
 Hwiniland isn't in that folder any more	Hwiniland가 더 이상 그 폴더에 없습니다
@@ -194,7 +198,6 @@ Install	설치
 Install and restart	설치 후 다시 시작
 Install update	업데이트 설치
 Installed apps	설치된 앱
-Installing. Windows asks for your permission for notifications…	설치 중입니다. Windows에서 알림 권한을 요청합니다…
 Installing…	설치 중…
 Into Word it needs Office or LibreOffice	Word로 변환하려면 Office 또는 LibreOffice가 필요합니다
 Into another format	다른 형식으로
@@ -320,8 +323,6 @@ Notification access is off	알림 액세스가 꺼져 있음
 Notifications	알림
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	알림이 설정되지 않았습니다: {}. 나중에 알림 탭에서 설정할 수 있습니다.
 Notifications couldn't be set up: {}	알림을 설정할 수 없습니다: {}
-Notifications in the island	아일랜드 알림
-Notifications need your permission	알림을 표시하려면 권한이 필요합니다
 Notifications: not set up yet: see the Notifications tab	알림: 아직 설정되지 않음: 알림 탭을 확인하세요
 Notifications: set up	알림: 설정됨
 Ocean	바다
@@ -369,9 +370,6 @@ Permission wasn't given	권한이 부여되지 않았습니다
 Pin to taskbar	작업 표시줄에 고정
 Pinned	고정됨
 Pinned items are always kept	고정된 항목은 항상 보관됩니다
-PixelPerch Setup	PixelPerch 설치
-PixelPerch is removed	PixelPerch가 제거되었습니다
-PixelPerch is running	PixelPerch가 실행 중입니다
 PixelPerch's controls on the island, or Windows' quick settings	아일랜드의 PixelPerch 컨트롤 또는 Windows 빠른 설정
 Player to follow	우선 표시할 플레이어
 Pop up when Windows' banners are off	Windows 알림 배너를 꺼도 팝업 표시
@@ -396,8 +394,8 @@ Recovery	복구
 Reminder	미리 알림
 Remote Desktop	원격 데스크톱
 Remove	제거
-Remove PixelPerch	PixelPerch 제거
-Remove PixelPerch from this PC?	이 PC에서 PixelPerch를 제거할까요?
+Remove Hwiniland	Hwiniland 제거
+Remove Hwiniland from this PC?	이 PC에서 Hwiniland를 제거할까요?
 Removing. Windows may ask for your permission…	제거 중입니다. Windows에서 권한을 요청할 수 있습니다…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	화면 위쪽의 아일랜드에 포인터를 올리면 열립니다. Windows와 함께 시작되며, 이 옵션을 비롯한 모든 항목은 설정에 있습니다.
 Restart	다시 시작
@@ -407,7 +405,6 @@ Same as Windows	Windows와 동일
 Saved as {}	{}(으)로 저장됨
 Saved just now	방금 저장됨
 Saved {} ago	{} 전에 저장됨
-Say Yes when Windows asks	Windows에서 물으면 예를 선택하세요
 Screen	화면
 Screen time	화면 사용 시간
 Screen {}	화면 {}
@@ -418,8 +415,6 @@ Search on the dock	독에 검색 표시
 Search the web for “{}”	웹에서 “{}” 검색
 Second screen only	두 번째 화면만
 Secured	보안
-Set up	설정
-Setting up	설정 중
 Settings	설정
 Settings and clipboard history live here	설정과 클립보드 기록이 여기에 저장됩니다
 Settings error	설정 오류
@@ -566,7 +561,7 @@ Whatever you start shows up here	재생하는 음악이 여기에 표시됩니�
 When a network connects or disconnects	네트워크가 연결되거나 끊길 때
 When nothing is playing	재생 중이 아닐 때
 When several apps have music, the island shows this one	여러 앱에서 음악을 재생할 때 아일랜드에 표시할 플레이어를 선택합니다
-Where PixelPerch goes	PixelPerch 설치 위치
+Where Hwiniland goes	Hwiniland 설치 위치
 Where things are kept, and the version	저장 위치 및 버전
 Which monitor shows the island	아일랜드를 표시할 모니터
 Which tabs the open island has, and their keys	열린 아일랜드의 탭과 단축키
@@ -580,8 +575,6 @@ Windows	Windows
 Windows Security	Windows 보안
 Windows Update	Windows 업데이트
 Windows accent colour	Windows 강조 색
-Windows asks for your permission once	Windows에서 권한을 한 번 요청합니다
-Windows asks once; PixelPerch then restarts	Windows에서 한 번 물은 후 PixelPerch가 다시 시작됩니다
 Windows behind don't show through; music colours still do	뒤의 창은 비치지 않지만 음악 색상은 계속 표시됩니다
 Windows blue	Windows 파란색
 Windows can't read that picture	Windows에서 이 사진을 읽을 수 없습니다

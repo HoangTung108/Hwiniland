@@ -18,6 +18,7 @@ All apps	सभी ऐप्स
 All day	पूरे दिन
 Allow it in Windows Settings › Privacy & security › Notifications	इसे Windows सेटिंग्स › गोपनीयता और सुरक्षा › सूचनाएँ में अनुमति दें
 Alt+Space	Alt+Space
+Always	हमेशा
 Animation speed	एनिमेशन गति
 App	ऐप
 Appearance	रूप
@@ -180,6 +181,9 @@ How quickly the island opens and closes	आइलैंड कितनी ज�
 How thick the dock is	डॉक कितना मोटा हो
 How thick the line is over maximised windows	अधिकतम विंडो पर लाइन कितनी मोटी हो
 Hwiniland Dock	Hwiniland का अपना डॉक
+Hwiniland Setup	Hwiniland सेटअप
+Hwiniland is removed	Hwiniland हटा दिया गया
+Hwiniland is running	Hwiniland चल रहा है
 Hwiniland is still in use: {}	Hwiniland अभी भी उपयोग में है: {}
 Hwiniland is still running and couldn't be closed: {}	Hwiniland अभी भी चल रहा है और बंद नहीं हो सका: {}
 Hwiniland isn't in that folder any more	Hwiniland अब उस फ़ोल्डर में नहीं है
@@ -194,7 +198,6 @@ Install	इंस्टॉल करें
 Install and restart	इंस्टॉल करें और पुनः प्रारंभ करें
 Install update	अपडेट इंस्टॉल करें
 Installed apps	इंस्टॉल किए गए ऐप्स
-Installing. Windows asks for your permission for notifications…	इंस्टॉल हो रहा है। Windows सूचनाओं के लिए आपकी अनुमति माँगेगा…
 Installing…	इंस्टॉल हो रहा है…
 Into Word it needs Office or LibreOffice	Word में बदलने के लिए Office या LibreOffice चाहिए
 Into another format	दूसरे फ़ॉर्मेट में
@@ -320,8 +323,6 @@ Notification access is off	सूचना पहुँच बंद है
 Notifications	सूचनाएँ
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	सूचनाएँ सेट अप नहीं हैं: {}। आप इसे बाद में सूचनाएँ टैब में कर सकते हैं।
 Notifications couldn't be set up: {}	सूचनाएँ सेट अप नहीं की जा सकीं: {}
-Notifications in the island	आइलैंड में सूचनाएँ
-Notifications need your permission	सूचनाओं के लिए आपकी अनुमति चाहिए
 Notifications: not set up yet: see the Notifications tab	सूचनाएँ: अभी सेट अप नहीं: सूचनाएँ टैब देखें
 Notifications: set up	सूचनाएँ: सेट अप हैं
 Ocean	समुद्र
@@ -369,9 +370,6 @@ Permission wasn't given	अनुमति नहीं दी गई
 Pin to taskbar	टास्कबार पर पिन करें
 Pinned	पिन किए गए
 Pinned items are always kept	पिन किए गए आइटम हमेशा रखे जाते हैं
-PixelPerch Setup	PixelPerch सेटअप
-PixelPerch is removed	PixelPerch हटा दिया गया
-PixelPerch is running	PixelPerch चल रहा है
 PixelPerch's controls on the island, or Windows' quick settings	आइलैंड पर PixelPerch के नियंत्रण या Windows की त्वरित सेटिंग्स
 Player to follow	पसंदीदा प्लेयर
 Pop up when Windows' banners are off	Windows के बैनर बंद होने पर भी सूचनाएँ दिखाएँ
@@ -396,8 +394,8 @@ Recovery	पुनर्प्राप्ति
 Reminder	रिमाइंडर
 Remote Desktop	रिमोट डेस्कटॉप
 Remove	हटाएँ
-Remove PixelPerch	PixelPerch हटाएँ
-Remove PixelPerch from this PC?	इस PC से PixelPerch हटाएँ?
+Remove Hwiniland	Hwiniland हटाएँ
+Remove Hwiniland from this PC?	इस PC से Hwiniland हटाएँ?
 Removing. Windows may ask for your permission…	हटाया जा रहा है। Windows आपकी अनुमति माँग सकता है…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	इसे खोलने के लिए स्क्रीन के ऊपर आइलैंड पर पॉइंटर रखें। यह Windows के साथ शुरू होता है; यह और बाकी सब इसकी सेटिंग्स में है।
 Restart	पुनः प्रारंभ करें
@@ -407,7 +405,6 @@ Same as Windows	Windows के समान
 Saved as {}	{} के रूप में सहेजा गया
 Saved just now	अभी सहेजा गया
 Saved {} ago	{} पहले सहेजा गया
-Say Yes when Windows asks	Windows पूछे तो हाँ चुनें
 Screen	स्क्रीन
 Screen time	स्क्रीन टाइम
 Screen {}	स्क्रीन {}
@@ -418,8 +415,6 @@ Search on the dock	डॉक पर खोज
 Search the web for “{}”	वेब पर “{}” खोजें
 Second screen only	केवल दूसरी स्क्रीन
 Secured	सुरक्षित
-Set up	सेट अप करें
-Setting up	सेट अप हो रहा है
 Settings	सेटिंग्स
 Settings and clipboard history live here	सेटिंग्स और क्लिपबोर्ड इतिहास यहाँ रहते हैं
 Settings error	सेटिंग्स त्रुटि
@@ -566,7 +561,7 @@ Whatever you start shows up here	आप जो भी चलाएँगे, व
 When a network connects or disconnects	जब कोई नेटवर्क कनेक्ट या डिस्कनेक्ट हो
 When nothing is playing	जब कुछ नहीं चल रहा हो
 When several apps have music, the island shows this one	कई ऐप में संगीत चलने पर आइलैंड में चुना हुआ प्लेयर दिखता है
-Where PixelPerch goes	PixelPerch कहाँ इंस्टॉल हो
+Where Hwiniland goes	Hwiniland कहाँ इंस्टॉल हो
 Where things are kept, and the version	चीज़ें कहाँ रखी हैं, और संस्करण
 Which monitor shows the island	आइलैंड किस मॉनिटर पर दिखे
 Which tabs the open island has, and their keys	खुले आइलैंड में कौन-से टैब हों, और उनकी कुंजियाँ
@@ -580,8 +575,6 @@ Windows	Windows
 Windows Security	Windows सुरक्षा
 Windows Update	Windows अपडेट
 Windows accent colour	Windows का एक्सेंट रंग
-Windows asks for your permission once	Windows एक बार आपकी अनुमति माँगता है
-Windows asks once; PixelPerch then restarts	Windows एक बार पूछता है; फिर PixelPerch पुनः प्रारंभ होता है
 Windows behind don't show through; music colours still do	पीछे की विंडो नहीं झलकतीं; संगीत के रंग फिर भी दिखते हैं
 Windows blue	Windows नीला
 Windows can't read that picture	Windows वह चित्र नहीं पढ़ सकता

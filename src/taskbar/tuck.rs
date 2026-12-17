@@ -144,7 +144,13 @@ fn see(hwnd: HWND) -> Option<(String, Seen)> {
 impl Host {
     /// The windows changed: docks go or come back as `hide` says.
     pub(super) fn refresh_hiding(&mut self) {
-        let wanted: HashSet<isize> = self.tasks.handles().collect();
+        let mut wanted: HashSet<isize> = self.tasks.handles().collect();
+        // Fullscreen video/game windows need not have a task button.
+        if let Some(h) = winwatch::foreground() {
+            let mut pid = 0;
+            unsafe { GetWindowThreadProcessId(HWND(h as *mut _), Some(&mut pid)); }
+            if pid != unsafe { GetCurrentProcessId() } { wanted.insert(h); }
+        }
         let seen: Vec<(isize, String, Seen)> = in_front_order(&wanted).into_iter().filter_map(|h| see(h).map(|(id, s)| (h.0 as isize, id, s))).collect();
         self.note_screens(seen.iter().filter(|(_, _, s)| !monitors::is_desktop(&s.class)).map(|(h, id, _)| (*h, id.clone())).collect());
         let windows: Vec<(String, Seen)> = seen.into_iter().map(|(_, id, s)| (id, s)).collect();

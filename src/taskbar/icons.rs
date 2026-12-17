@@ -697,7 +697,7 @@ impl IconCache {
     }
 
     fn make_room(&mut self, key: &(String, i32)) {
-        if self.map.len() >= 96 && !self.map.contains_key(key) {
+        if self.map.len() >= 48 && !self.map.contains_key(key) {
             if let Some(old) = self.map.keys().next().cloned() {
                 self.map.remove(&old);
                 self.waiting.remove(&old);

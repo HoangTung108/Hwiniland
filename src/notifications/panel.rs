@@ -8,7 +8,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use windows::Win32::System::SystemInformation::GetTickCount64;
 
-use super::listener::{Listener, has_package_identity};
+use super::listener::Listener;
 use super::store::{NotifItem, NotifStore, is_muted, muted_with};
 use super::swipe::{Lift, Swipe};
 use crate::clipboard::panel::relative_time;
@@ -18,7 +18,7 @@ use crate::i18n::tr;
 use crate::layout::RectF;
 use crate::panels::{Ctx, Panel, PanelId, StripIndicator};
 use crate::popups::PopupKind;
-use crate::setup::identity::{self, Outcome};
+
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
@@ -41,17 +41,13 @@ pub enum NotifAction {
     DismissAll,
     /// Never pop up this item's app again.
     Mute(u32),
-    /// Get the identity Windows asks for.
-    SetUp,
+
 }
 
 /// Where the panel stands with Windows.
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Access {
-    /// The exe has no package identity yet.
-    NoIdentity,
-    /// It is getting one.
-    SettingUp,
+
     Waiting,
     Denied,
     Allowed,
@@ -134,14 +130,10 @@ pub struct NotifPanel {
 
 impl NotifPanel {
     pub fn new(ctx_tx: &crate::events::EventSender) -> Self {
-        let identity = has_package_identity();
-        if identity {
-            crate::ui::app_icons::start(ctx_tx.clone());
-        }
         NotifPanel {
             store: NotifStore::default(),
-            access: if identity { Access::Waiting } else { Access::NoIdentity },
-            listener: identity.then(|| Listener::start(ctx_tx.clone())),
+            access: Access::Waiting,
+            listener: Some(Listener::start(ctx_tx.clone())),
             primed: false,
             unread: 0,
             is_open: false,
@@ -164,7 +156,7 @@ impl NotifPanel {
         let known: HashSet<u32> = self.store.items.iter().map(|i| i.id).collect();
         let fresh = new_popups(&known, items, &ctx.cfg.notifications.muted_apps, self.primed, &|i| banners.contains(&i.id));
         if ctx.cfg.popups.notifications {
-            self.popups.extend(fresh.iter().map(|i| PopupKind::Notification { app: i.app.clone(), title: i.title.clone(), aumid: i.aumid.clone() }));
+            self.popups.extend(fresh.iter().map(|i| PopupKind::Notification { app: i.app.clone(), title: if i.title.trim().is_empty() { i.body.lines().next().unwrap_or(&i.app).to_owned() } else { i.title.clone() }, aumid: i.aumid.clone() }));
         }
         self.unread = unread_after(self.unread, fresh.len(), self.is_open);
         let ids: HashSet<u32> = items.iter().map(|i| i.id).collect();
@@ -270,6 +262,7 @@ impl Panel for NotifPanel {
     fn on_open(&mut self, _ctx: &mut Ctx) {
         self.is_open = true;
         self.unread = 0;
+        if let Some(l) = &self.listener { l.refresh(); }
     }
 
     fn on_close(&mut self, _ctx: &mut Ctx) {
@@ -282,22 +275,6 @@ impl Panel for NotifPanel {
         // Only what this drawing shows can be pressed.
         self.cards.clear();
         match self.access {
-            Access::NoIdentity => {
-                self.draw_message(p, RectF { h: area.h - 40.0, ..area }, tr("Notifications need your permission"), tr("Windows asks once; PixelPerch then restarts"));
-                let accent = p.theme.accent;
-                let ink = Rgba(0x10, 0x10, 0x12, 0xFF);
-                let st = TextStyle { size: 12.5, weight: 700, color: ink, align: Align::Center, ..TextStyle::default() };
-                let label = tr("Set up");
-                let bw = (p.text_width(label, &st).ceil() + 28.0).max(92.0);
-                let b = RectF { x: area.x + (area.w - bw) / 2.0, y: area.y + area.h / 2.0 + 24.0, w: bw, h: 30.0 };
-                p.round_rect(b, 15.0, accent);
-                p.text(label, b, &st);
-                hits.push(HitRegion { rect: b, action: Action::Notif(NotifAction::SetUp), drag: false });
-                return;
-            }
-            Access::SettingUp => {
-                return self.draw_message(p, area, tr("Setting up"), tr("Say Yes when Windows asks"));
-            }
             Access::Denied => {
                 return self.draw_message(p, area, tr("Notification access is off"), tr("Allow it in Windows Settings › Privacy & security › Notifications"));
             }
@@ -347,14 +324,6 @@ impl Panel for NotifPanel {
                     crate::log::debug(&format!("mute failed: {e}"));
                 }
             }
-            NotifAction::SetUp => {
-                self.access = Access::SettingUp;
-                let tx = ctx.tx.clone();
-                crate::net::spawn("identity", move || {
-                    let exe = std::env::current_exe().unwrap_or_default();
-                    tx.send(AppEvent::Identity(identity::register(exe.parent().unwrap_or(&exe), true)));
-                });
-            }
             NotifAction::DismissAll => {
                 let armed = self.clear_armed.is_some_and(|t| tick_ms().saturating_sub(t) <= CLEAR_CONFIRM_MS);
                 if !armed {
@@ -374,11 +343,8 @@ impl Panel for NotifPanel {
     fn on_event(&mut self, e: &AppEvent, ctx: &mut Ctx) -> bool {
         match e {
             AppEvent::NotificationAccess(ok) => {
+                if *ok { crate::ui::app_icons::start(ctx.tx.clone()); }
                 self.access = if *ok { Access::Allowed } else { Access::Denied };
-                true
-            }
-            AppEvent::Identity(how) if *how != Outcome::Done => {
-                self.access = Access::NoIdentity;
                 true
             }
             AppEvent::Notifications(items) if ctx.cfg.notifications.enabled => {

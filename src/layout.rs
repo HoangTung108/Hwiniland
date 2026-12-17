@@ -86,10 +86,10 @@ impl SizeClass {
 const LEVEL_SIZE: (f32, f32) = (230.0, 38.0);
 const POPUP_SIZE: (f32, f32) = (380.0, 60.0);
 /// The idle island's body, without shoulders.
-const IDLE_WIDTH: f32 = 176.0;
-const IDLE_HEIGHT: f32 = 30.0;
+const IDLE_WIDTH: f32 = 244.0;
+const IDLE_HEIGHT: f32 = 32.0;
 /// What the song's title and artist add to the closed island.
-pub const MUSIC_TITLE_W: f32 = 150.0;
+const COMPACT_MAX_W: f32 = 288.0;
 /// Open and narrower than this, the tabs' contents would overlap.
 pub const OPEN_WIDTH_MIN: f32 = 520.0;
 /// How thin and thick the thin line may be (DIP).
@@ -100,9 +100,9 @@ pub const SLIM_H_MAX: f32 = 12.0;
 pub fn island_size_dip(cfg: &IslandCfg, size: SizeClass) -> (f32, f32) {
     match size {
         SizeClass::Slim => (cfg.slim_w, cfg.slim_h.clamp(SLIM_H_MIN, SLIM_H_MAX)),
-        SizeClass::Idle => ((IDLE_WIDTH + 2.0 * shoulder_dip(cfg, size)).min(cfg.collapsed_w), IDLE_HEIGHT.min(cfg.collapsed_h)),
+        SizeClass::Idle => ((IDLE_WIDTH + 2.0 * shoulder_dip(cfg, size)).max(cfg.collapsed_w).min(COMPACT_MAX_W), IDLE_HEIGHT.min(cfg.collapsed_h)),
         SizeClass::Collapsed => (cfg.collapsed_w, cfg.collapsed_h),
-        SizeClass::Music => ((cfg.collapsed_w + MUSIC_TITLE_W).min(cfg.expanded_w.max(OPEN_WIDTH_MIN)), cfg.collapsed_h),
+        SizeClass::Music => (360.0_f32.max(island_size_dip(cfg, SizeClass::Idle).0), 44.0),
         SizeClass::Level | SizeClass::Popup => {
             let (w, h) = if size == SizeClass::Level { LEVEL_SIZE } else { POPUP_SIZE };
             ((w + 2.0 * shoulder_dip(cfg, size)).min(cfg.expanded_w), h)
@@ -140,7 +140,7 @@ const RESERVE_GAP_DIP: f32 = 4.0;
 /// The strip kept free at the top for the island (#28): the screen's width,
 /// down to the closed island's bottom and a small gap.
 pub fn reserved_strip(monitor: RectI, scale: f32, cfg: &IslandCfg) -> RectI {
-    let closed = island_rect(monitor, scale, cfg, SizeClass::Collapsed);
+    let closed = island_rect(monitor, scale, cfg, SizeClass::Music);
     RectI { bottom: closed.bottom + (RESERVE_GAP_DIP * scale).round() as i32, ..monitor }
 }
 
@@ -245,12 +245,12 @@ mod tests {
     }
 
     #[test]
-    fn the_idle_island_is_never_larger_than_the_closed_one() {
+    fn the_idle_island_reserves_room_for_status() {
         let floating = IslandCfg { shape: Shape::Floating, ..IslandCfg::default() };
-        assert_eq!(island_size_dip(&floating, SizeClass::Idle), (176.0, 30.0));
-        assert_eq!(island_size_dip(&IslandCfg::default(), SizeClass::Idle), (200.0, 30.0));
+        assert_eq!(island_size_dip(&floating, SizeClass::Idle), (244.0, 32.0));
+        assert_eq!(island_size_dip(&IslandCfg::default(), SizeClass::Idle), (268.0, 32.0));
         let small = IslandCfg { collapsed_w: 140.0, collapsed_h: 26.0, ..floating };
-        assert_eq!(island_size_dip(&small, SizeClass::Idle), (140.0, 26.0));
+        assert_eq!(island_size_dip(&small, SizeClass::Idle), (244.0, 26.0));
     }
 
     #[test]
@@ -266,7 +266,7 @@ mod tests {
     fn the_kept_room_is_the_screen_wide_strip_down_to_the_closed_island_and_a_gap() {
         let m = RectI { left: -1920, top: 0, right: 0, bottom: 1080 };
         let cfg = IslandCfg { shape: Shape::Floating, ..Default::default() };
-        let closed = island_rect(m, 1.5, &cfg, SizeClass::Collapsed);
+        let closed = island_rect(m, 1.5, &cfg, SizeClass::Music);
         let strip = reserved_strip(m, 1.5, &cfg);
         assert_eq!((strip.left, strip.top, strip.right), (-1920, 0, 0));
         assert_eq!(strip.bottom, closed.bottom + 6, "4 DIP gap at 150%");
@@ -285,9 +285,9 @@ mod tests {
     #[test]
     fn the_closed_island_with_a_song_title_is_wider_but_never_wider_than_open() {
         let cfg = IslandCfg::default();
-        assert_eq!(island_size_dip(&cfg, SizeClass::Music), (cfg.collapsed_w + MUSIC_TITLE_W, cfg.collapsed_h));
+        assert_eq!(island_size_dip(&cfg, SizeClass::Music), (360.0, 44.0));
         let narrow = IslandCfg { expanded_w: OPEN_WIDTH_MIN, collapsed_w: 500.0, ..cfg.clone() };
-        assert_eq!(island_size_dip(&narrow, SizeClass::Music).0, OPEN_WIDTH_MIN);
+        assert_eq!(island_size_dip(&narrow, SizeClass::Music).0, 360.0);
         assert_eq!(corner_radius(&cfg, SizeClass::Music, 1.0), corner_radius(&cfg, SizeClass::Collapsed, 1.0));
     }
 

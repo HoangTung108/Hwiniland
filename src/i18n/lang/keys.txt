@@ -18,6 +18,7 @@ All apps
 All day
 Allow it in Windows Settings › Privacy & security › Notifications
 Alt+Space
+Always
 Animation speed
 App
 Appearance
@@ -180,6 +181,9 @@ How quickly the island opens and closes
 How thick the dock is
 How thick the line is over maximised windows
 Hwiniland Dock
+Hwiniland Setup
+Hwiniland is removed
+Hwiniland is running
 Hwiniland is still in use: {}
 Hwiniland is still running and couldn't be closed: {}
 Hwiniland isn't in that folder any more
@@ -194,7 +198,6 @@ Install
 Install and restart
 Install update
 Installed apps
-Installing. Windows asks for your permission for notifications…
 Installing…
 Into Word it needs Office or LibreOffice
 Into another format
@@ -320,8 +323,6 @@ Notification access is off
 Notifications
 Notifications aren't set up: {}. You can do it later in the Notifications tab.
 Notifications couldn't be set up: {}
-Notifications in the island
-Notifications need your permission
 Notifications: not set up yet: see the Notifications tab
 Notifications: set up
 Ocean
@@ -369,9 +370,6 @@ Permission wasn't given
 Pin to taskbar
 Pinned
 Pinned items are always kept
-PixelPerch Setup
-PixelPerch is removed
-PixelPerch is running
 PixelPerch's controls on the island, or Windows' quick settings
 Player to follow
 Pop up when Windows' banners are off
@@ -396,8 +394,8 @@ Recovery
 Reminder
 Remote Desktop
 Remove
-Remove PixelPerch
-Remove PixelPerch from this PC?
+Remove Hwiniland
+Remove Hwiniland from this PC?
 Removing. Windows may ask for your permission…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
 Restart
@@ -407,7 +405,6 @@ Same as Windows
 Saved as {}
 Saved just now
 Saved {} ago
-Say Yes when Windows asks
 Screen
 Screen time
 Screen {}
@@ -418,8 +415,6 @@ Search on the dock
 Search the web for “{}”
 Second screen only
 Secured
-Set up
-Setting up
 Settings
 Settings and clipboard history live here
 Settings error
@@ -566,7 +561,7 @@ Whatever you start shows up here
 When a network connects or disconnects
 When nothing is playing
 When several apps have music, the island shows this one
-Where PixelPerch goes
+Where Hwiniland goes
 Where things are kept, and the version
 Which monitor shows the island
 Which tabs the open island has, and their keys
@@ -580,8 +575,6 @@ Windows
 Windows Security
 Windows Update
 Windows accent colour
-Windows asks for your permission once
-Windows asks once; PixelPerch then restarts
 Windows behind don't show through; music colours still do
 Windows blue
 Windows can't read that picture

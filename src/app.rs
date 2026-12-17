@@ -37,14 +37,14 @@ use crate::popups::volume_keys::{self, VolumeKeys};
 use crate::setup::identity::Outcome;
 use crate::popups::{self as popup, PopupKind, PopupQueue};
 use crate::preview::{Preview, Signal};
-use crate::presence::{HoverDwell, Presence, catch_zone, hover_zone, presence, rest_size, unseen};
+use crate::presence::{HoverDwell, Presence, catch_zone, hover_zone, presence, unseen};
 use crate::render::device::RenderDevice;
 use crate::render::island::IslandVisual;
 use crate::search::panel::SearchAction;
 use crate::taskbar::{self, clock};
 use crate::tools::{self, News};
 use crate::ui::hit::{Action, HitRegion, drag_action, drag_out, hit_test};
-use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
+use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on, draw_region};
 use crate::ui::tabs::{TAB_ROW_HEIGHT, TabSlide, TabWheel, draw_tabs, draw_update, step_tab};
 use crate::ui::touch::{self, Lift, TouchDrag};
 use crate::update::{self, Finished, Status};
@@ -121,9 +121,9 @@ const WM_MOUSELEAVE: u32 = 0x02A3;
 /// One wheel notch: a finger's swipe turns the tabs by this much.
 const WHEEL_NOTCH: i32 = 120;
 /// Content fades: out fast when closing, in once the shape has mostly grown.
-const FADE_OUT_MS: i64 = 50;
-const FADE_IN_MS: i64 = 75;
-const FADE_IN_DELAY_MS: i64 = 0;
+const FADE_OUT_MS: i64 = 65;
+const FADE_IN_MS: i64 = 95;
+const FADE_IN_DELAY_MS: i64 = 20;
 
 pub struct App {
     pub cfg: ConfigHolder,
@@ -137,6 +137,8 @@ pub struct App {
     /// Whether the island is solid now (see `solid_closed`).
     solid_now: bool,
     text: TextCache,
+    mini_marquee: MiniMarquee,
+    compact_refresh_at: Option<u64>,
     monitor: MonitorInfo,
     monitor_count: usize,
     size: SizeClass,
@@ -269,17 +271,76 @@ fn live_title_area(full: RectF) -> RectF {
     RectF { x, w: (end - x).max(0.0), ..full }
 }
 
-/// The song's title over its artist, each cut short with "…".
-fn draw_live_title(p: &mut Painter, area: RectF, l: &crate::panels::Live, theme: &crate::config::Theme) {
+/// One bounded marquee state; no worker or growing cache.
+#[derive(Default)]
+struct MiniMarquee {
+    title: String,
+    artist: String,
+    width: f32,
+    started: u64,
+    scrolling: bool,
+    area: RectF,
+    progress: Option<f32>,
+    last_offset: f32,
+    last_full: u64,
+}
+
+fn marquee_now() -> u64 {
+    thread_local! { static START: std::time::Instant = std::time::Instant::now(); }
+    START.with(|start| start.elapsed().as_millis() as u64)
+}
+
+fn marquee_offset(width: f32, slot: f32, elapsed: u64) -> f32 {
+    if width <= slot || slot <= 0.0 { return 0.0; }
+    let travel = width + 24.0;
+    let moving = (travel / 28.0 * 1000.0).ceil() as u64;
+    let phase = elapsed % (1200 + moving);
+    ((phase.saturating_sub(1200) as f32 * 0.028).min(travel)).max(0.0)
+}
+
+fn draw_live_title(p: &mut Painter, area: RectF, l: &crate::panels::Live, theme: &crate::config::Theme, state: &mut MiniMarquee, now: u64) {
+    let title = TextStyle { size: 12.0, weight: 600, color: theme.text, ..TextStyle::default() };
+    if state.title != l.title || state.artist != l.artist || state.width <= 0.0 {
+        state.title.clone_from(&l.title);
+        state.artist.clone_from(&l.artist);
+        state.width = p.text_width(&l.title, &title).ceil() + 2.0;
+        state.started = now;
+    }
+    state.area = area;
+    state.scrolling = l.playing && area.w > 0.0 && state.width > area.w;
+    state.last_offset = if state.scrolling { marquee_offset(state.width, area.w, now.saturating_sub(state.started)) } else { 0.0 };
+    paint_marquee(p, theme, state);
+}
+
+fn paint_marquee(p: &mut Painter, theme: &crate::config::Theme, state: &MiniMarquee) {
+    let area = state.area;
     let mid = area.y + area.h / 2.0;
     let title = TextStyle { size: 12.0, weight: 600, color: theme.text, ..TextStyle::default() };
-    if l.artist.is_empty() {
-        p.text(&l.title, RectF { y: mid - 8.0, h: 16.0, ..area }, &title);
-        return;
+    let row = if state.artist.is_empty() { RectF { y: mid - 8.0, h: 16.0, ..area } }
+        else { RectF { y: mid - 15.0, h: 15.0, ..area } };
+    p.push_clip(area);
+    if state.scrolling {
+        p.push_clip(row);
+        for x in [row.x - state.last_offset, row.x - state.last_offset + state.width + 24.0] {
+            if x < row.x + row.w && x + state.width > row.x {
+                p.moving_text(&state.title, RectF { x, w: state.width, ..row }, &title);
+            }
+        }
+        p.pop_clip();
+    } else { p.text(&state.title, row, &title); }
+    if !state.artist.is_empty() {
+        let artist = TextStyle { size: 11.0, color: theme.subtext, ..TextStyle::default() };
+        p.text(&state.artist, RectF { y: mid, h: 14.0, ..area }, &artist);
     }
-    p.text(&l.title, RectF { y: mid - 15.0, h: 15.0, ..area }, &title);
-    let artist = TextStyle { size: 11.0, color: theme.subtext, ..TextStyle::default() };
-    p.text(&l.artist, RectF { y: mid, h: 14.0, ..area }, &artist);
+    p.pop_clip();
+}
+
+#[test]
+fn mini_marquee_waits_scrolls_and_repeats() {
+    assert_eq!(marquee_offset(80.0, 100.0, 5000), 0.0);
+    assert_eq!(marquee_offset(200.0, 100.0, 1200), 0.0);
+    assert!((marquee_offset(200.0, 100.0, 2200) - 28.0).abs() < 0.01);
+    assert_eq!(marquee_offset(200.0, 100.0, 9200), 0.0);
 }
 
 /// The unread count on the closed island (#73): small, in the accent colour.
@@ -351,28 +412,34 @@ fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, dot: Op
 /// How the closed clock fits in `w`: the text's scale, and whether the day
 /// still shows. `tw` and `dw` are the time's and day's widths at full size.
 fn draw_compact_info(p: &mut Painter, area: RectF, theme: &crate::config::Theme, countdown: Option<String>, weather: Option<&(String, crate::widgets::sky::Sky, bool)>) {
-    let time = clock::clock_text().0;
-    let date = clock::compact_date();
-    let top = match countdown { Some(t) => format!("{time}  ·  {t}"), None => time };
-    let bold = TextStyle { size: 12.0, weight: 600, color: theme.text, ..TextStyle::default() };
-    let small = TextStyle { size: 10.0, color: theme.subtext, ..TextStyle::default() };
-    let w = area.w.max(0.0);
-    let top_w = p.text_width(&top, &bold).ceil() + 2.0;
-    let date_w = p.text_width(&date, &small).ceil() + 2.0;
-    let weather_w = weather.map_or(0.0, |(t, _, _)| p.text_width(t, &small).ceil() + 18.0);
-    let show_weather = weather_w > 0.0 && date_w + weather_w + 6.0 <= w;
-    let total = date_w + if show_weather { weather_w + 6.0 } else { 0.0 };
-    let x = area.x + ((w - total) / 2.0).max(0.0);
-    let y = area.y + ((area.h - 25.0) / 2.0).max(0.0);
-    p.text(&top, RectF { x: area.x + ((w-top_w)/2.0).max(0.0), y, w: top_w.min(w), h: 13.0 }, &bold);
-    p.text(&date, RectF { x, y: y+13.0, w: date_w.min(w), h: 12.0 }, &small);
-    if let Some((t, sky, day)) = weather.filter(|_| show_weather) {
-        let wx = x + date_w + 6.0;
-        crate::widgets::sky::draw(p, RectF { x: wx, y: y+13.0, w: 13.0, h: 12.0 }, *sky, *day);
-        p.text(t, RectF { x: wx+15.0, y: y+13.0, w: weather_w-15.0, h: 12.0 }, &small);
+    let (time, date) = clock::compact_status();
+    let mut style = TextStyle { size: 11.0, weight: 600, color: theme.text, ..TextStyle::default() };
+    let label = format!("{time} · {date}");
+    if let Some((t, _, _)) = weather {
+        let needed = p.text_width(&label, &style) + p.text_width(t, &style) + 30.0;
+        if needed > area.w { style.size = 9.0; }
     }
+    let label_w = p.text_width(&label, &style).ceil() + 2.0;
+    let weather_w = weather.map_or(0.0, |(t, _, _)| p.text_width(t, &style).ceil() + 20.0);
+    let show_weather = weather_w > 0.0 && weather_w + 8.0 < area.w;
+    let label_w = if show_weather { label_w.min((area.w - weather_w - 8.0).max(0.0)) } else { label_w };
+    let total = label_w + if show_weather { weather_w + 8.0 } else { 0.0 };
+    let x = area.x + ((area.w - total) / 2.0).max(0.0);
+    let y = area.y + if countdown.is_some() && area.h >= 30.0 { 0.0 } else { ((area.h - 16.0) / 2.0).max(0.0) };
+    p.push_clip(area);
+    p.text(&label, RectF { x, y, w: label_w.min(area.w), h: 16.0 }, &style);
+    if let Some((t, sky, day)) = weather.filter(|_| show_weather) {
+        let wx = x + label_w + 8.0;
+        crate::widgets::sky::draw(p, RectF { x: wx, y, w: 15.0, h: 16.0 }, *sky, *day);
+        p.text(t, RectF { x: wx+17.0, y, w: weather_w-17.0, h: 16.0 }, &style);
+    }
+    if let Some(t) = countdown.filter(|_| area.h >= 30.0) {
+        p.text(&t, RectF { x: area.x, y: area.y + area.h - 12.0, w: area.w, h: 12.0 }, &TextStyle { size: 9.0, color: theme.subtext, ..TextStyle::default() });
+    }
+    p.pop_clip();
 }
 
+#[cfg(test)]
 fn activity_rest(base: SizeClass, media: bool, timer: bool) -> SizeClass {
     if base == SizeClass::Slim && media { SizeClass::Collapsed }
     else if timer && !media { SizeClass::Idle }
@@ -477,7 +544,7 @@ impl App {
         let mut visual = IslandVisual::new(&dev, hwnd)?;
         visual.content_from_island();
         visual.set_theme(cfg.active_theme())?;
-        let monitor = choose_monitor(&cfg).unwrap_or(MonitorInfo {
+        let monitor = choose_monitor(&cfg, None).unwrap_or(MonitorInfo {
             id: String::new(),
             rect: RectI { left: 0, top: 0, right: 1920, bottom: 1080 },
             scale: 1.0,
@@ -499,6 +566,8 @@ impl App {
             tinted: None,
             solid_now: false,
             text: TextCache::default(),
+            mini_marquee: MiniMarquee::default(),
+            compact_refresh_at: None,
             monitor,
             monitor_count: monitors::enumerate().len(),
             size: SizeClass::Collapsed,
@@ -840,16 +909,12 @@ impl App {
 
     /// Whether something (music) is going on.
     fn is_live(&self) -> bool {
-        self.panels.iter().any(|p| p.live().is_some())
+        self.panels.iter().any(|p| p.live_color().is_some())
     }
 
     /// The size the island takes while closed.
     fn rest_size(&self) -> SizeClass {
-        let island = &self.cfg.current.island;
-        let base = activity_rest(rest_size(self.presence, self.is_live(), island.idle, island.music_line, island.music_title), self.is_live(), self.panels.iter().any(|p| p.countdown().is_some()));
-        if self.is_live() { SizeClass::Music }
-        else if base == SizeClass::Slim && (island.idle == crate::config::Idle::Clock || self.panels.iter().any(|p| p.id() == PanelId::Notifications && p.strip_indicator().is_some())) { SizeClass::Idle }
-        else { base }
+        if self.presence == Presence::Slim { SizeClass::Slim } else if self.is_live() { SizeClass::Music } else { SizeClass::Idle }
     }
 
     /// Whether music started or ended while closed, for another size, or to
@@ -903,6 +968,11 @@ impl App {
         let offset = Vector2 { x: (target.left - frame.left) as f32, y: (target.top - frame.top) as f32 };
         self.visual.set_shape(tsize, offset, radius, hang, shoulder, animate && !moved)?;
         self.visual.set_seen(seen, animate && !moved)?;
+        let mini = matches!(size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music);
+        self.visual.set_mini_transparent(mini, animate && !moved)?;
+        if mini || size == SizeClass::Slim {
+            overlay::set_click_through(self.hwnd(), true);
+        }
         self.size = size;
         self.target_rect = target;
         self.area = area;
@@ -921,7 +991,7 @@ impl App {
     /// Has Windows keep the strip above the closed island free, or stop (#28).
     fn keep_room(&mut self) {
         let island = &self.cfg.current.island;
-        let want = island.reserve.then(|| crate::layout::reserved_strip(self.monitor.rect, self.monitor.scale, island));
+        let want = (island.reserve && !self.paused).then(|| crate::layout::reserved_strip(self.monitor.rect, self.monitor.scale, island));
         self.reserved = taskbar::appbar::apply(self.hwnd(), taskbar::geometry::Side::Top, self.reserved, want);
         if want.is_some() && self.reserved.is_none() {
             log::debug("island: Windows wouldn't keep room for it");
@@ -981,15 +1051,28 @@ impl App {
         let size = self.size;
         let active = self.active;
         let marker = self.tab_slide.frame(Self::now_ms());
-        let order: Vec<PanelId> = self.panels.iter().map(|p| p.id()).collect();
+        let order: Vec<PanelId> = if size == SizeClass::Expanded { self.panels.iter().map(|p| p.id()).collect() } else { Vec::new() };
         let popup_kind = self.popups.current(Self::now_ms()).cloned();
         let live = self.panels.iter().find_map(|p| p.live());
         let glow = slim_glow(live.as_ref().map(|l| l.color), self.cfg.current.music.tint);
         // Without a picture there is no colour of its own to take.
         self.follow_music_colour(live.as_ref().filter(|l| l.art.is_some()).map(|l| l.color));
+        let hwnd = self.tx.hwnd();
+        let refresh_now = Self::now_ms();
+        if self.compact_refresh_at.is_none_or(|at| refresh_now.saturating_sub(at) >= 30_000) {
+            self.compact_refresh_at = Some(refresh_now);
+            for panel in &mut self.panels {
+                let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
+                panel.refresh_compact(&mut ctx);
+            }
+        }
         let weather = self.panels.iter().find_map(|p| p.compact_weather());
-        let show_title = self.cfg.current.island.music_title;
-        let progress = self.panels.iter().find(|p| p.live().is_some()).and_then(|p| p.activity_progress()).or_else(|| if live.is_none() { self.panels.iter().find(|p| p.countdown().is_some()).and_then(|p| p.activity_progress()) } else { None });
+        let now = marquee_now();
+        if live.is_none() { self.mini_marquee = MiniMarquee::default(); }
+        self.mini_marquee.scrolling = false;
+        self.mini_marquee.last_full = now;
+        let marquee = &mut self.mini_marquee;
+        let progress = self.panels.iter().find(|p| p.live_color().is_some()).and_then(|p| p.activity_progress()).or_else(|| if live.is_none() { self.panels.iter().find(|p| p.countdown().is_some()).and_then(|p| p.activity_progress()) } else { None });
         let panels = &mut self.panels;
         let mut hits = Vec::new();
         let mut shapes = Vec::new();
@@ -997,6 +1080,9 @@ impl App {
             match size {
                 SizeClass::Expanded => {
                     p.keep_shapes();
+                    // Keep tabs at the top so pointer, wheel and touch coordinates agree.
+                    draw_compact_info(p, RectF { y: full.y + full.h - 22.0, h: 22.0, ..full }, &theme, None, weather.as_ref());
+                    let full = RectF { h: full.h - 22.0, ..full };
                     let area = draw_tabs(p, full, &order, order[active], marker, &mut hits);
                     if matches!(update::status(), Status::Ready(_)) {
                         draw_update(p, full, order.len(), &mut hits);
@@ -1023,19 +1109,21 @@ impl App {
                     }
                 }
                 SizeClass::Collapsed | SizeClass::Music if live.is_some() => {
+                    let dot = panels.iter().find(|p| p.id() == PanelId::Notifications).and_then(|p| p.strip_indicator());
+                    let mark = dot.as_ref().map_or(0.0, |d| indicator_width(p, d, 12.0) + 4.0);
+                    draw_compact_info(p, RectF { h: 18.0, w: (full.w - mark).max(0.0), ..full }, &theme, None, weather.as_ref());
+                    if let Some(d) = dot { draw_indicator(p, &d, RectF { x: full.x + full.w - mark, w: mark, h: 18.0, ..full }, 9.0, d.color); }
+                    let full = RectF { y: full.y + 18.0, h: full.h - 18.0, ..full };
                     if let Some(l) = &live {
-                        let r = RectF { x: full.x + LIVE_PAD, y: (full.h - LIVE_ART) / 2.0, w: LIVE_ART, h: LIVE_ART };
+                        let r = RectF { x: full.x + LIVE_PAD, y: full.y + (full.h - LIVE_ART) / 2.0, w: LIVE_ART, h: LIVE_ART };
                         match &l.art {
                             Some(bmp) => p.image(bmp, r, 7.0),
                             None => p.icon('\u{E8D6}', r, 13.0, l.color),
                         }
+                        marquee.progress = progress;
                         if let Some(v) = progress { draw_activity_progress(p, live_title_area(full), v, theme.accent); }
-                        if show_title { draw_live_title(p, live_title_area(full), l, &theme); }
-                        else { draw_compact_info(p, live_title_area(full), &theme, None, weather.as_ref()); }
-                        if let Some(d) = panels.iter().find(|p| p.id() == PanelId::Notifications).and_then(|p| p.strip_indicator()) {
-                            let w = indicator_width(p, &d, 12.0) + 4.0;
-                            draw_indicator(p, &d, RectF { x: full.x + full.w - LIVE_PAD - w, w, ..full }, 9.0, d.color);
-                        }
+                        draw_live_title(p, live_title_area(full), l, &theme, marquee, now);
+
                     }
                 }
                 // A popup on its way out has nothing left to show.
@@ -1180,10 +1268,32 @@ impl App {
 
     /// Whether the closed island shows the time, which then moves on each
     /// minute: when idle, or beside the music (#57).
+    /// Fast path: no panel traversal, hit testing, clock or weather work.
+    fn tick_marquee(&mut self) {
+        let now = marquee_now();
+        let state = &mut self.mini_marquee;
+        if !state.scrolling || now.saturating_sub(state.last_full) >= 1000 {
+            self.redraw();
+            return;
+        }
+        let offset = marquee_offset(state.width, state.area.w, now.saturating_sub(state.started));
+        if (offset - state.last_offset).abs() < 0.01 { return; }
+        state.last_offset = offset;
+        let theme = self.cfg.current.active_theme();
+        let result = draw_region(self.visual.content_surface(), &self.dev.dwrite, &self.text,
+            theme, self.monitor.scale, state.area, |p| {
+                if let Some(v) = state.progress { draw_activity_progress(p, state.area, v, theme.accent); }
+                paint_marquee(p, theme, state);
+            });
+        if result.is_err() {
+            // Fall back to a full refresh; retry no faster than the normal clock tick.
+            state.scrolling = false;
+            self.update_tick();
+        }
+    }
+
     fn shows_clock(&self) -> bool {
-        let live = self.panels.iter().any(|p| p.live().is_some());
-        self.size == SizeClass::Idle
-            || (matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && live && live_middle(self.size, self.cfg.current.music.clock) == LiveMiddle::Clock)
+        matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Expanded)
     }
 
     /// Use the panel rate again as soon as the tab marker settles.
@@ -1203,7 +1313,7 @@ impl App {
             let activity = matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music) && (self.is_live() || self.panels.iter().any(|p| p.countdown().is_some()));
             if !self.paused && self.presence != Presence::Hidden && (self.shows_clock() || activity) {
                 let counting = activity || self.panels.iter().any(|p| p.countdown().is_some());
-                SetTimer(Some(self.hwnd()), TIMER_IDLE, if counting { COUNTDOWN_MS } else { clock::delay_now() }, None);
+                SetTimer(Some(self.hwnd()), TIMER_IDLE, if self.mini_marquee.scrolling && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) { 16 } else if counting { COUNTDOWN_MS } else { clock::delay_now() }, None);
             } else {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_IDLE);
             }
@@ -1212,14 +1322,14 @@ impl App {
 
     /// Equaliser bars on the closed pill while something plays.
     fn update_bars(&mut self) {
-        let live = self.panels.iter().find_map(|p| p.live());
+        let live = self.panels.iter().find_map(|p| p.live_color());
         let show = matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && !self.paused && self.presence != Presence::Hidden;
         let place = match (show, live) {
-            (true, Some(l)) => {
+            (true, Some(col)) => {
                 let (w, h) = island_size_dip(&self.cfg.current.island, self.size);
                 let sh = crate::layout::shoulder_dip(&self.cfg.current.island, self.size);
                 let s = self.monitor.scale;
-                Some(((w - sh - LIVE_PAD - 4.0 - LIVE_BARS_W) * s, (h - LIVE_BARS_H) / 2.0 * s, LIVE_BARS_H * s, s, l.color))
+                Some(((w - sh - LIVE_PAD - 4.0 - LIVE_BARS_W) * s, (18.0 + (h - 18.0 - LIVE_BARS_H) / 2.0) * s, LIVE_BARS_H * s, s, col))
             }
             _ => None,
         };
@@ -1231,13 +1341,13 @@ impl App {
     /// Gives an event to every panel; redraws if any of them changed.
     fn route_to_panels(&mut self, e: &AppEvent) {
         let hwnd = self.tx.hwnd();
-        let before = self.panels.iter().find_map(|p| p.live()).map(|l| l.color);
+        let before = self.panels.iter().find_map(|p| p.live_color());
         let mut changed = false;
         for p in self.panels.iter_mut() {
             let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
             changed |= p.on_event(e, &mut ctx);
         }
-        let after = self.panels.iter().find_map(|p| p.live()).map(|l| l.color);
+        let after = self.panels.iter().find_map(|p| p.live_color());
         // About to change size: drawn again once it has.
         if !self.rest_changed() {
             if needs_redraw(self.size, changed, before, after) {
@@ -1331,7 +1441,7 @@ impl App {
     /// Opened by the pointer: the calendar instead of an empty Music tab.
     fn pick_first_tab(&mut self) {
         let at = |id| self.panels.iter().position(|p| p.id() == id);
-        let playing = self.panels.iter().any(|p| p.live().is_some());
+        let playing = self.panels.iter().any(|p| p.live_color().is_some());
         (self.active, self.stood_in) = first_tab(self.active, at(PanelId::Music), at(PanelId::Calendar), playing, self.stood_in);
     }
 
@@ -1585,7 +1695,8 @@ impl App {
             | AppEvent::BluetoothConnected { .. }
             | AppEvent::BluetoothDisconnected { .. }
             | AppEvent::WifiChanged { .. }
-            | AppEvent::TrayChanged => {}
+            => {}
+            AppEvent::TrayChanged => self.route_to_panels(&e),
         }
     }
 
@@ -1690,6 +1801,7 @@ impl App {
 
     fn set_paused(&mut self, paused: bool) {
         self.paused = paused;
+        self.keep_room();
         taskbar::set_paused(paused);
         if paused {
             self.waiting.extend(self.popups.clear());
@@ -1734,7 +1846,7 @@ impl App {
 
     fn refresh_monitor(&mut self) {
         self.monitor_count = monitors::enumerate().len();
-        if let Some(m) = choose_monitor(&self.cfg.current) {
+        if let Some(m) = choose_monitor(&self.cfg.current, Some(&self.monitor.id)) {
             self.monitor = m;
         }
         if let Err(e) = self.resize_content().and_then(|_| self.place(self.size, false)) {
@@ -1752,7 +1864,7 @@ impl App {
     /// Foreground hooks run only when something depends on them.
     fn update_foreground_watch(&self) {
         let i = &self.cfg.current.island;
-        if i.hide_in_fullscreen || i.dodge != Dodge::Off || taskbar::enabled() {
+        if i.hide_in_fullscreen || i.dodge != Dodge::Off || taskbar::enabled() || self.cfg.current.general.follow == FollowMode::Auto {
             foreground::start(self.hwnd());
         } else {
             foreground::stop();
@@ -1762,11 +1874,28 @@ impl App {
     fn compute_presence(&self) -> Presence {
         let cfg = &self.cfg.current.island;
         let screen = self.monitor.rect;
-        let (fullscreen, maximized) = foreground::screen_state(&foreground::app_windows(screen), screen);
-        presence(fullscreen, maximized, cfg)
+        let windows = foreground::app_windows(screen);
+        let (fullscreen, _) = foreground::screen_state(&windows, screen);
+        let footprint = island_rect(self.island_area(), self.monitor.scale, cfg, SizeClass::Music);
+        let overlap = foreground::overlaps_island(&windows, footprint);
+        presence(fullscreen, overlap, cfg)
     }
 
     fn on_foreground(&mut self) {
+        if self.cfg.current.general.follow == FollowMode::Auto && self.monitor_count > 1
+            && self.size != SizeClass::Expanded && !self.size.is_popup() && !self.pressed_in
+            && self.dragging.is_none() && self.bar_drag.is_none() && self.tab_drag.is_none()
+        {
+            if let Some(m) = choose_monitor(&self.cfg.current, Some(&self.monitor.id)) {
+                if m != self.monitor {
+                    self.monitor = m;
+                    if let Err(e) = self.resize_content().and_then(|_| self.place(self.size, false)) {
+                        log::debug(&format!("monitor placement failed: {e}"));
+                    }
+                    self.redraw();
+                }
+            }
+        }
         let new = self.compute_presence();
         if new == self.presence {
             return;
@@ -1816,7 +1945,7 @@ impl App {
         }
         let inside = self.hot_zone().contains(pt.x, pt.y);
         let now = unsafe { GetTickCount64() };
-        let delay = self.cfg.current.island.hover_delay_ms;
+        let delay = if self.presence == Presence::Slim { self.cfg.current.island.hover_delay_ms.max(350) } else { self.cfg.current.island.hover_delay_ms };
         if self.size == SizeClass::Expanded {
             self.dwell.update(inside, now, delay);
             if inside {
@@ -1962,6 +2091,9 @@ impl App {
     fn hot_zone(&self) -> RectI {
         if self.size == SizeClass::Expanded {
             hover_zone(self.target_rect, self.area.top)
+        } else if matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music) {
+            let h = (4.0 * self.monitor.scale).round().max(1.0) as i32;
+            RectI { bottom: (self.target_rect.top + h).min(self.target_rect.bottom), ..self.target_rect }
         } else {
             let px = |d: f32| (d * self.monitor.scale).round() as i32;
             catch_zone(self.target_rect, self.area.top, self.monitor.rect.top, px(BAR_CLEAR_DIP), px(BAR_CATCH_DIP))
@@ -2017,6 +2149,7 @@ impl App {
                 // A bar along the top came, went or moved: the island goes below it.
                 if wparam.0 == windows::Win32::UI::WindowsAndMessaging::SPI_SETWORKAREA.0 as usize {
                     self.follow_work_area();
+                    self.on_foreground();
                 }
                 None
             }
@@ -2124,7 +2257,9 @@ impl App {
             }
             WM_TIMER if wparam.0 == TIMER_IDLE => {
                 // Refresh the compact activity once per second.
-                if !self.paused && self.presence != Presence::Hidden && matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music) { self.redraw(); }
+                if !self.paused && self.presence != Presence::Hidden && matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Expanded) {
+                    if self.mini_marquee.scrolling && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) { self.tick_marquee(); } else { self.redraw(); }
+                }
                 Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == TIMER_RECHECK => {
@@ -2480,13 +2615,18 @@ impl App {
                 Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == TIMER_TICK => {
-                if self.size == SizeClass::Expanded {
+                if !self.paused && self.presence != Presence::Hidden && self.size == SizeClass::Expanded {
                     self.redraw();
                 }
                 Some(LRESULT(0))
             }
             // The tray icon's menu, also when that icon is hidden (#22).
             WM_RBUTTONUP => {
+                let (x, y) = self.dip_from_lparam(lparam);
+                if let Some(Action::Ctl(crate::controls::panel::CtlAction::TrayIcon(id))) = hit_test(&self.hits, x, y).map(|h| &h.action) {
+                    crate::taskbar::island_tray_click(*id, true);
+                    return Some(LRESULT(0));
+                }
                 self.show_app_menu();
                 Some(LRESULT(0))
             }
@@ -2566,8 +2706,14 @@ fn joined(half: &mut Option<u16>, unit: u16) -> Option<char> {
     char::decode_utf16(first.into_iter().chain([unit])).last()?.ok()
 }
 
-fn choose_monitor(cfg: &Config) -> Option<MonitorInfo> {
+fn choose_monitor(cfg: &Config, current: Option<&str>) -> Option<MonitorInfo> {
     let list = monitors::enumerate();
+    if cfg.general.follow == FollowMode::Auto {
+        return monitors::pick_auto(&list, cfg.general.fixed_monitor.as_deref(), current, |m| {
+            let (full, max) = foreground::screen_state(&foreground::app_windows(m.rect), m.rect);
+            full || max
+        }).cloned();
+    }
     let cursor = monitors::cursor_monitor().map(|m| m.id);
     monitors::pick_monitor(cfg.general.follow, cfg.general.fixed_monitor.as_deref(), cursor.as_deref(), &list).cloned()
 }

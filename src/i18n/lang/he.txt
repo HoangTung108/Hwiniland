@@ -18,6 +18,7 @@ All apps	כל היישומים
 All day	כל היום
 Allow it in Windows Settings › Privacy & security › Notifications	אפשר זאת בהגדרות Windows › פרטיות ואבטחה › הודעות
 Alt+Space	Alt+רווח
+Always	תמיד
 Animation speed	מהירות הנפשה
 App	יישום
 Appearance	מראה
@@ -180,6 +181,9 @@ How quickly the island opens and closes	באיזו מהירות האי נפתח 
 How thick the dock is	עובי תחנת העגינה
 How thick the line is over maximised windows	עובי הקו מעל חלונות מוגדלים
 Hwiniland Dock	תחנת העגינה של Hwiniland
+Hwiniland Setup	התקנת Hwiniland
+Hwiniland is removed	Hwiniland הוסר
+Hwiniland is running	Hwiniland פועל
 Hwiniland is still in use: {}	Hwiniland עדיין בשימוש: {}
 Hwiniland is still running and couldn't be closed: {}	Hwiniland עדיין פועל ולא ניתן היה לסגור אותו: {}
 Hwiniland isn't in that folder any more	Hwiniland כבר לא נמצא בתיקייה זו
@@ -194,7 +198,6 @@ Install	התקן
 Install and restart	התקן והפעל מחדש
 Install update	התקן עדכון
 Installed apps	יישומים מותקנים
-Installing. Windows asks for your permission for notifications…	מתקין. Windows מבקש את הרשאתך להודעות…
 Installing…	מתקין…
 Into Word it needs Office or LibreOffice	להמרה ל-Word נדרש Office או LibreOffice
 Into another format	לפורמט אחר
@@ -320,8 +323,6 @@ Notification access is off	הגישה להודעות כבויה
 Notifications	הודעות
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	ההודעות לא הוגדרו: {}. אפשר לעשות זאת מאוחר יותר בכרטיסיית ההודעות.
 Notifications couldn't be set up: {}	לא ניתן היה להגדיר הודעות: {}
-Notifications in the island	הודעות באי
-Notifications need your permission	ההודעות זקוקות להרשאתך
 Notifications: not set up yet: see the Notifications tab	הודעות: עדיין לא הוגדרו: ראה את כרטיסיית ההודעות
 Notifications: set up	הודעות: הוגדרו
 Ocean	אוקיינוס
@@ -369,9 +370,6 @@ Permission wasn't given	ההרשאה לא ניתנה
 Pin to taskbar	הצמד לשורת המשימות
 Pinned	מוצמד
 Pinned items are always kept	פריטים מוצמדים נשמרים תמיד
-PixelPerch Setup	התקנת PixelPerch
-PixelPerch is removed	PixelPerch הוסר
-PixelPerch is running	PixelPerch פועל
 PixelPerch's controls on the island, or Windows' quick settings	הפקדים של PixelPerch באי, או ההגדרות המהירות של Windows
 Player to follow	נגן למעקב
 Pop up when Windows' banners are off	הצג גם כשהבאנרים של Windows כבויים
@@ -396,8 +394,8 @@ Recovery	שחזור
 Reminder	תזכורת
 Remote Desktop	שולחן עבודה מרוחק
 Remove	הסר
-Remove PixelPerch	הסר את PixelPerch
-Remove PixelPerch from this PC?	להסיר את PixelPerch ממחשב זה?
+Remove Hwiniland	הסר את Hwiniland
+Remove Hwiniland from this PC?	להסיר את Hwiniland ממחשב זה?
 Removing. Windows may ask for your permission…	מסיר. ייתכן ש-Windows יבקש את הרשאתך…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	השאר את המצביע על האי בראש המסך כדי לפתוח אותו. הוא מופעל עם Windows; את זה ואת כל השאר אפשר לשנות בהגדרות שלו.
 Restart	הפעל מחדש
@@ -407,7 +405,6 @@ Same as Windows	כמו ב-Windows
 Saved as {}	נשמר בשם {}
 Saved just now	נשמר כרגע
 Saved {} ago	נשמר לפני {}
-Say Yes when Windows asks	לחץ "כן" כש-Windows ישאל
 Screen	מסך
 Screen time	זמן מסך
 Screen {}	מסך {}
@@ -418,8 +415,6 @@ Search on the dock	חיפוש בתחנת העגינה
 Search the web for “{}”	חפש באינטרנט את "{}"
 Second screen only	מסך שני בלבד
 Secured	מאובטח
-Set up	הגדר
-Setting up	מגדיר
 Settings	הגדרות
 Settings and clipboard history live here	ההגדרות והיסטוריית לוח ההעתקה נשמרות כאן
 Settings error	שגיאה בהגדרות
@@ -566,7 +561,7 @@ Whatever you start shows up here	כל מה שתפעיל יופיע כאן
 When a network connects or disconnects	כשרשת מתחברת או מתנתקת
 When nothing is playing	כששום דבר לא מתנגן
 When several apps have music, the island shows this one	כשכמה יישומים מנגנים מוזיקה, האי מציג את זה
-Where PixelPerch goes	לאן PixelPerch יותקן
+Where Hwiniland goes	לאן Hwiniland יותקן
 Where things are kept, and the version	איפה הדברים נשמרים, והגרסה
 Which monitor shows the island	באיזה צג האי מוצג
 Which tabs the open island has, and their keys	אילו כרטיסיות יש באי הפתוח, ומקשי הקיצור שלהן
@@ -580,8 +575,6 @@ Windows	Windows
 Windows Security	אבטחת Windows
 Windows Update	Windows Update
 Windows accent colour	צבע ההדגשה של Windows
-Windows asks for your permission once	Windows מבקש את הרשאתך פעם אחת
-Windows asks once; PixelPerch then restarts	Windows שואל פעם אחת; לאחר מכן PixelPerch מופעל מחדש
 Windows behind don't show through; music colours still do	חלונות מאחור לא נראים דרכו; צבעי המוזיקה עדיין כן
 Windows blue	כחול של Windows
 Windows can't read that picture	Windows לא יכול לקרוא את התמונה

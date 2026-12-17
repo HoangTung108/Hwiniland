@@ -18,6 +18,7 @@ All apps	Todas las aplicaciones
 All day	Todo el día
 Allow it in Windows Settings › Privacy & security › Notifications	Permítelo en Configuración de Windows › Privacidad y seguridad › Notificaciones
 Alt+Space	Alt+Espacio
+Always	Siempre
 Animation speed	Velocidad de animación
 App	Aplicación
 Appearance	Apariencia
@@ -180,6 +181,9 @@ How quickly the island opens and closes	Lo rápido que se abre y se cierra la is
 How thick the dock is	El grosor del dock
 How thick the line is over maximised windows	El grosor de la línea sobre ventanas maximizadas
 Hwiniland Dock	El propio dock de Hwiniland
+Hwiniland Setup	Instalación de Hwiniland
+Hwiniland is removed	Hwiniland se ha quitado
+Hwiniland is running	Hwiniland se está ejecutando
 Hwiniland is still in use: {}	Hwiniland aún está en uso: {}
 Hwiniland is still running and couldn't be closed: {}	Hwiniland sigue en ejecución y no se pudo cerrar: {}
 Hwiniland isn't in that folder any more	Hwiniland ya no está en esa carpeta
@@ -194,7 +198,6 @@ Install	Instalar
 Install and restart	Instalar y reiniciar
 Install update	Instalar actualización
 Installed apps	Aplicaciones instaladas
-Installing. Windows asks for your permission for notifications…	Instalando. Windows te pide permiso para las notificaciones…
 Installing…	Instalando…
 Into Word it needs Office or LibreOffice	A Word necesita Office o LibreOffice
 Into another format	A otro formato
@@ -320,8 +323,6 @@ Notification access is off	El acceso a notificaciones está desactivado
 Notifications	Notificaciones
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	Las notificaciones no están configuradas: {}. Puedes hacerlo más tarde en la pestaña Notificaciones.
 Notifications couldn't be set up: {}	No se pudieron configurar las notificaciones: {}
-Notifications in the island	Notificaciones en la isla
-Notifications need your permission	Las notificaciones necesitan tu permiso
 Notifications: not set up yet: see the Notifications tab	Notificaciones: aún sin configurar: consulta la pestaña Notificaciones
 Notifications: set up	Notificaciones: configuradas
 Ocean	Océano
@@ -369,9 +370,6 @@ Permission wasn't given	No se concedió el permiso
 Pin to taskbar	Anclar a la barra de tareas
 Pinned	Anclados
 Pinned items are always kept	Los elementos anclados siempre se guardan
-PixelPerch Setup	Instalación de PixelPerch
-PixelPerch is removed	PixelPerch se ha quitado
-PixelPerch is running	PixelPerch se está ejecutando
 PixelPerch's controls on the island, or Windows' quick settings	Los controles de PixelPerch en la isla o la configuración rápida de Windows
 Player to follow	Reproductor preferido
 Pop up when Windows' banners are off	Mostrar avisos aunque Windows no muestre banners
@@ -396,8 +394,8 @@ Recovery	Recuperación
 Reminder	Recordatorio
 Remote Desktop	Escritorio remoto
 Remove	Quitar
-Remove PixelPerch	Quitar PixelPerch
-Remove PixelPerch from this PC?	¿Quitar PixelPerch de este PC?
+Remove Hwiniland	Quitar Hwiniland
+Remove Hwiniland from this PC?	¿Quitar Hwiniland de este PC?
 Removing. Windows may ask for your permission…	Quitando. Windows puede pedirte permiso…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Deja el puntero sobre la isla en la parte superior de la pantalla para abrirla. Se inicia con Windows; eso y todo lo demás está en su Configuración.
 Restart	Reiniciar
@@ -407,7 +405,6 @@ Same as Windows	Igual que Windows
 Saved as {}	Guardado como {}
 Saved just now	Guardado ahora mismo
 Saved {} ago	Guardado hace {}
-Say Yes when Windows asks	Di Sí cuando Windows pregunte
 Screen	Pantalla
 Screen time	Tiempo de pantalla
 Screen {}	Pantalla {}
@@ -418,8 +415,6 @@ Search on the dock	Búsqueda en el dock
 Search the web for “{}”	Buscar “{}” en la web
 Second screen only	Solo segunda pantalla
 Secured	Segura
-Set up	Configurar
-Setting up	Configurando
 Settings	Configuración
 Settings and clipboard history live here	La configuración y el historial del portapapeles se guardan aquí
 Settings error	Error de configuración
@@ -566,7 +561,7 @@ Whatever you start shows up here	Lo que pongas aparece aquí
 When a network connects or disconnects	Cuando una red se conecta o se desconecta
 When nothing is playing	Cuando no suena nada
 When several apps have music, the island shows this one	Si varias apps reproducen música, la isla muestra el reproductor elegido
-Where PixelPerch goes	Dónde se instala PixelPerch
+Where Hwiniland goes	Dónde se instala Hwiniland
 Where things are kept, and the version	Dónde se guardan las cosas y la versión
 Which monitor shows the island	Qué monitor muestra la isla
 Which tabs the open island has, and their keys	Qué pestañas tiene la isla abierta y sus teclas
@@ -580,8 +575,6 @@ Windows	Windows
 Windows Security	Seguridad de Windows
 Windows Update	Windows Update
 Windows accent colour	Color de énfasis de Windows
-Windows asks for your permission once	Windows te pide permiso una vez
-Windows asks once; PixelPerch then restarts	Windows pregunta una vez; luego PixelPerch se reinicia
 Windows behind don't show through; music colours still do	Las ventanas de detrás no se transparentan; los colores de la música sí
 Windows blue	Azul de Windows
 Windows can't read that picture	Windows no puede leer esa imagen

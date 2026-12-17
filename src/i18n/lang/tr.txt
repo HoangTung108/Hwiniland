@@ -18,6 +18,7 @@ All apps	Tüm uygulamalar
 All day	Tüm gün
 Allow it in Windows Settings › Privacy & security › Notifications	Windows Ayarları › Gizlilik ve güvenlik › Bildirimler bölümünden izin verin
 Alt+Space	Alt+Space
+Always	Her zaman
 Animation speed	Animasyon hızı
 App	Uygulama
 Appearance	Görünüm
@@ -180,6 +181,9 @@ How quickly the island opens and closes	Adanın ne kadar hızlı açılıp kapan
 How thick the dock is	Dock'un kalınlığı
 How thick the line is over maximised windows	Ekranı kaplayan pencerelerin üstündeki çizginin kalınlığı
 Hwiniland Dock	Hwiniland'ün kendi dock'u
+Hwiniland Setup	Hwiniland Kurulumu
+Hwiniland is removed	Hwiniland kaldırıldı
+Hwiniland is running	Hwiniland çalışıyor
 Hwiniland is still in use: {}	Hwiniland hâlâ kullanımda: {}
 Hwiniland is still running and couldn't be closed: {}	Hwiniland hâlâ çalışıyor ve kapatılamadı: {}
 Hwiniland isn't in that folder any more	Hwiniland artık o klasörde değil
@@ -194,7 +198,6 @@ Install	Yükle
 Install and restart	Yükle ve yeniden başlat
 Install update	Güncellemeyi yükle
 Installed apps	Yüklü uygulamalar
-Installing. Windows asks for your permission for notifications…	Yükleniyor. Windows bildirimler için izninizi istiyor…
 Installing…	Yükleniyor…
 Into Word it needs Office or LibreOffice	Word'e dönüştürmek için Office veya LibreOffice gerekir
 Into another format	Başka bir biçime
@@ -320,8 +323,6 @@ Notification access is off	Bildirim erişimi kapalı
 Notifications	Bildirimler
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	Bildirimler ayarlanmadı: {}. Bunu daha sonra Bildirimler sekmesinde yapabilirsiniz.
 Notifications couldn't be set up: {}	Bildirimler ayarlanamadı: {}
-Notifications in the island	Adada bildirimler
-Notifications need your permission	Bildirimler için izniniz gerekiyor
 Notifications: not set up yet: see the Notifications tab	Bildirimler: henüz ayarlanmadı: Bildirimler sekmesine bakın
 Notifications: set up	Bildirimler: ayarlandı
 Ocean	Okyanus
@@ -369,9 +370,6 @@ Permission wasn't given	İzin verilmedi
 Pin to taskbar	Görev çubuğuna sabitle
 Pinned	Sabitlenenler
 Pinned items are always kept	Sabitlenen öğeler her zaman saklanır
-PixelPerch Setup	PixelPerch Kurulumu
-PixelPerch is removed	PixelPerch kaldırıldı
-PixelPerch is running	PixelPerch çalışıyor
 PixelPerch's controls on the island, or Windows' quick settings	Adadaki PixelPerch denetimleri veya Windows hızlı ayarları
 Player to follow	İzlenecek oynatıcı
 Pop up when Windows' banners are off	Windows bildirim bantları kapalıyken de göster
@@ -396,8 +394,8 @@ Recovery	Kurtarma
 Reminder	Anımsatıcı
 Remote Desktop	Uzak Masaüstü
 Remove	Kaldır
-Remove PixelPerch	PixelPerch'ü kaldır
-Remove PixelPerch from this PC?	PixelPerch bu bilgisayardan kaldırılsın mı?
+Remove Hwiniland	Hwiniland'ü kaldır
+Remove Hwiniland from this PC?	Hwiniland bu bilgisayardan kaldırılsın mı?
 Removing. Windows may ask for your permission…	Kaldırılıyor. Windows izninizi isteyebilir…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Açmak için işaretçiyi ekranın üstündeki adanın üzerinde bekletin. Windows ile başlar; bu ve diğer her şey Ayarlar'dadır.
 Restart	Yeniden başlat
@@ -407,7 +405,6 @@ Same as Windows	Windows ile aynı
 Saved as {}	{} olarak kaydedildi
 Saved just now	Az önce kaydedildi
 Saved {} ago	{} önce kaydedildi
-Say Yes when Windows asks	Windows sorduğunda Evet deyin
 Screen	Ekran
 Screen time	Ekran süresi
 Screen {}	Ekran {}
@@ -418,8 +415,6 @@ Search on the dock	Görev çubuğunda arama
 Search the web for “{}”	Web'de ara: “{}”
 Second screen only	Yalnızca ikinci ekran
 Secured	Güvenli
-Set up	Ayarla
-Setting up	Ayarlanıyor
 Settings	Ayarlar
 Settings and clipboard history live here	Ayarlar ve pano geçmişi burada durur
 Settings error	Ayar hatası
@@ -566,7 +561,7 @@ Whatever you start shows up here	Başlattığınız her şey burada görünür
 When a network connects or disconnects	Bir ağa bağlanıldığında veya bağlantı kesildiğinde
 When nothing is playing	Hiçbir şey çalmıyorken
 When several apps have music, the island shows this one	Birden çok uygulamada müzik varken ada bunu gösterir
-Where PixelPerch goes	PixelPerch yükleme konumu
+Where Hwiniland goes	Hwiniland yükleme konumu
 Where things are kept, and the version	Verilerin saklandığı yer ve sürüm
 Which monitor shows the island	Adanın gösterileceği monitör
 Which tabs the open island has, and their keys	Açık adadaki sekmeler ve tuşları
@@ -580,8 +575,6 @@ Windows	Windows
 Windows Security	Windows Güvenliği
 Windows Update	Windows Update
 Windows accent colour	Windows vurgu rengi
-Windows asks for your permission once	Windows izninizi bir kez ister
-Windows asks once; PixelPerch then restarts	Windows bir kez sorar; ardından PixelPerch yeniden başlar
 Windows behind don't show through; music colours still do	Arkadaki pencereler görünmez; müzik renkleri yine görünür
 Windows blue	Windows mavisi
 Windows can't read that picture	Windows bu resmi okuyamıyor

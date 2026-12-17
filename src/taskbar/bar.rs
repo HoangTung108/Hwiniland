@@ -799,7 +799,7 @@ impl Bar {
             RectF { x: r.x * s, y: r.y * s, w: r.w * s, h: r.h * s }
         });
         let c = Rgba(theme.text.0, theme.text.1, theme.text.2, HOVER_ALPHA);
-        if let Err(e) = self.visual.set_highlight(cell, HIGHLIGHT_RADIUS * s, c) {
+        if let Err(e) = self.visual.set_hover(cell, HIGHLIGHT_RADIUS * s, c, false) {
             log::debug(&format!("taskbar hover failed: {e}"));
         }
     }

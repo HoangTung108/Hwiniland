@@ -46,8 +46,9 @@ impl<'de> Deserialize<'de> for Rgba {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum FollowMode {
-    #[default]
     Follow,
+    #[default]
+    Auto,
     Primary,
     Fixed,
 }
@@ -126,7 +127,7 @@ pub struct General {
 
 impl Default for General {
     fn default() -> Self {
-        Self { start_with_windows: true, updates: true, show_tray_icon: true, follow: FollowMode::Follow, fixed_monitor: None, language: crate::i18n::SYSTEM.to_string(), windows_accent: false }
+        Self { start_with_windows: true, updates: true, show_tray_icon: true, follow: FollowMode::Auto, fixed_monitor: None, language: crate::i18n::SYSTEM.to_string(), windows_accent: false }
     }
 }
 
@@ -173,7 +174,7 @@ impl Default for IslandCfg {
             shape: Shape::Hanging,
             collapsed_w: 200.0,
             collapsed_h: 34.0,
-            expanded_w: 560.0,
+            expanded_w: 640.0,
             expanded_h: 260.0,
             radius_collapsed: 17.0,
             radius_expanded: 28.0,
@@ -189,7 +190,7 @@ impl Default for IslandCfg {
             opacity: None,
             music_line: false,
             music_title: false,
-            reserve: false,
+            reserve: true,
         }
     }
 }
@@ -398,7 +399,7 @@ pub struct NotificationsCfg {
 
 impl Default for NotificationsCfg {
     fn default() -> Self {
-        Self { enabled: true, muted_apps: Vec::new(), without_banners: false }
+        Self { enabled: true, muted_apps: Vec::new(), without_banners: true }
     }
 }
 
@@ -471,6 +472,8 @@ pub enum QuickButton {
     /// In the battery's place, on PCs without one.
     #[default]
     Auto,
+    // Repair the invalid value written by older Settings builds.
+    #[serde(alias = "fullscreen")]
     Always,
     Never,
 }
@@ -621,7 +624,7 @@ impl Default for TaskbarCfg {
             edge: BarEdge::Bottom,
             autohide: true,
             under: false,
-            hide: BarHide::Fullscreen,
+            hide: BarHide::Maximized,
             apps: BarApps::All,
             tray: BarMonitors::Primary,
             badges: true,
@@ -717,7 +720,7 @@ impl TempUnit {
 #[derive(Clone, Debug, PartialEq, Deserialize, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct WidgetsCfg {
-    /// The town whose weather to show; none is asked for while empty.
+    /// The town whose weather to show; empty or auto uses Windows location.
     pub place: String,
     pub units: TempUnit,
 }
@@ -861,8 +864,8 @@ pub fn parse(text: &str) -> Result<Config, ConfigError> {
         line: e.span().map(|s| text[..s.start.min(text.len())].matches('\n').count() + 1),
         message: e.message().to_string(),
     })?;
-    // Upgrade the old always-hidden default to smart fullscreen-only.
-    if cfg.taskbar.hide == BarHide::Always { cfg.taskbar.hide = BarHide::Fullscreen; }
+    // Upgrade the old always-hidden default to intelligent auto-hide.
+    if cfg.taskbar.hide == BarHide::Always { cfg.taskbar.hide = BarHide::Maximized; }
     cfg.add_builtin_themes();
     accent::apply(&mut cfg, text);
     if let Some(percent) = cfg.island.opacity {
@@ -951,9 +954,9 @@ mod tests {
 
     #[test]
     fn the_dock_hides_automatically_by_default() {
-        assert_eq!(TaskbarCfg::default().hiding(), BarHide::Fullscreen);
+        assert_eq!(TaskbarCfg::default().hiding(), BarHide::Maximized);
         let hiding = |text: &str| parse(text).unwrap().taskbar.hiding();
-        assert_eq!(hiding("[taskbar]\nhide = \"always\"\n"), BarHide::Fullscreen);
+        assert_eq!(hiding("[taskbar]\nhide = \"always\"\n"), BarHide::Maximized);
         assert_eq!(hiding("[taskbar]\nautohide = false\nhide = \"always\"\n"), BarHide::Off);
     }
 
@@ -1087,6 +1090,15 @@ speed = \"quick\"
         let odd = parse("[general]\nlanguage = \"tlh\"").expect("unknown language still loads");
         assert_eq!(crate::i18n::resolve(&odd.general.language, "ja-JP"), crate::i18n::Lang::Ja);
         assert!(parse("[general]\nlanguage = 3").is_err());
+    }
+
+    #[test]
+    fn legacy_quick_button_value_preserves_other_preferences() {
+        let c = parse("[taskbar]\nquick = \"fullscreen\"\nhide = \"fullscreen\"\nheight = 46\n").unwrap();
+        assert_eq!(c.taskbar.quick, QuickButton::Always);
+        assert_eq!(c.taskbar.hide, BarHide::Fullscreen);
+        assert_eq!(c.taskbar.height, 46.0);
+        assert!(parse("[taskbar]\nquick = \"typo\"").is_err());
     }
 
     #[test]

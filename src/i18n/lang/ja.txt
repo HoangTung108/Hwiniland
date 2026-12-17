@@ -18,6 +18,7 @@ All apps	すべてのアプリ
 All day	終日
 Allow it in Windows Settings › Privacy & security › Notifications	Windows の設定 › プライバシーとセキュリティ › 通知 で許可してください
 Alt+Space	Alt+Space
+Always	常に
 Animation speed	アニメーションの速度
 App	アプリ
 Appearance	外観
@@ -180,6 +181,9 @@ How quickly the island opens and closes	アイランドが開閉する速さ
 How thick the dock is	ドックの太さ
 How thick the line is over maximised windows	最大化ウィンドウ上での線の太さ
 Hwiniland Dock	Hwiniland 独自のドック
+Hwiniland Setup	Hwiniland セットアップ
+Hwiniland is removed	Hwiniland を削除しました
+Hwiniland is running	Hwiniland は実行中です
 Hwiniland is still in use: {}	Hwiniland はまだ使用中です：{}
 Hwiniland is still running and couldn't be closed: {}	Hwiniland はまだ実行中で、閉じられませんでした：{}
 Hwiniland isn't in that folder any more	Hwiniland はそのフォルダーにありません
@@ -194,7 +198,6 @@ Install	インストール
 Install and restart	インストールして再起動
 Install update	更新をインストール
 Installed apps	インストールされているアプリ
-Installing. Windows asks for your permission for notifications…	インストール中です。Windows から通知の許可を求められます…
 Installing…	インストール中…
 Into Word it needs Office or LibreOffice	Word への変換には Office か LibreOffice が必要です
 Into another format	別の形式に
@@ -320,8 +323,6 @@ Notification access is off	通知へのアクセスはオフです
 Notifications	通知
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	通知は設定されていません：{}。後で通知タブから設定できます。
 Notifications couldn't be set up: {}	通知を設定できませんでした：{}
-Notifications in the island	アイランドの通知
-Notifications need your permission	通知には許可が必要です
 Notifications: not set up yet: see the Notifications tab	通知：未設定です。通知タブを確認してください
 Notifications: set up	通知：設定済み
 Ocean	オーシャン
@@ -369,9 +370,6 @@ Permission wasn't given	許可されませんでした
 Pin to taskbar	タスクバーにピン留めする
 Pinned	ピン留め済み
 Pinned items are always kept	ピン留めした項目は常に保持されます
-PixelPerch Setup	PixelPerch セットアップ
-PixelPerch is removed	PixelPerch を削除しました
-PixelPerch is running	PixelPerch は実行中です
 PixelPerch's controls on the island, or Windows' quick settings	アイランドの PixelPerch コントロール、または Windows のクイック設定
 Player to follow	優先するプレーヤー
 Pop up when Windows' banners are off	Windows の通知バナーがオフでもポップアップを表示
@@ -396,8 +394,8 @@ Recovery	回復
 Reminder	リマインダー
 Remote Desktop	リモート デスクトップ
 Remove	削除
-Remove PixelPerch	PixelPerch を削除
-Remove PixelPerch from this PC?	この PC から PixelPerch を削除しますか？
+Remove Hwiniland	Hwiniland を削除
+Remove Hwiniland from this PC?	この PC から Hwiniland を削除しますか？
 Removing. Windows may ask for your permission…	削除しています。Windows から許可を求められる場合があります…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	画面上部のアイランドにポインターを置くと開きます。Windows と一緒に起動します。これを含むすべての項目は設定にあります。
 Restart	再起動
@@ -407,7 +405,6 @@ Same as Windows	Windows と同じ
 Saved as {}	{} として保存しました
 Saved just now	たった今保存しました
 Saved {} ago	{}前に保存しました
-Say Yes when Windows asks	Windows から確認されたら [はい] を選んでください
 Screen	画面
 Screen time	スクリーン タイム
 Screen {}	ディスプレイ {}
@@ -418,8 +415,6 @@ Search on the dock	ドックの検索
 Search the web for “{}”	「{}」を Web で検索
 Second screen only	セカンド スクリーンのみ
 Secured	セキュリティ保護あり
-Set up	設定する
-Setting up	設定中
 Settings	設定
 Settings and clipboard history live here	設定とクリップボードの履歴がここに保存されます
 Settings error	設定エラー
@@ -566,7 +561,7 @@ Whatever you start shows up here	起動したものがここに表示されま�
 When a network connects or disconnects	ネットワークの接続時と切断時
 When nothing is playing	何も再生していないとき
 When several apps have music, the island shows this one	複数のアプリで音楽を再生しているときに、アイランドに表示するプレーヤーを選びます
-Where PixelPerch goes	PixelPerch のインストール先
+Where Hwiniland goes	Hwiniland のインストール先
 Where things are kept, and the version	データの保存場所とバージョン
 Which monitor shows the island	アイランドを表示するモニター
 Which tabs the open island has, and their keys	開いたアイランドのタブとそのキー
@@ -580,8 +575,6 @@ Windows	Windows
 Windows Security	Windows セキュリティ
 Windows Update	Windows Update
 Windows accent colour	Windows のアクセントカラー
-Windows asks for your permission once	Windows から一度だけ許可を求められます
-Windows asks once; PixelPerch then restarts	Windows で一度確認された後、PixelPerch が再起動します
 Windows behind don't show through; music colours still do	背後のウィンドウは透けません。音楽の色は表示されます
 Windows blue	Windows の青
 Windows can't read that picture	Windows でその画像を読み取れません

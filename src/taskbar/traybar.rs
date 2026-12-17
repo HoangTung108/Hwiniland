@@ -135,6 +135,11 @@ impl Host {
             return b.clone();
         }
         let b = icon_bitmap(&self.dev, h, px.max(1) as u32).map_err(|e| log::debug(&format!("tray icon picture failed: {e}"))).ok();
+        if self.tray_view.bitmaps.len() >= 64 {
+            if let Some(old) = self.tray_view.bitmaps.keys().next().copied() {
+                self.tray_view.bitmaps.remove(&old);
+            }
+        }
         self.tray_view.bitmaps.insert(key, b.clone());
         b
     }
@@ -145,9 +150,7 @@ impl Host {
     }
 
     /// Whether dock `i` shows the tray icons and "^" button.
-    pub(super) fn bar_has_tray(&self, i: usize) -> bool {
-        bar_shows_tray(self.cfg.tray, self.main_bar(), i)
-    }
+    pub(super) fn bar_has_tray(&self, _i: usize) -> bool { false }
 
     /// Redraws every dock that shows the tray.
     pub(super) fn redraw_tray_bars(&mut self) {

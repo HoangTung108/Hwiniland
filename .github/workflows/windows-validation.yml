@@ -1,0 +1,17 @@
+name: Windows validation
+on: [push, pull_request]
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain
+        run: rustup target add x86_64-pc-windows-msvc
+      - name: Resolve dependencies if lockfile is absent
+        shell: pwsh
+        run: |
+          if (-not (Test-Path Cargo.lock)) { cargo generate-lockfile; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+      - name: Check all targets
+        run: cargo check --locked --all-targets --target x86_64-pc-windows-msvc
+      - name: Regression tests
+        run: cargo test --locked --target x86_64-pc-windows-msvc -- --test-threads=1

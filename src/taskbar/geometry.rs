@@ -150,8 +150,24 @@ pub fn clear_of(panel: RectI, area: RectI, side: Side, gap: i32) -> Option<(i32,
     (spot != (x, y)).then_some(spot)
 }
 
+/// Avoid moving a shell panel off its monitor if there is not enough room.
+pub fn clear_of_on_screen(panel: RectI, area: RectI, screen: RectI, side: Side, gap: i32) -> Option<(i32, i32)> {
+    let (x, y) = clear_of(panel, area, side, gap)?;
+    let (w, h) = (panel.right - panel.left, panel.bottom - panel.top);
+    (x >= screen.left && y >= screen.top && x + w <= screen.right && y + h <= screen.bottom).then_some((x, y))
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn shell_panel_moves_only_if_it_fits_on_its_monitor() {
+        let r = |left, top, right, bottom| RectI { left, top, right, bottom };
+        let screen = r(0, 0, 1100, 973);
+        let dock = r(0, 898, 1100, 973);
+        assert_eq!(clear_of_on_screen(r(138, 51, 970, 915), dock, screen, Side::Bottom, 8), Some((138, 26)));
+        assert_eq!(clear_of_on_screen(r(138, 0, 970, 950), dock, screen, Side::Bottom, 8), None);
+    }
+
     #[test]
     fn search_is_lifted_just_clear_of_the_dock_and_left_alone_when_clear() {
         use super::{Side, clear_of};

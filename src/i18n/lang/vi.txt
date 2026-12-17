@@ -18,6 +18,7 @@ All apps	Tất cả ứng dụng
 All day	Cả ngày
 Allow it in Windows Settings › Privacy & security › Notifications	Cho phép trong Cài đặt Windows › Quyền riêng tư & bảo mật › Thông báo
 Alt+Space	Alt+Space
+Always	Luôn luôn
 Animation speed	Tốc độ hoạt ảnh
 App	Ứng dụng
 Appearance	Giao diện
@@ -180,6 +181,9 @@ How quickly the island opens and closes	Tốc độ island mở và đóng
 How thick the dock is	Độ dày của dock
 How thick the line is over maximised windows	Độ dày của đường kẻ trên các cửa sổ phóng to
 Hwiniland Dock	Dock riêng của Hwiniland
+Hwiniland Setup	Trình cài đặt Hwiniland
+Hwiniland is removed	Hwiniland đã được gỡ
+Hwiniland is running	Hwiniland đang chạy
 Hwiniland is still in use: {}	Hwiniland vẫn đang được sử dụng: {}
 Hwiniland is still running and couldn't be closed: {}	Hwiniland vẫn đang chạy và không thể đóng: {}
 Hwiniland isn't in that folder any more	Hwiniland không còn ở trong thư mục đó nữa
@@ -194,7 +198,6 @@ Install	Cài đặt
 Install and restart	Cài đặt và khởi động lại
 Install update	Cài đặt bản cập nhật
 Installed apps	Ứng dụng đã cài đặt
-Installing. Windows asks for your permission for notifications…	Đang cài đặt. Windows sẽ xin phép bạn cho thông báo…
 Installing…	Đang cài đặt…
 Into Word it needs Office or LibreOffice	Để chuyển sang Word cần có Office hoặc LibreOffice
 Into another format	Sang định dạng khác
@@ -320,8 +323,6 @@ Notification access is off	Quyền truy cập thông báo đang tắt
 Notifications	Thông báo
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	Thông báo chưa được thiết lập: {}. Bạn có thể làm sau trong tab Thông báo.
 Notifications couldn't be set up: {}	Không thể thiết lập thông báo: {}
-Notifications in the island	Thông báo trong island
-Notifications need your permission	Thông báo cần được bạn cho phép
 Notifications: not set up yet: see the Notifications tab	Thông báo: chưa thiết lập: xem tab Thông báo
 Notifications: set up	Thông báo: đã thiết lập
 Ocean	Đại dương
@@ -369,9 +370,6 @@ Permission wasn't given	Chưa được cấp quyền
 Pin to taskbar	Ghim vào thanh tác vụ
 Pinned	Đã ghim
 Pinned items are always kept	Các mục đã ghim luôn được giữ lại
-PixelPerch Setup	Trình cài đặt PixelPerch
-PixelPerch is removed	PixelPerch đã được gỡ
-PixelPerch is running	PixelPerch đang chạy
 PixelPerch's controls on the island, or Windows' quick settings	Các điều khiển của PixelPerch trên island, hoặc cài đặt nhanh của Windows
 Player to follow	Trình phát ưu tiên
 Pop up when Windows' banners are off	Vẫn bật lên khi biểu ngữ của Windows đã tắt
@@ -396,8 +394,8 @@ Recovery	Khôi phục
 Reminder	Lời nhắc
 Remote Desktop	Máy tính từ xa
 Remove	Gỡ
-Remove PixelPerch	Gỡ PixelPerch
-Remove PixelPerch from this PC?	Gỡ PixelPerch khỏi máy này?
+Remove Hwiniland	Gỡ Hwiniland
+Remove Hwiniland from this PC?	Gỡ Hwiniland khỏi máy này?
 Removing. Windows may ask for your permission…	Đang gỡ. Windows có thể xin phép bạn…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Đặt con trỏ lên island ở đầu màn hình để mở nó. Nó chạy cùng Windows; điều đó và mọi thứ khác đều nằm trong Cài đặt của nó.
 Restart	Khởi động lại
@@ -407,7 +405,6 @@ Same as Windows	Giống Windows
 Saved as {}	Đã lưu thành {}
 Saved just now	Vừa lưu xong
 Saved {} ago	Đã lưu {} trước
-Say Yes when Windows asks	Chọn Có khi Windows hỏi
 Screen	Màn hình
 Screen time	Thời gian sử dụng
 Screen {}	Màn hình {}
@@ -418,8 +415,6 @@ Search on the dock	Tìm kiếm trên thanh dock
 Search the web for “{}”	Tìm “{}” trên web
 Second screen only	Chỉ màn hình thứ hai
 Secured	Có bảo mật
-Set up	Thiết lập
-Setting up	Đang thiết lập
 Settings	Cài đặt
 Settings and clipboard history live here	Cài đặt và lịch sử bảng nhớ tạm được lưu ở đây
 Settings error	Lỗi cài đặt
@@ -566,7 +561,7 @@ Whatever you start shows up here	Bất cứ thứ gì bạn khởi chạy sẽ h
 When a network connects or disconnects	Khi mạng được kết nối hoặc ngắt kết nối
 When nothing is playing	Khi không phát gì
 When several apps have music, the island shows this one	Khi nhiều ứng dụng cùng phát nhạc, island sẽ hiển thị thông tin từ ứng dụng này
-Where PixelPerch goes	Nơi PixelPerch xuất hiện
+Where Hwiniland goes	Nơi Hwiniland xuất hiện
 Where things are kept, and the version	Nơi lưu dữ liệu và phiên bản
 Which monitor shows the island	Màn hình nào hiển thị island
 Which tabs the open island has, and their keys	Các tab của island khi mở và phím tắt của chúng
@@ -580,8 +575,6 @@ Windows	Windows
 Windows Security	Bảo mật Windows
 Windows Update	Windows Update
 Windows accent colour	Màu nhấn của Windows
-Windows asks for your permission once	Windows chỉ xin phép bạn một lần
-Windows asks once; PixelPerch then restarts	Windows hỏi một lần; sau đó PixelPerch khởi động lại
 Windows behind don't show through; music colours still do	Ẩn các cửa sổ phía sau nhưng vẫn giữ màu theo nhạc
 Windows blue	Xanh Windows
 Windows can't read that picture	Windows không đọc được ảnh đó

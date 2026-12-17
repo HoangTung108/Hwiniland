@@ -116,7 +116,7 @@ impl Host {
     /// forgotten all the same, so coming back to the button tracks it again.
     pub(super) fn on_bar_left(&mut self, i: usize) {
         if self.peek.as_ref().is_some_and(|p| p.bar == i) {
-            self.hover = None;
+            self.set_hover(i, None);
             self.tip.hide();
             return;
         }

@@ -4,7 +4,7 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::sync::mpsc::{Sender, channel};
+use std::sync::mpsc::{SyncSender, sync_channel};
 
 use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
@@ -18,12 +18,12 @@ use crate::taskbar::pins::valid_app_id;
 
 /// Pictures are read at this size (px) and drawn smaller.
 const PX: i32 = 48;
-const MAX_ICONS: usize = 32;
+const MAX_ICONS: usize = 24;
 
 thread_local! {
     /// None: asked for, or the app has no picture.
     static ICONS: RefCell<HashMap<String, Option<ID2D1Bitmap1>>> = RefCell::new(HashMap::new());
-    static ASK: RefCell<Option<Sender<String>>> = const { RefCell::new(None) };
+    static ASK: RefCell<Option<SyncSender<String>>> = const { RefCell::new(None) };
 }
 
 /// Where Windows keeps the picture of the app `aumid`; a `shell:` entry or
@@ -42,7 +42,7 @@ pub fn start(tx: EventSender) {
     if ASK.with_borrow(Option::is_some) {
         return;
     }
-    let (ask, asked) = channel::<String>();
+    let (ask, asked) = sync_channel::<String>(16);
     let spawned = std::thread::Builder::new().name("app-icons".into()).spawn(move || {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
@@ -69,8 +69,8 @@ pub fn get(aumid: &str) -> Option<ID2D1Bitmap1> {
         if icons.len() >= MAX_ICONS {
             if let Some(old) = icons.keys().next().cloned() { icons.remove(&old); }
         }
-        icons.insert(aumid.to_string(), None);
-        ASK.with_borrow(|a| a.as_ref().map(|a| a.send(aumid.to_string())));
+        let queued = ASK.with_borrow(|a| a.as_ref().is_some_and(|a| a.try_send(aumid.to_string()).is_ok()));
+        if queued { icons.insert(aumid.to_string(), None); }
         None
     })
 }

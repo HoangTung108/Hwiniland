@@ -157,6 +157,16 @@ impl Shoulders {
         Ok(())
     }
 
+    pub fn fade_opacity(&self, to: f32, ms: i64, pace: f32) -> Result<()> {
+        let a = self.c.CreateScalarKeyFrameAnimation()?;
+        a.InsertKeyFrame(1.0, to)?;
+        a.SetDuration(windows::Foundation::TimeSpan { duration: ((ms as f32 * pace) as i64).max(1) * 10_000 })?;
+        for p in &self.pieces {
+            p.root.StartAnimation(&HSTRING::from("Opacity"), &a)?;
+        }
+        Ok(())
+    }
+
     /// Shows shoulders `s` px wide for a notch on `edge` (0 hides them).
     /// They track the island's animated offset and size through expression
     /// animations.

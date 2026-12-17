@@ -19,6 +19,8 @@ features = [
     "Data_Pdf",
     "Devices_Bluetooth",
     "Devices_Enumeration",
+    "Devices_Geolocation",
+    "Globalization",
     "Devices_Radios",
     "Foundation",
     "Foundation_Collections",

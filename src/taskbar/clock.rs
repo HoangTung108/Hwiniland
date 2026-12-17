@@ -51,9 +51,10 @@ fn date_text() -> String {
     wide_to_string(&buf, n)
 }
 
-pub fn compact_date() -> String {
+/// A single local-time snapshot, with no redundant locale date formatting.
+pub fn compact_status() -> (String, String) {
     let t = unsafe { GetLocalTime() };
-    format!("{:02}/{:02}/{:04}", t.wDay, t.wMonth, t.wYear)
+    (format!("{:02}:{:02}", t.wHour, t.wMinute), format!("{:02}/{:02}/{:04}", t.wDay, t.wMonth, t.wYear))
 }
 
 /// Today in short, with its weekday ("Mon 7 Dec").

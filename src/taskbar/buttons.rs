@@ -547,7 +547,7 @@ impl Host {
         let action = click_action(&group);
         self.last_task_click = Some((group.key.clone(), now, matches!(action, TaskClick::Launch)));
         match action {
-            TaskClick::Launch => { self.launch_group(&group); self.pulse_launch(i, g); },
+            TaskClick::Launch => { self.pulse_launch(i, g); self.launch_group(&group); },
             TaskClick::Activate(h) => winwatch::activate(h),
             TaskClick::Minimize(h) => winwatch::activate(h),
             TaskClick::Choose => {
