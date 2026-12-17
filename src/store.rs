@@ -7,7 +7,6 @@ use std::path::PathBuf;
 use std::sync::OnceLock;
 
 use windows::ApplicationModel::{StartupTask, StartupTaskState};
-use windows::Storage::ApplicationData;
 use windows::Win32::System::Recovery::{RESTART_NO_CRASH, RESTART_NO_HANG, RESTART_NO_REBOOT, RegisterApplicationRestart};
 use windows::core::{HSTRING, Result};
 
@@ -25,7 +24,7 @@ pub fn folder() -> Option<PathBuf> {
     if !STORE {
         return None;
     }
-    let own = || Some(PathBuf::from(ApplicationData::Current().ok()?.LocalFolder().ok()?.Path().ok()?.to_os_string()));
+    let own = || None;
     FOUND.get_or_init(own).clone()
 }
 

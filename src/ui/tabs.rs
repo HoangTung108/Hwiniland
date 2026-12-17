@@ -113,6 +113,12 @@ pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelI
         let color = if selected { theme.text } else { theme.subtext };
         // The dot's room is below the icon, so the icon's middle is not the cell's.
         let icon = RectF { h: TAB_SIZE - 6.0, ..r };
+        if selected {
+            let a = theme.accent;
+            let tile = RectF { x: icon.x + 2.0, w: (icon.w - 4.0).max(1.0), ..icon };
+            p.round_rect(tile, 8.0, Rgba(a.0, a.1, a.2, 0x28));
+            p.round_rect_stroke(tile, 8.0, 1.0, Rgba(a.0, a.1, a.2, 0x55));
+        }
         p.icon(id.glyph(), icon, 15.0, color);
         p.light_as(RectF { x: icon.x + 1.0, w: icon.w - 2.0, ..icon }, TAB_LIGHT_R);
         if selected {
@@ -120,7 +126,7 @@ pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelI
             let center = left + (dot.slot + 0.5) * step;
             let w = 4.0 + 10.0 * dot.stretch;
             let rect = RectF { x: center - w / 2.0, y: r.y + TAB_SIZE - 6.0, w, h: 4.0 };
-            p.round_rect(rect, 1.0 + dot.stretch, theme.text);
+            p.round_rect(rect, 2.0, theme.accent);
         }
         hits.push(HitRegion { rect: r, action: Action::SelectTab(id), drag: false });
         x += step;

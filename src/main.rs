@@ -4,7 +4,6 @@
 
 #[macro_use]
 mod i18n;
-mod ai;
 mod app;
 mod autostart;
 mod calendar;
@@ -90,7 +89,7 @@ fn run() -> Result<()> {
     }
     let settings = args.iter().any(|a| a == "--settings");
     unsafe {
-        let mutex = CreateMutexW(None, true, w!("Local\\PixelPerch.Personal.SingleInstance"))?;
+        let mutex = CreateMutexW(None, true, w!("Local\\Hwiniland.Personal.SingleInstance"))?;
         if GetLastError() == ERROR_ALREADY_EXISTS {
             if let Ok(existing) = FindWindowW(window::overlay::CLASS_NAME, None) {
                 let _ = PostMessageW(Some(existing), events::WM_APP_SHOW, WPARAM(settings as usize), LPARAM(0));

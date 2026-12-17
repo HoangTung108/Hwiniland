@@ -248,8 +248,8 @@ impl Theme {
 }
 
 /// Every tab, in the usual order.
-pub const PANELS: [&str; 15] = [
-    "music", "search", "ai", "calendar", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
+pub const PANELS: [&str; 14] = [
+    "music", "search", "calendar", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
 ];
 
 /// Which tabs there were when `panels` was written.
@@ -357,12 +357,11 @@ pub struct MusicCfg {
     pub clock: bool,
 }
 
-/// The AI tab (#27): which of the well-known assistants it shows, and the
-/// user's own, apps on this PC or websites.
+/// Legacy configuration accepted for compatibility; no AI launcher is active.
 #[derive(Clone, Debug, PartialEq, Deserialize, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct AiCfg {
-    /// Built-in assistants left out, by their id (`crate::ai::Link::id`).
+    /// Built-in assistants left out, by their id (legacy assistant id).
     pub hidden: Vec<String>,
     /// Added ones, after the built-in ones.
     pub apps: Vec<AiApp>,
@@ -915,6 +914,11 @@ pub fn parse(text: &str) -> Result<Config, ConfigError> {
     accent::apply(&mut cfg, text);
     if let Some(percent) = cfg.island.opacity {
         cfg.themes = cfg.themes.iter().map(|(name, t)| (name.clone(), t.with_opacity(percent))).collect();
+    }
+    let had_panels = !cfg.panels.is_empty();
+    cfg.panels.retain(|name| !name.eq_ignore_ascii_case("ai"));
+    if had_panels && cfg.panels.is_empty() {
+        cfg.panels.push("controls".into());
     }
     cfg.add_later_panels();
     Ok(cfg)

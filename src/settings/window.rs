@@ -116,8 +116,6 @@ enum Hit {
 
 /// Looks again while a calendar link is being checked.
 const TIMER_CHECK: usize = 1;
-/// Looks again while the apps on this PC are being read.
-const TIMER_APPS: usize = 2;
 const CHECK_MS: u32 = 250;
 /// Redraws a switch while it slides.
 const TIMER_SLIDE: usize = 3;
@@ -150,7 +148,6 @@ struct View {
     /// Whose steps "Your calendars" shows.
     provider: usize,
     /// What the last Paste link found wrong.
-    apps_said: Option<&'static str>,
     /// The mouse, for what lights up under it.
     ptr: Pointer,
     /// The client area in DIPs.
@@ -214,7 +211,7 @@ fn create(dev: &RenderDevice) -> Result<()> {
         let hwnd = CreateWindowExW(
             WS_EX_NOREDIRECTIONBITMAP,
             CLASS,
-            &HSTRING::from(tr("PixelPerch Settings")),
+            &HSTRING::from("Hwiniland Settings"),
             WS_OVERLAPPEDWINDOW,
             CW_USEDEFAULT,
             CW_USEDEFAULT,
@@ -256,7 +253,7 @@ const CAPTION: u32 = 0xFFFF_FFFF;
 const CAPTION_TEXT: u32 = 0xFFFF_FFFF;
 
 /// The window's colour where Windows shows no Mica (transparency off).
-const SOLID: Rgba = Rgba(0x20, 0x20, 0x20, 0xFF);
+const SOLID: Rgba = Rgba(0x18, 0x20, 0x2D, 0xFF);
 
 /// Dark title bar and Windows 11's Mica behind the whole window.
 pub fn glass(hwnd: HWND) {
@@ -321,7 +318,7 @@ impl Win {
             content,
             surface,
             text: TextCache::default(),
-            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
+            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
             hits: Vec::new(),
             finger: None,
             tracking: false,
@@ -408,14 +405,6 @@ impl Win {
             WM_MOUSEWHEEL => {
                 let delta = ((wparam.0 >> 16) & 0xFFFF) as i16 as f32;
                 self.view.scroll -= delta / 120.0 * WHEEL_STEP;
-                self.redraw();
-            }
-            WM_TIMER if wparam.0 == TIMER_APPS => {
-                if !apps::looking() {
-                    unsafe {
-                        let _ = KillTimer(Some(self.hwnd), TIMER_APPS);
-                    }
-                }
                 self.redraw();
             }
             WM_TIMER if wparam.0 == TIMER_SLIDE => {
@@ -545,14 +534,6 @@ impl Win {
             Hit::Nav(i) => {
                 self.view.page = i;
                 self.view.scroll = 0.0;
-                self.view.apps_said = None;
-                if self.view.pages[i].rows.iter().any(|r| matches!(r.control, Control::AiAdd)) {
-                    // What was installed since is found too.
-                    apps::look_again();
-                    unsafe {
-                        SetTimer(Some(self.hwnd), TIMER_APPS, CHECK_MS, None);
-                    }
-                }
             }
             Hit::Toggle(t, k, on) => {
                 self.start_slide(t, k, on);
@@ -581,8 +562,8 @@ impl Win {
             }
             Hit::OpenData => shell_open(&config::data_dir().to_string_lossy()),
             Hit::OpenConfig => shell_open(&config::config_path().to_string_lossy()),
-            Hit::Project => shell_open(crate::update::PAGE),
-            Hit::Support => shell_open(crate::update::SPONSOR),
+            Hit::Project => {},
+            Hit::Support => {},
             Hit::CheckUpdate => crate::update::check_now(),
             Hit::InstallUpdate => crate::update::ask_install(),
             Hit::Slider(i, track) => {
@@ -600,33 +581,7 @@ impl Win {
     }
 
     fn on_apps(&mut self, h: AppsHit) {
-        let cfg = &self.view.cfg;
-        let add = |w: &mut Self, new: config::AiApp| match apps::apps_after_adding(&w.view.cfg, new) {
-            Some(list) => {
-                w.write("ai", "apps", &crate::ai::apps_toml(&list));
-                w.view.apps_said = None;
-            }
-            None => w.view.apps_said = Some(k!("It is in the AI tab already.")),
-        };
         match h {
-            AppsHit::Show(id, show) => {
-                if let Some(list) = apps::hidden_after(cfg, id, show) {
-                    self.write("ai", "hidden", &toml_array(&list));
-                }
-            }
-            AppsHit::Remove(i) => {
-                let list: Vec<config::AiApp> = cfg.ai.apps.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, a)| a.clone()).collect();
-                self.write("ai", "apps", &crate::ai::apps_toml(&list));
-            }
-            AppsHit::Add(new) => add(self, new),
-            AppsHit::Paste => {
-                // Only on a press: the clipboard is read once and not kept.
-                let text = crate::clipboard::watch::read_text(self.hwnd).unwrap_or_default();
-                match crate::ai::from_paste(&text) {
-                    Some(new) => add(self, new),
-                    None => self.view.apps_said = Some(k!("The clipboard has no link or program path.")),
-                }
-            }
             AppsHit::Player(id) => self.write("music", "player", &toml_string(&id)),
         }
     }
@@ -678,7 +633,7 @@ impl Win {
     /// The title bar, in the current language.
     fn retitle(&self) {
         unsafe {
-            let _ = SetWindowTextW(self.hwnd, &HSTRING::from(tr("PixelPerch Settings")));
+            let _ = SetWindowTextW(self.hwnd, &HSTRING::from("Hwiniland Settings"));
         }
     }
 
@@ -707,17 +662,14 @@ impl View {
         self.draw_page(p, RectF { x: SIDEBAR_W, y: 0.0, w: w - SIDEBAR_W, h }, hits);
     }
 
-    fn draw_sidebar(&self, p: &mut Painter, h: f32, hits: &mut Vec<(RectF, Hit)>) {
+    fn draw_sidebar(&self, p: &mut Painter, _h: f32, hits: &mut Vec<(RectF, Hit)>) {
         draw_brand(p);
         for (i, page) in self.pages.iter().enumerate() {
             let r = RectF { x: NAV_X, y: NAV_TOP + i as f32 * NAV_STEP, w: SIDEBAR_W - 2.0 * NAV_X, h: NAV_H };
             self.draw_nav(p, r, page, i == self.page);
             hits.push((r, Hit::Nav(i)));
         }
-        if let Some(r) = support_spot(h, self.pages.len()) {
-            self.draw_support(p, r);
-            hits.push((r, Hit::Support));
-        }
+
     }
 
     /// The sidebar's Support link: a heart and its words, lit on hover.
@@ -889,13 +841,9 @@ impl View {
                 calendars::draw(p, &self.ptr, r, self.provider, &mut cal);
                 hits.extend(cal.into_iter().map(|(r, h)| (r, Hit::Cal(h))));
             }
-            Control::AiAssistants | Control::AiAdd | Control::Player => {
+            Control::Player => {
                 let mut got = Vec::new();
-                match row.control {
-                    Control::AiAssistants => apps::draw_assistants(p, &self.ptr, r, &self.cfg, &mut got),
-                    Control::AiAdd => apps::draw_add(p, &self.ptr, r, &self.cfg, self.apps_said.map(tr), &mut got),
-                    _ => apps::draw_player(p, &self.ptr, r, &self.cfg, &mut got),
-                }
+                apps::draw_player(p, &self.ptr, r, &self.cfg, &mut got);
                 hits.extend(got.into_iter().map(|(r, h)| (r, Hit::Apps(h))));
             }
         }
@@ -1042,7 +990,7 @@ fn draw_brand(p: &mut Painter) {
     p.round_rect(RectF { x: 20.0, y: 32.0, w: 26.0, h: 10.0 }, 5.0, Rgba(0, 0, 0, 0xFF));
     p.circle(41.0, 37.0, 2.0, accent);
     let title = TextStyle { size: 14.0, weight: 600, color: WHITE, ..TextStyle::default() };
-    p.text("PixelPerch", RectF { x: 56.0, y: 22.0, w: 160.0, h: 20.0 }, &title);
+    p.text("Hwiniland", RectF { x: 56.0, y: 22.0, w: 160.0, h: 20.0 }, &title);
     let sub = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
     p.text(tr("Settings"), RectF { x: 56.0, y: 41.0, w: 160.0, h: 16.0 }, &sub);
 }
@@ -1103,8 +1051,6 @@ fn themes_in_row(w: f32) -> usize {
 fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
     match r.control {
         Control::Themes => 66.0 + cfg.themes.len().div_ceil(themes_in_row(w)) as f32 * SWATCH_STEP,
-        Control::AiAssistants => apps::assistants_height(cfg, w),
-        Control::AiAdd => apps::add_height(cfg, w),
         Control::Player => apps::player_height(cfg, w),
         Control::Muted | Control::Skipped => 100.0,
         Control::DataFolder => 150.0,
@@ -1166,8 +1112,8 @@ fn update_words(s: &Status) -> (Option<String>, &'static str, Hit) {
     }
 }
 
-fn draw_updates(p: &mut Painter, ptr: &Pointer, r: RectF, status: &Status, hits: &mut Vec<(RectF, Hit)>) {
-    let (words, label, hit) = update_words(status);
+fn draw_updates(p: &mut Painter, _ptr: &Pointer, r: RectF, _status: &Status, _hits: &mut Vec<(RectF, Hit)>) {
+    let words = Some("Automatic updates disabled".to_string());
     let st = TextStyle { size: 12.0, color: faint(0xD8), ..TextStyle::default() };
     let version = trf("Version {}", &[&env!("CARGO_PKG_VERSION")]);
     let line = match words {
@@ -1175,7 +1121,7 @@ fn draw_updates(p: &mut Painter, ptr: &Pointer, r: RectF, status: &Status, hits:
         None => version,
     };
     p.text(&line, RectF { x: r.x + INSET, y: r.y + 40.0, w: r.w - 2.0 * INSET, h: 18.0 }, &st);
-    draw_buttons(p, ptr, r.x + INSET, r.y + 68.0, [(label, hit), (tr("Project page"), Hit::Project), (tr("Support PixelPerch"), Hit::Support)], hits);
+
 }
 
 /// What a theme card says: the built-in ones in the current language,
@@ -1248,7 +1194,7 @@ mod tests {
     fn view(title: &str, ptr: Pointer) -> View {
         let pages = pages();
         let page = pages.iter().position(|p| p.title == title).expect("page");
-        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr, size: (W, H), flip: None };
+        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, ptr, size: (W, H), flip: None };
         v.clamp_scroll();
         v
     }
@@ -1315,25 +1261,6 @@ mod tests {
     #[ignore = "pictures to look at"]
     fn picture_settings_about() {
         drawn("settings-about", &view("Data & about", Pointer::default()));
-    }
-
-    #[test]
-    #[ignore = "pictures to look at"]
-    fn picture_settings_ai() {
-        let mut v = view("AI", Pointer::default());
-        v.cfg.ai.hidden = vec!["poe".into(), "kimi".into()];
-        v.cfg.ai.apps = vec![
-            config::AiApp { name: "Claude".into(), target: r"shell:AppsFolder\Claude_pzs8sxrjxfjjc!Claude".into() },
-            config::AiApp { name: "Phind".into(), target: "https://www.phind.com/".into() },
-        ];
-        v.apps_said = Some("The clipboard has no link or program path.");
-        drawn("settings-ai", &v);
-        v.scroll = f32::MAX;
-        v.clamp_scroll();
-        drawn("settings-ai-end", &v);
-        let mut m = view("Music", Pointer::default());
-        m.cfg.music.player = "Spotify.exe".into();
-        drawn("settings-music", &m);
     }
 
     #[test]

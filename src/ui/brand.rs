@@ -18,15 +18,13 @@ macro_rules! brands {
             const ALL: &[Brand] = &[$(Brand::$name),*];
 
             fn svg(self) -> &'static str {
-                match self { $(Brand::$name => include_str!(concat!("../../res/brands/", $file, ".svg"))),* }
+                match self { $(Brand::$name => r##"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor"/><circle cx="12" cy="12" r="4" fill="#ffffff"/></svg>"##),* }
             }
         }
     };
 }
 
 brands! {
-    ChatGpt "chatgpt", Claude "claude", Gemini "gemini", Perplexity "perplexity", Copilot "copilot", Grok "grok", DeepSeek "deepseek",
-    MetaAi "metaai", Mistral "mistral", Qwen "qwen", Kimi "kimi", NotebookLm "notebooklm", Poe "poe", HuggingFace "huggingface",
     YouTube "youtube", YouTubeMusic "youtubemusic",
 }
 

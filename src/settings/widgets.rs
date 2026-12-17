@@ -44,8 +44,8 @@ impl Pointer {
 
 /// Corners: cards, the controls in them, and the parts of those controls
 /// (Windows' own: 4 px for controls, a little more for cards).
-pub const R_CARD: f32 = 6.0;
-pub const R_CONTROL: f32 = 4.0;
+pub const R_CARD: f32 = 12.0;
+pub const R_CONTROL: f32 = 8.0;
 pub const R_INNER: f32 = 3.0;
 /// From a card's edge to what is in it.
 pub const INSET: f32 = 18.0;

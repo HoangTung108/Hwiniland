@@ -43,10 +43,6 @@ pub enum Control {
     Updates,
     /// Calendars followed by their link, and how to add one.
     Calendars,
-    /// The AI tab's assistants, each shown or hidden; the user's own with × (#27).
-    AiAssistants,
-    /// Assistants found on this PC, and Paste link.
-    AiAdd,
     /// The music player the island follows.
     Player,
     /// The languages as chips (`general.language`).
@@ -85,8 +81,6 @@ impl Control {
                 | Control::Updates
                 | Control::Calendars
                 | Control::Language
-                | Control::AiAssistants
-                | Control::AiAdd
                 | Control::Player
         )
     }
@@ -499,16 +493,6 @@ pub fn pages() -> Vec<Page> {
                     ),
                 ])
                 .collect(),
-        },
-        Page {
-            title: k!("AI"),
-            glyph: '\u{E99A}',
-            subtitle: k!("Which assistants the AI tab shows"),
-            colour: Rgba(0x6E, 0x5B, 0xF0, 0xFF),
-            rows: vec![
-                row(k!("Assistants"), k!("Click one to show or hide it in the AI tab"), Control::AiAssistants),
-                row(k!("Add your own"), k!("AI apps on this PC, a website, or any program"), Control::AiAdd),
-            ],
         },
         Page {
             title: k!("Music"),

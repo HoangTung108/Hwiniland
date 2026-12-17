@@ -24,7 +24,7 @@ use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 const ART: f32 = 88.0;
-const ART_RADIUS: f32 = 16.0;
+const ART_RADIUS: f32 = 20.0;
 /// Decoded art size (px); big enough for the panel at 200 % scaling.
 const ART_DECODE_PX: u32 = 192;
 const GLYPH_PLAY: char = '\u{E768}';

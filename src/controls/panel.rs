@@ -296,8 +296,8 @@ const CHIP_H: f32 = 24.0;
 const VOLUME_CARD_H: f32 = CARD_PAD + CARD_ICON + ROW_GAP + BAR_H + ROW_GAP + CHIP_H + CARD_PAD;
 /// The brightness card's: icon and heading over its slider.
 const BRIGHTNESS_BODY_H: f32 = CARD_ICON + ROW_GAP + BAR_H;
-const CARD_RADIUS: f32 = 14.0;
-const TILE_RADIUS: f32 = 10.0;
+const CARD_RADIUS: f32 = 16.0;
+const TILE_RADIUS: f32 = 13.0;
 const LABEL_H: f32 = 20.0;
 /// A quick tile's button is never taller than this, so a big island keeps
 /// short, wide buttons like Windows' quick settings (#57).
@@ -956,7 +956,8 @@ fn draw_row(p: &mut Painter, r: RectF, row: &DetailRow, hits: &mut Vec<HitRegion
 
 fn card(p: &mut Painter, r: RectF) {
     let c = p.theme.text;
-    p.round_rect(r, CARD_RADIUS, fade(c, 0x12));
+    p.round_rect(r, CARD_RADIUS, fade(c, 0x14));
+    p.round_rect_stroke(r, CARD_RADIUS, 1.0, fade(c, 0x24));
 }
 
 /// Clamps scrolled hit regions vertically to `view` and drops any scrolled out
@@ -1051,6 +1052,7 @@ fn draw_tile(p: &mut Painter, cell: RectF, t: &TileSpec, hits: &mut Vec<HitRegio
         TileState::Missing => (fade(theme.text, 0x08), fade(theme.subtext, 0x70)),
     };
     p.round_rect(btn, TILE_RADIUS, bg);
+    p.round_rect_stroke(btn, TILE_RADIUS, 1.0, fade(fg, 0x24));
     let live = t.state != TileState::Missing;
     match t.kind {
         TileKind::Split => {

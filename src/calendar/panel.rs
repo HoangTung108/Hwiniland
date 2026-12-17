@@ -306,7 +306,8 @@ impl CalendarPanel {
                 on_accent(theme.accent)
             } else {
                 if *d == self.picked {
-                    p.round_rect(mark, MARK / 2.0, Rgba(theme.text.0, theme.text.1, theme.text.2, 0x2E));
+                    p.round_rect(mark, 8.0, Rgba(theme.text.0, theme.text.1, theme.text.2, 0x24));
+                    p.round_rect_stroke(mark, 8.0, 1.0, theme.accent);
                 }
                 let dim = Rgba(theme.subtext.0, theme.subtext.1, theme.subtext.2, theme.subtext.3 / 2);
                 if ours { theme.text } else { dim }
