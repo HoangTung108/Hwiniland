@@ -410,6 +410,7 @@ fn snapshot(st: &mut State, i: usize) -> Option<MediaSnapshot> {
         artist,
         album,
         playing,
+        video: props.PlaybackType().ok().and_then(|v| v.Value().ok()) == Some(windows::Media::MediaPlaybackType::Video),
         position_ms,
         duration_ms,
         updated_at_ms,

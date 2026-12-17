@@ -45,7 +45,7 @@ use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 pub const CLASS: PCWSTR = w!("PixelPerchBar");
 
 /// The dock's corner radius (DIP).
-const DOCK_RADIUS: f32 = 14.0;
+const DOCK_RADIUS: f32 = 18.0;
 /// A notch dock's curved shoulders where it meets the screen edge (DIP).
 const SHOULDER: f32 = 10.0;
 
@@ -94,8 +94,8 @@ const CHEVRON: f32 = 12.0;
 /// The running pill (DIP): thickness, and its length for a running app and
 /// for the one in front.
 const PILL_THICK: f32 = 3.0;
-const PILL_RUNNING: f32 = 6.0;
-const PILL_ACTIVE: f32 = 16.0;
+const PILL_RUNNING: f32 = 3.0;
+const PILL_ACTIVE: f32 = 5.0;
 /// Behind the app in front, and behind one asking for attention.
 const ACTIVE_ALPHA: u8 = 0x1E;
 const FLASH_ALPHA: u8 = 0x60;
@@ -1456,11 +1456,11 @@ mod tests {
     #[test]
     fn the_running_pill_faces_the_screen_edge_and_grows_when_active() {
         let v = RectF { x: 0.0, y: 100.0, w: 40.0, h: 36.0 };
-        assert_eq!(pill_rect(v, Side::Left, true, 1.0), RectF { x: 1.5, y: 110.0, w: 3.0, h: 16.0 });
-        assert_eq!(pill_rect(v, Side::Right, false, 1.0), RectF { x: 35.5, y: 115.0, w: 3.0, h: 6.0 });
+        assert_eq!(pill_rect(v, Side::Left, true, 1.0), RectF { x: 1.5, y: 115.5, w: 3.0, h: 5.0 });
+        assert_eq!(pill_rect(v, Side::Right, false, 1.0), RectF { x: 35.5, y: 116.5, w: 3.0, h: 3.0 });
         let h = RectF { x: 100.0, y: 0.0, w: 36.0, h: 40.0 };
-        assert_eq!(pill_rect(h, Side::Bottom, false, 1.0), RectF { x: 115.0, y: 35.5, w: 6.0, h: 3.0 });
-        assert_eq!(pill_rect(h, Side::Top, true, 1.0), RectF { x: 110.0, y: 1.5, w: 16.0, h: 3.0 });
+        assert_eq!(pill_rect(h, Side::Bottom, false, 1.0), RectF { x: 116.5, y: 35.5, w: 3.0, h: 3.0 });
+        assert_eq!(pill_rect(h, Side::Top, true, 1.0), RectF { x: 115.5, y: 1.5, w: 5.0, h: 3.0 });
     }
 
     #[test]

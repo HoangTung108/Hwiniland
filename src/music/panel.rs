@@ -800,6 +800,7 @@ mod tests {
             artist: "The Paper Lanterns".into(),
             album: "Slow Roads".into(),
             playing: true,
+            video: false,
             position_ms: 83_000,
             duration_ms: 214_000,
             updated_at_ms: now_ms(),

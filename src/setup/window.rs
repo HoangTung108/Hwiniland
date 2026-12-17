@@ -43,8 +43,8 @@ const STYLE: WINDOW_STYLE = WINDOW_STYLE(WS_OVERLAPPED.0 | WS_CAPTION.0 | WS_SYS
 const WM_DONE: u32 = WM_APP + 1;
 /// Close the window (once nothing of it is running any more).
 const WM_LEAVE: u32 = WM_APP + 2;
-/// The first Windows 11.
-const WINDOWS_11: u32 = 22000;
+/// Windows 10 version 2004; validation target is 22H2.
+const MIN_BUILD: u32 = 19041;
 const WHITE: Rgba = Rgba(0xFF, 0xFF, 0xFF, 0xFF);
 const INK: Rgba = Rgba(0x10, 0x10, 0x12, 0xFF);
 
@@ -65,10 +65,10 @@ pub enum Page {
 
 impl Page {
     pub fn install() -> Page {
-        if build() < WINDOWS_11 {
-            return Page::Trouble(tr("PixelPerch needs Windows 11.").into());
+        if crate::render::windows_build() < MIN_BUILD {
+            return Page::Trouble(tr("Hwiniland requires Windows 10 version 2004 or later.").into());
         }
-        Page::Install { dir: install::default_dir(), notifications: true }
+        Page::Install { dir: install::default_dir(), notifications: false }
     }
 
     pub fn remove(dir: PathBuf) -> Page {
@@ -84,14 +84,6 @@ impl Page {
             Page::Done(..) | Page::Trouble(_) => Some(tr("Close")),
         }
     }
-}
-
-fn build() -> u32 {
-    use windows::Wdk::System::SystemServices::RtlGetVersion;
-    use windows::Win32::System::SystemInformation::OSVERSIONINFOW;
-    let mut v = OSVERSIONINFOW { dwOSVersionInfoSize: size_of::<OSVERSIONINFOW>() as u32, ..Default::default() };
-    let _ = unsafe { RtlGetVersion(&mut v) };
-    v.dwBuildNumber
 }
 
 fn installed_page(done: std::result::Result<Option<Outcome>, String>) -> Page {
@@ -509,6 +501,6 @@ mod tests {
     fn the_app_runs_even_without_notifications() {
         assert!(matches!(installed_page(Ok(Some(Outcome::Failed("no".into())))), Page::Done(_, t) if t.contains("no. You can do it later")));
         assert!(matches!(installed_page(Err("full".into())), Page::Trouble(t) if t == "full"));
-        assert!(build() >= 10000);
+        assert!(crate::render::windows_build() >= 10000);
     }
 }

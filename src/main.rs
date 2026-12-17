@@ -97,12 +97,9 @@ fn run() -> Result<()> {
             return Ok(());
         }
 
-        // A run that ended without restoring Windows' taskbar left a marker.
-        // With the dock on, it takes over the taskbar as it is, still hidden.
+        // Restore a stale marker before GPU initialization, even if the dock is enabled.
+        taskbar::explorer::recover_at_startup();
         let (cfg, cfg_err) = app::load_startup_config();
-        if !taskbar::takes_over(&cfg.taskbar) {
-            taskbar::explorer::recover_at_startup();
-        }
         store::come_back_after_updates();
         let _queue = ui_thread()?;
 

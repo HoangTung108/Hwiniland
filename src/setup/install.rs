@@ -146,6 +146,19 @@ fn this_as(app: bool) -> Result<Vec<u8>, String> {
     identity::belonging(&bytes, app)
 }
 
+/// Seed the installed copy only; portable runs and existing preferences stay unchanged.
+fn seed_dock(dir: &Path) -> io::Result<()> {
+    use std::io::Write;
+    let data = dir.join("data");
+    std::fs::create_dir_all(&data)?;
+    let path = data.join("config.toml");
+    match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+        Ok(mut file) => file.write_all(b"[taskbar]\nenabled = true\npreview = false\nautohide = false\n"),
+        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => Ok(()),
+        Err(e) => Err(e),
+    }
+}
+
 pub fn install(dir: &Path, notifications: bool) -> Result<Option<Outcome>, String> {
     let program = this_as(true)?;
     let unfit = |e: io::Error| trf("It couldn't be put in that folder: {}", &[&e]);
@@ -163,6 +176,9 @@ pub fn install(dir: &Path, notifications: bool) -> Result<Option<Outcome>, Strin
     }
     if let Err(e) = shortcut(dir) {
         log::debug(&format!("setup: no shortcut: {e}"));
+    }
+    if let Err(e) = seed_dock(dir) {
+        log::debug(&format!("setup: could not enable the dock: {e}"));
     }
     let known = notifications.then(|| identity::register(dir, true));
     start(dir)?;
@@ -325,6 +341,20 @@ mod tests {
 
     fn put(program: &[u8], dir: &Path) -> io::Result<()> {
         stage(program, dir).and_then(|_| swap(dir))
+    }
+
+    #[test]
+    fn installed_dock_is_enabled_without_overwriting_preferences() {
+        let d = folder("dock-default");
+        seed_dock(&d).unwrap();
+        let path = d.join("data/config.toml");
+        let cfg = crate::config::parse(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        assert!(cfg.taskbar.enabled && !cfg.taskbar.preview && !cfg.taskbar.autohide);
+        let old = "[taskbar]\nenabled = false\n";
+        std::fs::write(&path, old).unwrap();
+        seed_dock(&d).unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), old);
+        let _ = std::fs::remove_dir_all(d);
     }
 
     #[test]

@@ -636,8 +636,8 @@ impl Default for TaskbarCfg {
             enabled: false,
             preview: false,
             monitors: BarMonitors::All,
-            shape: BarShape::Notch,
-            edge: BarEdge::Auto,
+            shape: BarShape::Island,
+            edge: BarEdge::Bottom,
             autohide: true,
             under: false,
             hide: BarHide::Maximized,
@@ -661,9 +661,9 @@ impl Default for TaskbarCfg {
             width: BarWidth::Fit,
             clock: false,
             wheel_volume: false,
-            height: 48.0,
+            height: 60.0,
             gap: 8.0,
-            icons: 100.0,
+            icons: 140.0,
             pinned: None,
             windows_pins: None,
             tray_order: Vec::new(),
@@ -972,10 +972,10 @@ mod tests {
     }
 
     #[test]
-    fn taskbar_defaults_off_48_all_monitors_not_imported() {
+    fn taskbar_defaults_off_60_all_monitors_not_imported() {
         let t = Config::default().taskbar;
         assert!(!t.enabled && !t.preview);
-        assert_eq!((t.monitors, t.edge, t.height, t.pinned.clone()), (BarMonitors::All, BarEdge::Auto, 48.0, None));
+        assert_eq!((t.monitors, t.edge, t.height, t.pinned.clone()), (BarMonitors::All, BarEdge::Bottom, 60.0, None));
     }
 
     #[test]
@@ -986,9 +986,9 @@ mod tests {
     }
 
     #[test]
-    fn the_dock_hangs_flush_from_its_edge_by_default() {
+    fn the_dock_floats_by_default() {
         let t = TaskbarCfg::default();
-        assert_eq!((t.shape, t.gap_dip()), (BarShape::Notch, 0.0));
+        assert_eq!((t.shape, t.gap_dip()), (BarShape::Island, 8.0));
         assert_eq!(parse("[taskbar]\nshape = \"island\"\n").unwrap().taskbar.shape, BarShape::Island);
     }
 
@@ -1001,8 +1001,8 @@ mod tests {
     }
 
     #[test]
-    fn edge_parses_and_defaults_to_auto() {
-        assert_eq!(TaskbarCfg::default().edge, BarEdge::Auto);
+    fn edge_parses_and_defaults_to_bottom() {
+        assert_eq!(TaskbarCfg::default().edge, BarEdge::Bottom);
         assert_eq!(parse("[taskbar]\nedge = \"left\"\n").unwrap().taskbar.edge, BarEdge::Left);
     }
 

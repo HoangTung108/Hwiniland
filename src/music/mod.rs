@@ -15,6 +15,7 @@ pub struct MediaSnapshot {
     pub artist: String,
     pub album: String,
     pub playing: bool,
+    pub video: bool,
     pub position_ms: u64,
     pub duration_ms: u64,
     /// When `position_ms` was true, in `GetTickCount64` milliseconds.

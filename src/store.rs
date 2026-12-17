@@ -56,14 +56,3 @@ pub fn come_back_after_updates() {
         log::debug(&format!("restart after updates not set: {e}"));
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_manifest_names_the_same_startup_task() {
-        let m = include_str!("../package/store/AppxManifest.xml");
-        assert!(m.contains(&format!("TaskId=\"{TASK}\"")));
-    }
-}

@@ -11,9 +11,22 @@ use crate::config::Rgba;
 /// Tint opacity for glass when Windows draws no blur behind it.
 const GLASS_NO_BLUR_ALPHA: u8 = 0xAC;
 
+/// Cached real OS build; avoids manifest-dependent version reporting.
+pub fn windows_build() -> u32 {
+    static BUILD: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
+    *BUILD.get_or_init(|| {
+        use windows::Wdk::System::SystemServices::RtlGetVersion;
+        use windows::Win32::System::SystemInformation::OSVERSIONINFOW;
+        let mut v = OSVERSIONINFOW { dwOSVersionInfoSize: size_of::<OSVERSIONINFOW>() as u32, ..Default::default() };
+        let _ = unsafe { RtlGetVersion(&mut v) };
+        v.dwBuildNumber
+    })
+}
+
 /// Windows' "Transparency effects" switch (Settings > Personalisation >
 /// Colours). When it is off, Windows draws every blur as a flat colour.
 pub fn transparency_enabled() -> bool {
+    if windows_build() < 22000 { return false; }
     let mut v = 1u32;
     let mut len = size_of::<u32>() as u32;
     let r = unsafe {

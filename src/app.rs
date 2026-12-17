@@ -60,6 +60,7 @@ const TIMER_POLL: usize = 2;
 const TIMER_POPUP: usize = 3;
 /// Twice a second while the open panel shows something that moves (seek bar, lyrics).
 const TIMER_TICK: usize = 4;
+const TIMER_PIP: usize = 16;
 /// Waits after a clipboard change before reading it, so the copying app
 /// can finish writing (reading at once makes its write fail).
 const TIMER_CLIP: usize = 5;
@@ -1486,6 +1487,11 @@ impl App {
 
     pub fn on_event(&mut self, e: AppEvent) {
         taskbar::on_event(&e);
+        if let AppEvent::Media(ref snap) = e {
+            crate::window::pip::media(snap.as_ref());
+            unsafe { SetTimer(Some(self.hwnd()), TIMER_PIP, 1000, None); }
+            crate::window::pip::refresh(self.hwnd(), !self.paused && self.presence != Presence::Hidden);
+        }
         // The Quick Controls tab shows these too.
         if matches!(e, AppEvent::Volume { .. } | AppEvent::MicMuted(_) | AppEvent::Brightness(_)) {
             self.route_to_panels(&e);
@@ -2465,6 +2471,12 @@ impl App {
                 self.on_click(x, y);
                 Some(LRESULT(0))
             }
+            WM_TIMER if wparam.0 == TIMER_PIP => {
+                if !crate::window::pip::refresh(self.hwnd(), !self.paused && self.presence != Presence::Hidden) {
+                    unsafe { let _ = KillTimer(Some(self.hwnd()), TIMER_PIP); }
+                }
+                Some(LRESULT(0))
+            }
             WM_TIMER if wparam.0 == TIMER_TICK => {
                 if self.size == SizeClass::Expanded {
                     self.redraw();
@@ -2502,6 +2514,7 @@ impl App {
 
 impl Drop for App {
     fn drop(&mut self) {
+        crate::window::pip::close();
         taskbar::shutdown();
         tools::convert::end();
         foreground::stop();

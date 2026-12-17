@@ -263,11 +263,11 @@ pub fn pages() -> Vec<Page> {
         Page {
             title: k!("Taskbar"),
             glyph: '\u{E75B}',
-            subtitle: k!("PixelPerch's own dock"),
+            subtitle: k!("Hwiniland Dock"),
             colour: Rgba(0x2F, 0x7F, 0xEA, 0xFF),
             rows: vec![
                 row(
-                    k!("Use PixelPerch's taskbar"),
+                    k!("Enable Hwiniland Dock"),
                     k!("Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar."),
                     toggle("taskbar", "enabled", |c| c.taskbar.enabled),
                 ),
@@ -277,7 +277,7 @@ pub fn pages() -> Vec<Page> {
                     Control::Choice {
                         table: "taskbar",
                         key: "shape",
-                        options: &[("notch", k!("Notch")), ("island", k!("Island"))],
+                        options: &[("notch", k!("Notch")), ("island", k!("Floating Dock"))],
                         get: |c| match c.taskbar.shape {
                             BarShape::Notch => "notch",
                             BarShape::Island => "island",

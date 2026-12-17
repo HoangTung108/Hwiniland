@@ -135,8 +135,8 @@ enum Mode {
 }
 
 /// `preview` wins over `enabled`, so a look never hides Windows' bar.
-/// Whether the dock will take Windows' taskbar's place: then a taskbar left
-/// hidden by the last run stays hidden for it, instead of blinking back first.
+/// Whether the dock will take Windows' taskbar's place.
+#[cfg(test)]
 pub fn takes_over(t: &TaskbarCfg) -> bool {
     mode_of(t) == Some(Mode::Real)
 }
@@ -568,19 +568,17 @@ impl Host {
             over: drop::DragOver::default(),
             number_keys: None,
         };
-        if mode == Mode::Real {
-            // The watchdog first: from the moment Windows' bar is hidden,
-            // something outside this process can put it back.
-            h.watchdog = watchdog::spawn().map_err(|e| log::debug(&format!("taskbar: {e}"))).ok();
-            h.marker = explorer::hide().map_err(|e| log::debug(&format!("taskbar: {e}"))).ok();
-            // Only with a marker: without one nothing could bring it back.
-            h.keeper = h.marker.and_then(|_| explorer::Keeper::start());
-        }
         h.explorer = explorer::explorer_main_tray().map(|t| t.0 as isize);
         h.add_bars(geometry::wanted_monitors(&monitors::enumerate(), h.cfg.monitors));
         if h.bars.is_empty() {
             log::debug("taskbar: no bar could be created; leaving Windows' taskbar as it was");
-            return None; // Drop gives Windows' bar back.
+            return None;
+        }
+        if mode == Mode::Real {
+            // Never hide Explorer until a dock and its recovery process exist.
+            h.watchdog = Some(watchdog::spawn().map_err(|e| log::debug(&format!("taskbar: {e}"))).ok()?);
+            h.marker = Some(explorer::hide().map_err(|e| log::debug(&format!("taskbar: {e}"))).ok()?);
+            h.keeper = explorer::Keeper::start();
         }
         h.keep_space();
         h.load_pins();
@@ -1523,7 +1521,7 @@ mod tests {
     #[test]
     fn pins_redraw_but_size_shape_gap_and_edge_rebuild() {
         use crate::config::BarShape;
-        let base = TaskbarCfg::default();
+        let base = TaskbarCfg { shape: BarShape::Notch, ..TaskbarCfg::default() };
         assert!(same_bars(&base, &TaskbarCfg { pinned: Some(vec![]), ..base.clone() }));
         assert!(!same_bars(&base, &TaskbarCfg { height: 40.0, ..base.clone() }));
         assert!(!same_bars(&base, &TaskbarCfg { shape: BarShape::Island, gap: 0.0, ..base.clone() }));

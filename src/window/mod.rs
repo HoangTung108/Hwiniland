@@ -3,3 +3,5 @@ pub mod overlay;
 pub mod tray;
 pub mod hotkeys;
 pub mod keyhook;
+
+pub mod pip;

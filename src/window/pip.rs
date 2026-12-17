@@ -1,0 +1,133 @@
+//! Automatic, local DWM preview for explicitly identified video sessions.
+use std::cell::{Cell, RefCell};
+use windows::core::{BOOL, Result, w};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows::Win32::Graphics::Dwm::*;
+use windows::Win32::Graphics::Gdi::{BLACK_BRUSH, GetStockObject, HBRUSH, GetMonitorInfoW, MONITORINFO, MonitorFromWindow, MONITOR_DEFAULTTONEAREST};
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::UI::WindowsAndMessaging::*;
+use crate::music::MediaSnapshot;
+
+#[derive(Clone, Copy)]
+struct Preview { hwnd: HWND, source: HWND, thumb: isize, pid: u32, button: HWND, detached: bool }
+thread_local! {
+    static ACTIVE: Cell<Option<Preview>> = const { Cell::new(None) };
+    static VIDEO: RefCell<Option<String>> = const { RefCell::new(None) };
+}
+const BUTTON: usize = 1;
+const HEADER: i32 = 32;
+
+pub fn media(s: Option<&MediaSnapshot>) {
+    let next = s.filter(|s| s.video && s.playing && !s.app_id.is_empty()).map(|s| s.app_id.clone());
+    let changed = VIDEO.with(|v| { let mut v = v.borrow_mut(); let changed = *v != next; *v = next; changed });
+    if changed { close(); }
+}
+pub fn close() {
+    if let Some(p) = ACTIVE.with(|s| s.get()) { unsafe { let _ = DestroyWindow(p.hwnd); } }
+}
+fn matches_app(id: &str, aumid: Option<&str>, exe: &str) -> bool {
+    if aumid.is_some_and(|a| a.eq_ignore_ascii_case(id)) { return true; }
+    let stem = std::path::Path::new(exe).file_stem().and_then(|s| s.to_str()).unwrap_or("");
+    !stem.is_empty() && (id.eq_ignore_ascii_case(stem) || id.eq_ignore_ascii_case(&format!("{stem}.exe")))
+}
+fn source_for(id: &str) -> Option<HWND> {
+    let mut candidates = crate::taskbar::winwatch::enum_tasks().into_iter().filter(|t| matches_app(id, t.aumid.as_deref(), &t.exe)).filter(|t| unsafe {
+        let h = HWND(t.hwnd as *mut _); IsWindow(Some(h)).as_bool() && IsWindowVisible(h).as_bool() && !IsIconic(h).as_bool()
+    });
+    let first = candidates.next()?;
+    // Do not guess which browser window contains the video.
+    if candidates.next().is_some() { return None; }
+    Some(HWND(first.hwnd as *mut _))
+}
+pub fn refresh(owner: HWND, visible: bool) -> bool {
+    let id = VIDEO.with(|v| v.borrow().clone());
+    let Some(id) = id else { close(); return false; };
+    if !visible { close(); return true; }
+    if let Some(p) = ACTIVE.with(|s| s.get()) {
+        let valid = unsafe { let mut pid = 0; GetWindowThreadProcessId(p.source, Some(&mut pid)); IsWindow(Some(p.source)).as_bool() && pid == p.pid && IsWindowVisible(p.source).as_bool() && !IsIconic(p.source).as_bool() };
+        if valid { if !p.detached { dock(owner, p.hwnd); } return true; }
+        close();
+    }
+    if let Some(source) = source_for(&id) { let _ = open(owner, source); }
+    true
+}
+fn dock(owner: HWND, hwnd: HWND) {
+    unsafe {
+        let mut r = RECT::default();
+        if GetWindowRect(owner, &mut r).is_err() { return; }
+        let mut mi = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
+        if !GetMonitorInfoW(MonitorFromWindow(owner, MONITOR_DEFAULTTONEAREST), &mut mi).as_bool() { return; }
+        let work = mi.rcWork;
+        let scale = windows::Win32::UI::HiDpi::GetDpiForWindow(owner).max(96) as f32 / 96.0;
+        let w = ((320.0*scale) as i32).min(work.right-work.left).max(1);
+        let h = ((220.0*scale) as i32).min(work.bottom-work.top).max(1);
+        let x = ((r.left+r.right-w)/2).clamp(work.left, work.right-w);
+        let y = (if r.bottom+8+h <= work.bottom { r.bottom+8 } else { r.top-h-8 }).clamp(work.top, work.bottom-h);
+        let mut current = RECT::default();
+        if GetWindowRect(hwnd, &mut current).is_ok() && current.left == x && current.top == y
+            && current.right - current.left == w && current.bottom - current.top == h { return; }
+        let _ = SetWindowPos(hwnd, Some(HWND_TOPMOST), x,y,w,h,SWP_NOACTIVATE);
+    }
+}
+fn open(owner: HWND, source: HWND) -> Result<()> {
+    unsafe {
+        let mut pid = 0; GetWindowThreadProcessId(source, Some(&mut pid));
+        if pid == 0 || pid == std::process::id() { return Ok(()); }
+        let inst = GetModuleHandleW(None)?;
+        let class = w!("HwinilandAutoVideo");
+        let wc = WNDCLASSEXW { cbSize: size_of::<WNDCLASSEXW>() as u32, lpfnWndProc: Some(proc), hInstance: inst.into(), hCursor: LoadCursorW(None, IDC_ARROW)?, hbrBackground: HBRUSH(GetStockObject(BLACK_BRUSH).0), lpszClassName: class, ..Default::default() };
+        RegisterClassExW(&wc);
+        let hwnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, class, w!("Hwiniland Video"), WS_OVERLAPPED | WS_CAPTION | WS_THICKFRAME | WS_CLIPCHILDREN, 0,0,320,220,None,None,Some(inst.into()),None)?;
+        let thumb = match DwmRegisterThumbnail(hwnd, source) { Ok(t) => t, Err(e) => { let _ = DestroyWindow(hwnd); return Err(e); } };
+        let button = match CreateWindowExW(WINDOW_EX_STYLE(0), w!("BUTTON"), w!("Pop out"), WS_CHILD | WS_VISIBLE | WS_TABSTOP, 0,0,100,HEADER,Some(hwnd),Some(HMENU(BUTTON as *mut _)),Some(inst.into()),None) { Ok(b) => b, Err(e) => { let _ = DwmUnregisterThumbnail(thumb); let _ = DestroyWindow(hwnd); return Err(e); } };
+        ACTIVE.with(|s| s.set(Some(Preview { hwnd,source,thumb,pid,button,detached:false })));
+        let round = DWMWCP_ROUNDSMALL;
+        let _ = DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, (&round as *const DWM_WINDOW_CORNER_PREFERENCE).cast(), size_of_val(&round) as u32);
+        let dark = BOOL(1);
+        let _ = DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, (&dark as *const BOOL).cast(), size_of_val(&dark) as u32);
+        dock(owner,hwnd);
+        if let Err(e) = fit(ACTIVE.with(|s| s.get()).unwrap()) { close(); return Err(e); }
+        let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+        Ok(())
+    }
+}
+fn fit(p: Preview) -> Result<()> {
+    unsafe {
+        let mut r = RECT::default(); GetClientRect(p.hwnd,&mut r)?;
+        let w = r.right-r.left; let h = r.bottom-r.top-HEADER;
+        let _ = MoveWindow(p.button,0,h.max(0),w.max(1),HEADER,true);
+        let s = DwmQueryThumbnailSourceSize(p.thumb)?;
+        if w <= 0 || h <= 0 || s.cx <= 0 || s.cy <= 0 { return Ok(()); }
+        let k = (w as f64/s.cx as f64).min(h as f64/s.cy as f64);
+        let (a,b) = ((s.cx as f64*k) as i32,(s.cy as f64*k) as i32);
+        let (x,y) = ((w-a)/2,(h-b)/2);
+        DwmUpdateThumbnailProperties(p.thumb,&DWM_THUMBNAIL_PROPERTIES { dwFlags:DWM_TNP_RECTDESTINATION|DWM_TNP_VISIBLE|DWM_TNP_OPACITY,rcDestination:RECT {left:x,top:y,right:x+a,bottom:y+b},opacity:255,fVisible:BOOL(1),..Default::default() })
+    }
+}
+unsafe extern "system" fn proc(hwnd: HWND,msg:u32,wp:WPARAM,lp:LPARAM)->LRESULT {
+    unsafe {
+        if let Some(mut p) = ACTIVE.with(|s| s.get()).filter(|p| p.hwnd==hwnd) {
+            match msg {
+                WM_SIZE => { let _ = fit(p); }
+                WM_COMMAND if wp.0 & 0xffff == BUTTON => { p.detached = !p.detached; ACTIVE.with(|s| s.set(Some(p))); let _ = SetWindowTextW(p.button,if p.detached {w!("Dock back")} else {w!("Pop out")}); return LRESULT(0); }
+                WM_NCLBUTTONDOWN if !p.detached => { return LRESULT(0); }
+                WM_CLOSE => { return LRESULT(0); }
+                WM_DESTROY => { ACTIVE.with(|s| s.set(None)); let _ = DwmUnregisterThumbnail(p.thumb); }
+                _ => {}
+            }
+        }
+        DefWindowProcW(hwnd,msg,wp,lp)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::matches_app;
+    #[test]
+    fn source_matching_is_exact() {
+        assert!(matches_app("Chrome", None, "chrome.exe"));
+        assert!(matches_app("Player!App", Some("player!app"), ""));
+        assert!(!matches_app("Chrome", None, "otherchrome.exe"));
+        assert!(!matches_app("", None, ""));
+    }
+}
