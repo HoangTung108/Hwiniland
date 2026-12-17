@@ -34,7 +34,7 @@ use crate::render::shoulder::{Edge, Shoulders, body_clip};
 
 /// Spring feel: slightly under-damped, quick.
 const SPRING_DAMPING: f32 = 0.82;
-const SPRING_PERIOD_100NS: i64 = 450_000; // 45 ms
+const SPRING_PERIOD_100NS: i64 = 240_000; // 24 ms
 
 pub struct IslandVisual {
     _target: DesktopWindowTarget,
@@ -86,9 +86,9 @@ fn color(c: Rgba) -> Color {
 
 /// The closed island's fade when it is hidden, and back.
 const SEEN_IN_MS: i64 = 80;
-const SEEN_OUT_MS: i64 = 250;
+const SEEN_OUT_MS: i64 = 100;
 /// The hover highlight's fade in and out.
-const HIGHLIGHT_FADE_MS: i64 = 120;
+const HIGHLIGHT_FADE_MS: i64 = 65;
 /// A popup's entrance: it grows from this scale while fading in, and leaves
 /// shrinking back to it while fading out (ms).
 const POP_SCALE: f32 = 0.92;
@@ -97,7 +97,7 @@ const POP_OUT_MS: i64 = 120;
 /// The shortest an animation can be.
 const AT_ONCE: TimeSpan = TimeSpan { duration: 10_000 };
 /// A sliding dock's fade.
-const SLIDE_FADE_MS: i64 = 200;
+const SLIDE_FADE_MS: i64 = 120;
 
 /// Puts a property somewhere at once. Setting it plainly is ignored while a
 /// spring still moves it, even after `StopAnimation`: it stays wherever the
@@ -621,9 +621,54 @@ mod tests {
         }
     }
 
+    // Screen sampling is compiled only for the existing opt-in visual tests.
+    use windows::Win32::Graphics::Gdi::{BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BitBlt, CAPTUREBLT, CreateCompatibleDC, CreateDIBSection, DIB_RGB_COLORS, DeleteDC, DeleteObject, GdiFlush, GetDC, ReleaseDC, SRCCOPY, SelectObject};
+    struct TestShot { px: Vec<u8> }
+fn grab(at: RectI) -> Result<TestShot> {
+    let (w, h) = (at.width(), at.height());
+    if w <= 0 || h <= 0 {
+        return Err(windows::core::Error::empty());
+    }
+    let info = BITMAPINFO {
+        bmiHeader: BITMAPINFOHEADER {
+            biSize: size_of::<BITMAPINFOHEADER>() as u32,
+            biWidth: w,
+            // From the top down.
+            biHeight: -h,
+            biPlanes: 1,
+            biBitCount: 32,
+            biCompression: BI_RGB.0,
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    unsafe {
+        let screen = GetDC(None);
+        let dc = CreateCompatibleDC(Some(screen));
+        let mut bits = std::ptr::null_mut();
+        let made = CreateDIBSection(Some(dc), &info, DIB_RGB_COLORS, &mut bits, None, 0);
+        let copied = made.and_then(|bmp| {
+            let old = SelectObject(dc, bmp.into());
+            let done = BitBlt(dc, 0, 0, w, h, Some(screen), at.left, at.top, SRCCOPY | CAPTUREBLT);
+            let _ = GdiFlush();
+            // SAFETY: the section holds w × h pixels of four bytes.
+            let px = done.map(|_| std::slice::from_raw_parts(bits.cast::<u8>(), w as usize * h as usize * 4).to_vec());
+            SelectObject(dc, old);
+            let _ = DeleteObject(bmp.into());
+            px
+        });
+        let _ = DeleteDC(dc);
+        ReleaseDC(None, screen);
+        let mut px = copied?;
+        // GDI leaves the fourth byte at anything.
+        px.chunks_exact_mut(4).for_each(|p| p[3] = 0xFF);
+        Ok(TestShot { px })
+    }
+}
+
     /// The box around everything red in the window.
     fn red(at: RectI) -> Option<(i32, i32, i32, i32)> {
-        let shot = crate::tools::capture::grab(at).unwrap();
+        let shot = grab(at).unwrap();
         let mut b: Option<(i32, i32, i32, i32)> = None;
         for (k, p) in shot.px.chunks_exact(4).enumerate() {
             if p[2] > 200 && p[1] < 60 && p[0] < 60 {
@@ -807,7 +852,7 @@ mod tests {
         let at = RectI { left: r.left - 40, top: r.top, right: r.right + 40, bottom: r.top + 70 };
         // The island against the wallpaper: brighter than black.
         let edges = || {
-            let shot = crate::tools::capture::grab(at).unwrap();
+            let shot = grab(at).unwrap();
             let w = at.width() as usize;
             let mut cols = (0..w).filter(|x| (0..70usize).any(|y| {
                 let p = &shot.px[(y * w + x) * 4..][..4];

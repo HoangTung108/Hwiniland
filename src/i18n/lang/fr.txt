@@ -18,7 +18,6 @@ All apps	Toutes les applications
 All day	Toute la journée
 Allow it in Windows Settings › Privacy & security › Notifications	Autorisez-le dans Paramètres Windows › Confidentialité et sécurité › Notifications
 Alt+Space	Alt+Espace
-Always	Toujours
 Animation speed	Vitesse d'animation
 App	Application
 Appearance	Apparence
@@ -27,7 +26,6 @@ Apps not kept	Applications exclues
 Apps on each screen	Applications sur chaque écran
 Apps show up here once they play something.	Les apps apparaissent ici dès qu'elles lisent quelque chose.
 Apps, Windows settings and your files, by name	Applications, paramètres Windows et vos fichiers, par nom
-Area	Zone
 Auto	Auto
 Auto-hide	Masquage auto
 Automatic	Automatique
@@ -89,17 +87,13 @@ Connected, secured	Connecté, sécurisé
 Convert	Convertir
 Convert files	Convertir des fichiers
 Converted	Converti
-Copied, and kept in the Tools tab	Copié et conservé dans l'onglet Outils
 Copy	Copier
-Copy screenshots	Copier les captures
 Copy text, links, pictures or files and they show up here	Copiez du texte, des liens, des images ou des fichiers : ils apparaîtront ici
 Copy the ICS link, then press Paste link.	Copiez le lien ICS, puis appuyez sur Coller le lien.
 Copy the link, then press Paste link.	Copiez le lien, puis appuyez sur Coller le lien.
 Copy “Secret address in iCal format”, then press Paste link.	Copiez « Adresse secrète au format iCal », puis appuyez sur Coller le lien.
 Couldn't be opened	Impossible d'ouvrir
 Counts an app's new notifications on its icon	Affiche le nombre de nouvelles notifications sur l'icône de l'application
-Ctrl+Print Screen	Ctrl+Impr. écran
-Ctrl+Shift+S	Ctrl+Maj+S
 Ctrl+Space	Ctrl+Espace
 DISK	DISQUE
 Data & about	Données et infos
@@ -115,7 +109,6 @@ Disconnected	Déconnecté
 Display	Écran
 Down and up beside the icon, every second	Réception et envoi à côté de l'icône, chaque seconde
 Drag all	Tout glisser
-Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Faites glisser sur une zone ou cliquez sur une fenêtre  ·  Entrée prend tout  ·  Échap
 Drive {}	Lecteur {}
 Drives	Lecteurs
 Drizzle	Bruine
@@ -208,7 +201,6 @@ Into another format	Vers un autre format
 Island	Îlot
 Island in the music's colour	Îlot aux couleurs de la musique
 It couldn't be put in that folder: {}	Impossible de le placer dans ce dossier : {}
-It couldn't be saved	Impossible d’enregistrer la capture
 It couldn't be started: {}	Impossible de le démarrer : {}
 It is in {}	Il se trouve dans {}
 It starts with Windows, for this account only.	Il démarre avec Windows, pour ce compte uniquement.
@@ -221,7 +213,6 @@ Keep password copies	Conserver les mots de passe copiés
 Keep pill	Garder la pilule
 Keep room for the island	Réserver de la place pour l'îlot
 Keep what you copy	Conserver ce que vous copiez
-Kept in the Tools tab	Conservé dans l'onglet Outils
 Keyboard language	Langue du clavier
 Language	Langue
 Language and region	Langue et région
@@ -301,7 +292,6 @@ No networks found	Aucun réseau trouvé
 No output device	Aucun périphérique de sortie
 No paired devices	Aucun appareil associé
 No place by that name	Aucun lieu de ce nom
-No screenshot	Échec de la capture
 No sound device	Aucun périphérique audio
 No wireless displays found	Aucun écran sans fil trouvé
 None. Use the bell-off button on a notification to mute its app.	Aucune. Utilisez le bouton cloche barrée d'une notification pour mettre son application en sourdine.
@@ -376,7 +366,6 @@ Paste on click	Coller au clic
 Pause notch	Suspendre l'encoche
 Paused	En pause
 Permission wasn't given	Autorisation refusée
-Pick an area or a window, from any app	Choisissez une zone ou une fenêtre, depuis n'importe quelle application
 Pin to taskbar	Épingler à la barre des tâches
 Pinned	Épinglés
 Pinned items are always kept	Les éléments épinglés sont toujours conservés
@@ -402,7 +391,6 @@ Quick settings button	Bouton Paramètres rapides
 Quit	Quitter
 RAM	RAM
 Rain	Pluie
-Ready to paste; each one is saved in your Screenshots folder too	Prêtes à coller ; chacune est aussi enregistrée dans votre dossier Captures d'écran
 Recent	Récents
 Recovery	Récupération
 Reminder	Rappel
@@ -424,9 +412,6 @@ Screen	Écran
 Screen time	Temps d'écran
 Screen {}	Écran {}
 Screens	Écrans
-Screenshot	Capture d'écran
-Screenshot key	Touche de capture
-Screenshot taken	Capture effectuée
 Search	Recherche
 Search key	Touche de recherche
 Search on the dock	Recherche sur le dock
@@ -503,7 +488,6 @@ That time is over	Cette heure est passée
 The Windows logo in your accent colour, or in Windows' blue	Le logo Windows dans votre couleur d'accentuation ou en bleu Windows
 The closed island stays a thin line; hover it to see the music	L'îlot fermé reste une ligne fine ; survolez-le pour voir la musique
 The dock sits in the middle of this edge	Le dock se place au milieu de ce bord
-The last ones show here	Vos captures récentes s’affichent ici
 The link didn't answer: check the internet connection, or copy it again.	Le lien ne répond pas : vérifiez la connexion Internet ou copiez-le à nouveau.
 The notch already shows the time when nothing is playing	L'encoche affiche déjà l'heure quand rien n'est en lecture
 The one playing	Lecteur actif
@@ -604,7 +588,6 @@ Windows can't read that picture	Windows ne peut pas lire cette image
 Windows couldn't join {}	Windows n'a pas pu se connecter à {}
 Windows couldn't list Wi-Fi networks	Windows n'a pas pu lister les réseaux Wi-Fi
 Windows couldn't switch the display mode	Windows n'a pas pu changer le mode d'affichage
-Windows didn't allow it just now	Windows ne l'a pas autorisé pour l'instant
 Windows didn't change the mobile hotspot	Windows n'a pas modifié le point d'accès mobile
 Windows didn't turn {} on	Windows n'a pas activé {}
 Windows go under the dock	Les fenêtres passent sous le dock

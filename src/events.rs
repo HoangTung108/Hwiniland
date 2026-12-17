@@ -28,9 +28,6 @@ pub const WM_APP_NUMBER: u32 = WM_APP + 8;
 /// For the file preview: a `preview::Signal` in wParam.
 pub const WM_APP_PREVIEW: u32 = WM_APP + 9;
 
-/// From the screenshot picker: a `tools::picker::Signal` in wParam.
-pub const WM_APP_PICKER: u32 = WM_APP + 10;
-
 /// End the app (once nothing of it is running any more).
 pub const WM_APP_QUIT: u32 = WM_APP + 11;
 /// Windows' news for a dock registered as an app bar.
@@ -99,9 +96,6 @@ pub enum AppEvent {
     /// For the Tools tab.
     Tool(crate::tools::News),
     Shelf(crate::shelf::News),
-    /// Take a screenshot once the island is out of the way: of the whole
-    /// screen, or of what is picked.
-    Screenshot { whole: bool },
     /// The open tab is done (something was opened from it).
     CloseIsland,
     /// What looking for an update has found.

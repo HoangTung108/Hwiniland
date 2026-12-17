@@ -56,8 +56,8 @@ impl PopupKind {
     /// The island's size for it.
     pub fn size(&self) -> SizeClass {
         match self {
-            PopupKind::Volume { .. } | PopupKind::Brightness(_) | PopupKind::Mic(_) | PopupKind::Caps(_) => SizeClass::Level,
-            PopupKind::Bluetooth { .. } | PopupKind::BluetoothGone { .. } | PopupKind::Wifi { .. } | PopupKind::Error(_) | PopupKind::Timer { .. } | PopupKind::Reminder { .. } | PopupKind::Notification { .. } | PopupKind::Note { .. } => {
+            PopupKind::Volume { .. } | PopupKind::Brightness(_) | PopupKind::Mic(_) | PopupKind::Caps(_) | PopupKind::Notification { .. } => SizeClass::Level,
+            PopupKind::Bluetooth { .. } | PopupKind::BluetoothGone { .. } | PopupKind::Wifi { .. } | PopupKind::Error(_) | PopupKind::Timer { .. } | PopupKind::Reminder { .. } | PopupKind::Note { .. } => {
                 SizeClass::Popup
             },
         }
@@ -121,6 +121,11 @@ impl PopupQueue {
 
     pub fn extend_current(&mut self, now: u64, duration: u64) {
         if let Some((_, deadline)) = &mut self.showing { *deadline = now.saturating_add(duration); }
+    }
+
+    /// A notification may temporarily reveal the island over fullscreen.
+    pub fn showing_notification(&self) -> bool {
+        matches!(self.showing.as_ref(), Some((PopupKind::Notification { .. }, _)))
     }
 
     /// When the showing popup ends (for arming a one-shot timer).
@@ -221,6 +226,21 @@ fn draw_small(p: &mut Painter, r: RectF, c: &PopupContent, volume: bool, hits: &
 /// Draws a popup filling `r` (the island at the popup's size).
 pub fn draw(p: &mut Painter, r: RectF, k: &PopupKind, hits: &mut Vec<crate::ui::hit::HitRegion>) {
     let c = popup_content(k);
+    if let PopupKind::Notification { aumid, .. } = k {
+        let theme = p.theme.clone();
+        let tile = RectF { x: r.x + 8.0, y: r.y + (r.h - 26.0) / 2.0, w: 26.0, h: 26.0 };
+        if let Some(bmp) = crate::ui::app_icons::get(aumid) {
+            p.scaled_image(&bmp, tile);
+        } else {
+            p.icon(c.glyph, tile, 15.0, theme.accent);
+        }
+        let x = tile.x + tile.w + 7.0;
+        let w = (r.x + r.w - x - 10.0).max(0.0);
+        let mid = r.y + r.h / 2.0;
+        p.text(&c.title, RectF { x, y: mid - 15.0, w, h: 15.0 }, &TextStyle { size: 11.0, weight: 600, color: theme.text, ..TextStyle::default() });
+        p.text(&c.detail, RectF { x, y: mid, w, h: 15.0 }, &TextStyle { size: 11.0, color: theme.subtext, ..TextStyle::default() });
+        return;
+    }
     if k.size() == SizeClass::Level {
         return draw_small(p, r, &c, matches!(k, PopupKind::Volume { .. }), hits);
     }
@@ -349,6 +369,13 @@ mod tests {
     }
 
     #[test]
+    fn notification_starts_in_mini_level() {
+        let k = PopupKind::Notification { app: "Mail".into(), title: "New".into(), aumid: String::new() };
+        assert_eq!(k.size(), SizeClass::Level);
+        assert_eq!(k.duration(1000), 3000);
+    }
+
+    #[test]
     fn bluetooth_and_notification_use_3000ms() {
         let mut q = PopupQueue::default();
         q.push(PopupKind::Bluetooth { name: "Buds".into(), battery: Some(80) }, 0, 1500);
@@ -364,4 +391,16 @@ mod tests {
         q.push(PopupKind::Volume { level: 0.9, muted: false }, 10, 1000);
         assert_eq!(q.current(1001), Some(&PopupKind::Volume { level: 0.9, muted: false }));
     }
+}
+
+#[cfg(test)]
+#[test]
+fn fullscreen_notification_expires_after_three_seconds() {
+    let mut q = PopupQueue::default();
+    q.push(PopupKind::Notification { app: "App".into(), title: "New".into(), aumid: String::new() }, 100, 500);
+    assert!(q.showing_notification());
+    assert_eq!(q.deadline(), Some(3100));
+    assert!(q.current(3099).is_some());
+    assert!(q.current(3100).is_none());
+    assert!(!q.showing_notification());
 }

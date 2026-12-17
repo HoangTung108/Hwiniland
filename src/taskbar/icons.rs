@@ -89,7 +89,7 @@ const COMPARE_PX: i32 = 32;
 /// picture drawn again at another size.
 const SAME_ICON_DIFF: u64 = 24;
 /// Past this many windows looked at, the ones not seen lately are forgotten.
-const CUSTOM_KEEP: usize = 256;
+const CUSTOM_KEEP: usize = 128;
 
 thread_local! {
     /// Per window: when its icon was last looked at, which icon it was, and
@@ -161,8 +161,11 @@ pub fn custom_window_icon(hwnd: isize, exe: &str) -> Option<usize> {
         (Some(i), _) => differs_from_program(i, exe),
     };
     CUSTOM.with_borrow_mut(|m| {
-        if m.len() > CUSTOM_KEEP {
+        if m.len() >= CUSTOM_KEEP && !m.contains_key(&hwnd) {
             m.retain(|_, (at, _, _)| at.elapsed() < CUSTOM_CHECK * 30);
+            if m.len() >= CUSTOM_KEEP {
+                if let Some(old) = m.iter().min_by_key(|(_, (at, _, _))| *at).map(|(k, _)| *k) { m.remove(&old); }
+            }
         }
         m.insert(hwnd, (Instant::now(), icon.unwrap_or(0), custom));
     });
@@ -182,7 +185,16 @@ pub fn has_icon(exe: &str) -> bool {
     if exe.is_empty() {
         return true;
     }
-    HAS_ICON.with_borrow_mut(|m| *m.entry(exe.to_ascii_lowercase()).or_insert_with(|| unsafe { ExtractIconExW(&HSTRING::from(exe), -1, None, None, 0) } > 0))
+    HAS_ICON.with_borrow_mut(|m| {
+        let key = exe.to_ascii_lowercase();
+        if let Some(&v) = m.get(&key) { return v; }
+        if m.len() >= 128 {
+            if let Some(old) = m.keys().next().cloned() { m.remove(&old); }
+        }
+        let v = unsafe { ExtractIconExW(&HSTRING::from(exe), -1, None, None, 0) } > 0;
+        m.insert(key, v);
+        v
+    })
 }
 
 /// The icon window `hwnd` shows in its title bar and Alt+Tab, at most `px`.
@@ -685,7 +697,7 @@ impl IconCache {
     }
 
     fn make_room(&mut self, key: &(String, i32)) {
-        if self.map.len() >= 192 && !self.map.contains_key(key) {
+        if self.map.len() >= 96 && !self.map.contains_key(key) {
             if let Some(old) = self.map.keys().next().cloned() {
                 self.map.remove(&old);
                 self.waiting.remove(&old);

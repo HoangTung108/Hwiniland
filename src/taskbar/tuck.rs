@@ -25,8 +25,8 @@ pub(super) const TIMER_EDGE: usize = 3;
 pub(super) const TIMER_AWAY: usize = 4;
 /// How long the pointer must push before the dock comes (a pointer only
 /// passing along the edge doesn't call it).
-const EDGE_MS: u32 = 120;
-const AWAY_MS: u32 = 250;
+const EDGE_MS: u32 = 20;
+const AWAY_MS: u32 = 100;
 
 /// The desktop (there are small helper windows of its class too).
 fn is_whole_desktop(hwnd: HWND) -> bool {

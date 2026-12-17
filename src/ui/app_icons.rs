@@ -17,7 +17,8 @@ use crate::taskbar::icons::icon_pixels;
 use crate::taskbar::pins::valid_app_id;
 
 /// Pictures are read at this size (px) and drawn smaller.
-const PX: i32 = 64;
+const PX: i32 = 48;
+const MAX_ICONS: usize = 32;
 
 thread_local! {
     /// None: asked for, or the app has no picture.
@@ -65,6 +66,9 @@ pub fn get(aumid: &str) -> Option<ID2D1Bitmap1> {
         if let Some(found) = icons.get(aumid) {
             return found.clone();
         }
+        if icons.len() >= MAX_ICONS {
+            if let Some(old) = icons.keys().next().cloned() { icons.remove(&old); }
+        }
         icons.insert(aumid.to_string(), None);
         ASK.with_borrow(|a| a.as_ref().map(|a| a.send(aumid.to_string())));
         None
@@ -73,8 +77,11 @@ pub fn get(aumid: &str) -> Option<ID2D1Bitmap1> {
 
 /// A picture read on the thread, made ready to draw.
 pub fn add(dev: &RenderDevice, aumid: String, size: (u32, u32), pixels: &[u8]) {
+    if !ICONS.with_borrow(|icons| icons.contains_key(&aumid)) { return; }
     match upload_pbgra(dev, size.0, size.1, pixels) {
-        Ok(bmp) => ICONS.with_borrow_mut(|icons| icons.insert(aumid, Some(bmp))),
+        Ok(bmp) => ICONS.with_borrow_mut(|icons| {
+            if icons.contains_key(&aumid) { icons.insert(aumid, Some(bmp)) } else { None }
+        }),
         Err(e) => {
             log::debug(&format!("app icon failed: {e}"));
             None

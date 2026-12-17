@@ -1,12 +1,10 @@
-//! The Tools tab: screenshots at the left, the file converter at the right.
+//! The Tools tab: file converter.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 
-use super::capture::{self, SHOWN};
 use super::convert::{self, Kind, Outcome, To};
 use super::documents::{self, Engine};
 use super::{News, choose, libre};
@@ -15,10 +13,8 @@ use crate::controls::system;
 use crate::events::AppEvent;
 use crate::i18n::{tr, trf};
 use crate::layout::RectF;
-use crate::log;
 use crate::panels::{Ctx, Panel, PanelId};
 use crate::popups::PopupKind;
-use crate::render::image::upload_pbgra;
 use crate::search::shell::show_in_folder;
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
@@ -26,7 +22,6 @@ use crate::ui::painter::{Align, Painter, TextStyle};
 const GAP: f32 = 8.0;
 const PAD: f32 = 14.0;
 const RADIUS: f32 = 16.0;
-const SHOT_W: f32 = 244.0;
 const HEAD: f32 = 20.0;
 const BUTTON_H: f32 = 32.0;
 const CHIP_H: f32 = 28.0;
@@ -34,23 +29,14 @@ const CHIP_PAD: f32 = 13.0;
 const TILE_ALPHA: u8 = 0x12;
 const BUTTON_ALPHA: u8 = 0x1C;
 
-const GLYPH_AREA: char = '\u{EF20}';
-const GLYPH_SCREEN: char = '\u{E7F4}';
 const GLYPH_FOLDER: char = '\u{E838}';
 const GLYPH_FILES: char = '\u{E896}';
 const GLYPH_CLOSE: char = '\u{E711}';
 const GLYPH_DONE: char = '\u{E73E}';
-pub const GLYPH_SHOT: char = '\u{E722}';
 pub const GLYPH_TROUBLE: char = '\u{E783}';
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum ToolAction {
-    /// A screenshot of an area or window, or of the whole screen.
-    Area,
-    Screen,
-    OpenShot(usize),
-    /// The folder the screenshots are in.
-    Folder,
     /// Pick files to convert.
     Choose,
     Convert(To),
@@ -76,9 +62,6 @@ enum Work {
 
 #[derive(Default)]
 pub struct ToolsPanel {
-    shots: Vec<(PathBuf, ID2D1Bitmap1, (u32, u32))>,
-    /// The screenshot key, as people write it.
-    key: String,
     work: Work,
     /// What can convert the files there are, if they need one.
     engine: Option<Engine>,
@@ -195,32 +178,6 @@ impl ToolsPanel {
         true
     }
 
-    fn draw_shots(&self, p: &mut Painter, r: RectF, hits: &mut Vec<HitRegion>) {
-        let theme = p.theme.clone();
-        head(p, r, tr("Screenshot"));
-        let inner = r.inset(PAD);
-        let st = TextStyle { size: 11.0, color: theme.subtext, align: Align::Right, ..TextStyle::default() };
-        p.text(&self.key, RectF { h: HEAD, w: inner.w - 28.0, ..inner }, &st);
-        corner(p, r, GLYPH_FOLDER, 13.0, ToolAction::Folder, hits);
-        let y = inner.y + HEAD + 8.0;
-        let w = (inner.w - GAP) / 2.0;
-        button(p, RectF { x: inner.x, y, w, h: BUTTON_H }, Some(GLYPH_AREA), tr("Area"), ToolAction::Area, hits);
-        button(p, RectF { x: inner.x + w + GAP, y, w, h: BUTTON_H }, Some(GLYPH_SCREEN), tr("Screen"), ToolAction::Screen, hits);
-        let row = RectF { y: y + BUTTON_H + 10.0, h: inner.y + inner.h - y - BUTTON_H - 10.0, ..inner };
-        if self.shots.is_empty() {
-            let st = TextStyle { size: 12.0, align: Align::Center, ..st };
-            p.text(tr("The last ones show here"), row, &st);
-            return;
-        }
-        let tw = (row.w - GAP * (SHOWN as f32 - 1.0)) / SHOWN as f32;
-        for (i, (_, bmp, size)) in self.shots.iter().enumerate() {
-            let cell = RectF { x: row.x + i as f32 * (tw + GAP), w: tw, ..row };
-            p.round_rect(cell, 8.0, faint(theme.text, TILE_ALPHA));
-            p.image(bmp, fitted(*size, cell.inset(3.0)), 5.0);
-            hits.push(HitRegion { rect: cell, action: Action::Tool(ToolAction::OpenShot(i)), drag: false });
-        }
-    }
-
     fn draw_convert(&self, p: &mut Painter, r: RectF, hits: &mut Vec<HitRegion>) {
         let theme = p.theme.clone();
         head(p, r, tr("Convert files"));
@@ -332,10 +289,7 @@ impl Panel for ToolsPanel {
         PanelId::Tools
     }
 
-    fn on_open(&mut self, ctx: &mut Ctx) {
-        let key = ctx.cfg.screenshots.key;
-        self.key = if key == Default::default() { String::new() } else { key.to_string() };
-        capture::look(ctx.tx.clone());
+    fn on_open(&mut self, _ctx: &mut Ctx) {
         // An Office may have come since.
         if let Work::Ready { kind, .. } = &self.work {
             self.engine = documents::engine(*kind);
@@ -347,28 +301,12 @@ impl Panel for ToolsPanel {
     }
 
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
-        self.draw_shots(p, RectF { w: SHOT_W, ..area }, hits);
-        self.draw_convert(p, RectF { x: area.x + SHOT_W + GAP, w: area.w - SHOT_W - GAP, ..area }, hits);
+        self.draw_convert(p, area, hits);
     }
 
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
         let Action::Tool(a) = a else { return false };
         match a {
-            ToolAction::Area => ctx.tx.send(AppEvent::Screenshot { whole: false }),
-            ToolAction::Screen => ctx.tx.send(AppEvent::Screenshot { whole: true }),
-            ToolAction::OpenShot(i) => {
-                if let Some((file, ..)) = self.shots.get(*i) {
-                    system::open(&file.to_string_lossy());
-                }
-            }
-            ToolAction::Folder => {
-                let dir = capture::folder();
-                // Before the first screenshot there is none yet.
-                if let Err(e) = std::fs::create_dir_all(&dir) {
-                    log::debug(&format!("screenshots folder: {e}"));
-                }
-                system::open(&dir.to_string_lossy());
-            }
             ToolAction::Choose => choose::choose(ctx.tx.clone()),
             ToolAction::Convert(to) => self.start(*to, ctx),
             ToolAction::Cancel => {
@@ -392,23 +330,12 @@ impl Panel for ToolsPanel {
         true
     }
 
-    fn on_event(&mut self, e: &AppEvent, ctx: &mut Ctx) -> bool {
+    fn on_event(&mut self, e: &AppEvent, _ctx: &mut Ctx) -> bool {
         let AppEvent::Tool(news) = e else { return false };
         match news {
             News::DragIn => false,
             News::Files(files) => {
                 self.take_files(files);
-                true
-            }
-            News::Shot(s) => {
-                if s.is_ok() {
-                    capture::look(ctx.tx.clone());
-                }
-                false
-            }
-            News::Shots(list) => {
-                let load = |t: &capture::Thumb| upload_pbgra(ctx.dev, t.size.0, t.size.1, &t.px).ok().map(|b| (t.file.clone(), b, t.size));
-                self.shots = list.iter().filter_map(load).collect();
                 true
             }
             News::Progress { job, part } => self.on_progress(*job, *part),
@@ -481,11 +408,10 @@ mod tests {
     #[test]
     #[ignore = "a picture for the README"]
     fn picture_tools() {
-        let mut t = ToolsPanel { key: "Ctrl+Print Screen".into(), engine: Some(Engine::Office), ..ToolsPanel::new() };
+        let mut t = ToolsPanel { engine: Some(Engine::Office), ..ToolsPanel::new() };
         t.work = Work::Ready { kind: Kind::Document, files: s(&["D:\\Trip\\Holiday plan.docx"]) };
         use crate::ui::painter::shot;
         shot::tab(PanelId::Tools, |p, area, hits| {
-            t.shots = (1..3).map(|i| (PathBuf::from(format!("{i}.png")), shot::landscape(p, 320, 180, i), (1920, 1080))).collect();
             t.draw(p, area, hits);
         });
     }

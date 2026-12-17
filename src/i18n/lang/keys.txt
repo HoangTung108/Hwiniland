@@ -18,7 +18,6 @@ All apps
 All day
 Allow it in Windows Settings › Privacy & security › Notifications
 Alt+Space
-Always
 Animation speed
 App
 Appearance
@@ -27,7 +26,6 @@ Apps not kept
 Apps on each screen
 Apps show up here once they play something.
 Apps, Windows settings and your files, by name
-Area
 Auto
 Auto-hide
 Automatic
@@ -89,17 +87,13 @@ Connected, secured
 Convert
 Convert files
 Converted
-Copied, and kept in the Tools tab
 Copy
-Copy screenshots
 Copy text, links, pictures or files and they show up here
 Copy the ICS link, then press Paste link.
 Copy the link, then press Paste link.
 Copy “Secret address in iCal format”, then press Paste link.
 Couldn't be opened
 Counts an app's new notifications on its icon
-Ctrl+Print Screen
-Ctrl+Shift+S
 Ctrl+Space
 DISK
 Data & about
@@ -115,7 +109,6 @@ Disconnected
 Display
 Down and up beside the icon, every second
 Drag all
-Drag over an area, or click a window  ·  Enter takes everything  ·  Esc
 Drive {}
 Drives
 Drizzle
@@ -208,7 +201,6 @@ Into another format
 Island
 Island in the music's colour
 It couldn't be put in that folder: {}
-It couldn't be saved
 It couldn't be started: {}
 It is in {}
 It starts with Windows, for this account only.
@@ -221,7 +213,6 @@ Keep password copies
 Keep pill
 Keep room for the island
 Keep what you copy
-Kept in the Tools tab
 Keyboard language
 Language
 Language and region
@@ -301,7 +292,6 @@ No networks found
 No output device
 No paired devices
 No place by that name
-No screenshot
 No sound device
 No wireless displays found
 None. Use the bell-off button on a notification to mute its app.
@@ -376,7 +366,6 @@ Paste on click
 Pause notch
 Paused
 Permission wasn't given
-Pick an area or a window, from any app
 Pin to taskbar
 Pinned
 Pinned items are always kept
@@ -402,7 +391,6 @@ Quick settings button
 Quit
 RAM
 Rain
-Ready to paste; each one is saved in your Screenshots folder too
 Recent
 Recovery
 Reminder
@@ -424,9 +412,6 @@ Screen
 Screen time
 Screen {}
 Screens
-Screenshot
-Screenshot key
-Screenshot taken
 Search
 Search key
 Search on the dock
@@ -503,7 +488,6 @@ That time is over
 The Windows logo in your accent colour, or in Windows' blue
 The closed island stays a thin line; hover it to see the music
 The dock sits in the middle of this edge
-The last ones show here
 The link didn't answer: check the internet connection, or copy it again.
 The notch already shows the time when nothing is playing
 The one playing
@@ -604,7 +588,6 @@ Windows can't read that picture
 Windows couldn't join {}
 Windows couldn't list Wi-Fi networks
 Windows couldn't switch the display mode
-Windows didn't allow it just now
 Windows didn't change the mobile hotspot
 Windows didn't turn {} on
 Windows go under the dock

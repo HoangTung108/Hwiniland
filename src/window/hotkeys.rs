@@ -14,10 +14,9 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Job {
     Search = 1,
-    Screenshot = 2,
 }
 
-pub const JOBS: [Job; 2] = [Job::Search, Job::Screenshot];
+pub const JOBS: [Job; 1] = [Job::Search];
 
 impl Job {
     pub fn from_id(id: usize) -> Option<Job> {
@@ -183,5 +182,6 @@ mod tests {
             assert_eq!(Job::from_id(j as usize), Some(j));
         }
         assert_eq!(Job::from_id(0), None);
+        assert_eq!(Job::from_id(2), None);
     }
 }

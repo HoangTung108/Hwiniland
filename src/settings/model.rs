@@ -18,7 +18,6 @@ fn panel_words(id: PanelId) -> &'static str {
 }
 
 const SEARCH_KEYS: &[(&str, &str)] = &[("alt+space", k!("Alt+Space")), ("ctrl+space", k!("Ctrl+Space")), ("off", k!("Off"))];
-const SHOT_KEYS: &[(&str, &str)] = &[("ctrl+printscreen", k!("Ctrl+Print Screen")), ("ctrl+shift+s", k!("Ctrl+Shift+S")), ("off", k!("Off"))];
 
 /// Which of `options` is in use; none when config.toml has other keys.
 fn chosen_key(options: &'static [(&'static str, &'static str)], key: Hotkey) -> &'static str {
@@ -325,9 +324,9 @@ pub fn pages() -> Vec<Page> {
                     Control::Choice {
                         table: "taskbar",
                         key: "hide",
-                        options: &[("maximized", k!("Over maximised windows")), ("always", k!("Always"))],
+                        options: &[("maximized", k!("Over maximised windows")), ("fullscreen", k!("Hide in fullscreen"))],
                         get: |c| match c.taskbar.hide {
-                            BarHide::Always => "always",
+                            BarHide::Always | BarHide::Fullscreen => "fullscreen",
                             BarHide::Maximized | BarHide::Off => "maximized",
                         },
                     },
@@ -406,7 +405,7 @@ pub fn pages() -> Vec<Page> {
                     Control::Choice {
                         table: "taskbar",
                         key: "quick",
-                        options: &[("auto", k!("Desktop PCs only")), ("always", k!("Always")), ("never", k!("Never"))],
+                        options: &[("auto", k!("Desktop PCs only")), ("fullscreen", k!("Hide in fullscreen")), ("never", k!("Never"))],
                         get: |c| match c.taskbar.quick {
                             QuickButton::Auto => "auto",
                             QuickButton::Always => "always",
@@ -456,17 +455,6 @@ pub fn pages() -> Vec<Page> {
                             get: |c| chosen_key(SEARCH_KEYS, c.search.key),
                         },
                     ).apart(),
-                    row(
-                        k!("Screenshot key"),
-                        k!("Pick an area or a window, from any app"),
-                        Control::Choice {
-                            table: "screenshots",
-                            key: "key",
-                            options: SHOT_KEYS,
-                            get: |c| chosen_key(SHOT_KEYS, c.screenshots.key),
-                        },
-                    ),
-                    row(k!("Copy screenshots"), k!("Ready to paste; each one is saved in your Screenshots folder too"), toggle("screenshots", "copy", |c| c.screenshots.copy)),
                     row(k!("Preview files with Space"), k!("In Explorer and on the desktop; arrow keys go on, Space or Esc closes"), toggle("preview", "enabled", |c| c.preview.enabled)).apart(),
                     row(
                         k!("Temperature"),

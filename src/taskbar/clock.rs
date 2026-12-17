@@ -51,6 +51,11 @@ fn date_text() -> String {
     wide_to_string(&buf, n)
 }
 
+pub fn compact_date() -> String {
+    let t = unsafe { GetLocalTime() };
+    format!("{:02}/{:02}/{:04}", t.wDay, t.wMonth, t.wYear)
+}
+
 /// Today in short, with its weekday ("Mon 7 Dec").
 pub fn day_text() -> String {
     let mut buf = [0u16; 64];

@@ -18,7 +18,6 @@ All apps	Alle Apps
 All day	Ganztägig
 Allow it in Windows Settings › Privacy & security › Notifications	In den Windows-Einstellungen › Datenschutz und Sicherheit › Benachrichtigungen zulassen
 Alt+Space	Alt+Leertaste
-Always	Immer
 Animation speed	Animationstempo
 App	App
 Appearance	Darstellung
@@ -27,7 +26,6 @@ Apps not kept	Ausgeschlossene Apps
 Apps on each screen	Apps auf jedem Bildschirm
 Apps show up here once they play something.	Apps erscheinen hier, sobald sie etwas abspielen.
 Apps, Windows settings and your files, by name	Apps, Windows-Einstellungen und Ihre Dateien nach Namen
-Area	Bereich
 Auto	Auto
 Auto-hide	Automatisch ausblenden
 Automatic	Automatisch
@@ -89,17 +87,13 @@ Connected, secured	Verbunden, gesichert
 Convert	Konvertieren
 Convert files	Dateien konvertieren
 Converted	Konvertiert
-Copied, and kept in the Tools tab	Kopiert und im Tab „Tools“ gespeichert
 Copy	Kopieren
-Copy screenshots	Screenshots kopieren
 Copy text, links, pictures or files and they show up here	Kopieren Sie Text, Links, Bilder oder Dateien – sie erscheinen hier
 Copy the ICS link, then press Paste link.	Kopieren Sie den ICS-Link und klicken Sie dann auf „Link einfügen“.
 Copy the link, then press Paste link.	Kopieren Sie den Link und klicken Sie dann auf „Link einfügen“.
 Copy “Secret address in iCal format”, then press Paste link.	Kopieren Sie „Privatadresse im iCal-Format“ und klicken Sie dann auf „Link einfügen“.
 Couldn't be opened	Konnte nicht geöffnet werden
 Counts an app's new notifications on its icon	Zeigt die Anzahl neuer Benachrichtigungen auf dem App-Symbol
-Ctrl+Print Screen	Strg+Druck
-Ctrl+Shift+S	Strg+Umschalt+S
 Ctrl+Space	Strg+Leertaste
 DISK	DISK
 Data & about	Daten & Info
@@ -115,7 +109,6 @@ Disconnected	Getrennt
 Display	Bildschirm
 Down and up beside the icon, every second	Download und Upload neben dem Symbol, jede Sekunde
 Drag all	Alle ziehen
-Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Bereich aufziehen oder Fenster anklicken  ·  Eingabe nimmt alles  ·  Esc
 Drive {}	Laufwerk {}
 Drives	Laufwerke
 Drizzle	Nieselregen
@@ -208,7 +201,6 @@ Into another format	In ein anderes Format
 Island	Insel
 Island in the music's colour	Insel in der Farbe der Musik
 It couldn't be put in that folder: {}	Konnte nicht in diesen Ordner gelegt werden: {}
-It couldn't be saved	Der Screenshot konnte nicht gespeichert werden
 It couldn't be started: {}	Konnte nicht gestartet werden: {}
 It is in {}	Befindet sich in {}
 It starts with Windows, for this account only.	Startet mit Windows, nur für dieses Konto.
@@ -221,7 +213,6 @@ Keep password copies	Kopierte Kennwörter behalten
 Keep pill	Pille behalten
 Keep room for the island	Platz für die Insel freihalten
 Keep what you copy	Kopiertes behalten
-Kept in the Tools tab	Im Tab „Tools“ gespeichert
 Keyboard language	Tastatursprache
 Language	Sprache
 Language and region	Sprache und Region
@@ -301,7 +292,6 @@ No networks found	Keine Netzwerke gefunden
 No output device	Kein Ausgabegerät
 No paired devices	Keine gekoppelten Geräte
 No place by that name	Kein Ort mit diesem Namen
-No screenshot	Screenshot fehlgeschlagen
 No sound device	Kein Audiogerät
 No wireless displays found	Keine Drahtlosanzeigen gefunden
 None. Use the bell-off button on a notification to mute its app.	Keine. Klicken Sie bei einer Benachrichtigung auf die durchgestrichene Glocke, um die App stummzuschalten.
@@ -376,7 +366,6 @@ Paste on click	Beim Klicken einfügen
 Pause notch	Notch pausieren
 Paused	Pausiert
 Permission wasn't given	Keine Erlaubnis erteilt
-Pick an area or a window, from any app	Bereich oder Fenster wählen, aus jeder App
 Pin to taskbar	An Taskleiste anheften
 Pinned	Angeheftet
 Pinned items are always kept	Angeheftete Elemente bleiben immer erhalten
@@ -402,7 +391,6 @@ Quick settings button	Schnelleinstellungen-Taste
 Quit	Beenden
 RAM	RAM
 Rain	Regen
-Ready to paste; each one is saved in your Screenshots folder too	Bereit zum Einfügen; jeder wird auch in deinem Screenshots-Ordner gespeichert
 Recent	Zuletzt verwendet
 Recovery	Wiederherstellung
 Reminder	Erinnerung
@@ -424,9 +412,6 @@ Screen	Bildschirm
 Screen time	Bildschirmzeit
 Screen {}	Bildschirm {}
 Screens	Bildschirme
-Screenshot	Screenshot
-Screenshot key	Screenshot-Taste
-Screenshot taken	Screenshot erstellt
 Search	Suche
 Search key	Suchtaste
 Search on the dock	Suche im Dock
@@ -503,7 +488,6 @@ That time is over	Diese Zeit ist vorbei
 The Windows logo in your accent colour, or in Windows' blue	Das Windows-Logo in Ihrer Akzentfarbe oder in Windows-Blau
 The closed island stays a thin line; hover it to see the music	Die geschlossene Insel bleibt eine dünne Linie; zeigen Sie darauf, um die Musik zu sehen
 The dock sits in the middle of this edge	Das Dock sitzt mittig an diesem Rand
-The last ones show here	Hier erscheinen Ihre letzten Screenshots
 The link didn't answer: check the internet connection, or copy it again.	Der Link antwortet nicht: Prüfen Sie die Internetverbindung oder kopieren Sie ihn erneut.
 The notch already shows the time when nothing is playing	Die Notch zeigt bereits die Uhrzeit, wenn nichts läuft
 The one playing	Aktiver Player
@@ -604,7 +588,6 @@ Windows can't read that picture	Windows kann dieses Bild nicht lesen
 Windows couldn't join {}	Windows konnte keine Verbindung mit {} herstellen
 Windows couldn't list Wi-Fi networks	Windows konnte keine WLAN-Netzwerke auflisten
 Windows couldn't switch the display mode	Windows konnte den Anzeigemodus nicht wechseln
-Windows didn't allow it just now	Windows hat es gerade nicht zugelassen
 Windows didn't change the mobile hotspot	Windows hat den mobilen Hotspot nicht geändert
 Windows didn't turn {} on	Windows hat {} nicht eingeschaltet
 Windows go under the dock	Fenster reichen unter das Dock

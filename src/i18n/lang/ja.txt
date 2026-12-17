@@ -18,7 +18,6 @@ All apps	すべてのアプリ
 All day	終日
 Allow it in Windows Settings › Privacy & security › Notifications	Windows の設定 › プライバシーとセキュリティ › 通知 で許可してください
 Alt+Space	Alt+Space
-Always	常に
 Animation speed	アニメーションの速度
 App	アプリ
 Appearance	外観
@@ -27,7 +26,6 @@ Apps not kept	除外するアプリ
 Apps on each screen	各画面のアプリ
 Apps show up here once they play something.	何かを再生するとアプリがここに表示されます。
 Apps, Windows settings and your files, by name	アプリ、Windows の設定、ファイルを名前で検索
-Area	範囲
 Auto	自動
 Auto-hide	自動的に隠す
 Automatic	自動
@@ -89,17 +87,13 @@ Connected, secured	接続済み、セキュリティ保護あり
 Convert	変換
 Convert files	ファイルを変換
 Converted	変換しました
-Copied, and kept in the Tools tab	コピーしました。ツール タブにも保存されています
 Copy	コピー
-Copy screenshots	スクリーンショットをコピー
 Copy text, links, pictures or files and they show up here	テキスト、リンク、画像、ファイルをコピーするとここに表示されます
 Copy the ICS link, then press Paste link.	ICS リンクをコピーして、[リンクを貼り付け] を押します。
 Copy the link, then press Paste link.	リンクをコピーして、[リンクを貼り付け] を押します。
 Copy “Secret address in iCal format”, then press Paste link.	「iCal 形式の非公開 URL」をコピーして、[リンクを貼り付け] を押します。
 Couldn't be opened	開けませんでした
 Counts an app's new notifications on its icon	アプリのアイコンに新しい通知の数を表示
-Ctrl+Print Screen	Ctrl+Print Screen
-Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	ディスク
 Data & about	データと情報
@@ -115,7 +109,6 @@ Disconnected	切断されました
 Display	ディスプレイ
 Down and up beside the icon, every second	アイコンの横に下りと上りを毎秒表示
 Drag all	すべてドラッグ
-Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	範囲をドラッグするか、ウィンドウをクリック  ·  Enter で全体  ·  Esc
 Drive {}	ドライブ {}
 Drives	ドライブ
 Drizzle	霧雨
@@ -208,7 +201,6 @@ Into another format	別の形式に
 Island	アイランド
 Island in the music's colour	アイランドを音楽の色に
 It couldn't be put in that folder: {}	そのフォルダーに配置できませんでした：{}
-It couldn't be saved	スクリーンショットを保存できませんでした
 It couldn't be started: {}	起動できませんでした：{}
 It is in {}	場所：{}
 It starts with Windows, for this account only.	このアカウントでのみ、Windows と一緒に起動します。
@@ -221,7 +213,6 @@ Keep password copies	コピーしたパスワードを保持
 Keep pill	ピルのまま
 Keep room for the island	アイランド用のスペースを確保
 Keep what you copy	コピーした内容を保持
-Kept in the Tools tab	ツール タブに保存しました
 Keyboard language	キーボードの言語
 Language	言語
 Language and region	言語と地域
@@ -301,7 +292,6 @@ No networks found	ネットワークが見つかりません
 No output device	出力デバイスがありません
 No paired devices	ペアリングされたデバイスはありません
 No place by that name	その名前の場所は見つかりません
-No screenshot	スクリーンショットの撮影に失敗
 No sound device	サウンド デバイスがありません
 No wireless displays found	ワイヤレス ディスプレイが見つかりません
 None. Use the bell-off button on a notification to mute its app.	ありません。通知のベル オフ ボタンで、そのアプリをミュートできます。
@@ -376,7 +366,6 @@ Paste on click	クリックで貼り付け
 Pause notch	ノッチを一時停止
 Paused	一時停止中
 Permission wasn't given	許可されませんでした
-Pick an area or a window, from any app	どのアプリからでも範囲やウィンドウを選択
 Pin to taskbar	タスクバーにピン留めする
 Pinned	ピン留め済み
 Pinned items are always kept	ピン留めした項目は常に保持されます
@@ -402,7 +391,6 @@ Quick settings button	クイック設定ボタン
 Quit	終了
 RAM	RAM
 Rain	雨
-Ready to paste; each one is saved in your Screenshots folder too	すぐに貼り付け可能。スクリーンショット フォルダーにも保存されます
 Recent	最近
 Recovery	回復
 Reminder	リマインダー
@@ -424,9 +412,6 @@ Screen	画面
 Screen time	スクリーン タイム
 Screen {}	ディスプレイ {}
 Screens	複数の画面
-Screenshot	スクリーンショット
-Screenshot key	スクリーンショットのキー
-Screenshot taken	スクリーンショットを撮りました
 Search	検索
 Search key	検索のキー
 Search on the dock	ドックの検索
@@ -503,7 +488,6 @@ That time is over	その時刻は過ぎています
 The Windows logo in your accent colour, or in Windows' blue	Windows ロゴをアクセントカラーまたは Windows の青で表示
 The closed island stays a thin line; hover it to see the music	閉じたアイランドは細い線のままです。ポインターを合わせると音楽が表示されます
 The dock sits in the middle of this edge	ドックはこの端の中央に配置されます
-The last ones show here	最近のスクリーンショットがここに表示されます
 The link didn't answer: check the internet connection, or copy it again.	リンクから応答がありません。インターネット接続を確認するか、もう一度コピーしてください。
 The notch already shows the time when nothing is playing	何も再生していないときは、ノッチに時刻が表示されます
 The one playing	再生中のアプリ
@@ -604,7 +588,6 @@ Windows can't read that picture	Windows でその画像を読み取れません
 Windows couldn't join {}	Windows は {} に接続できませんでした
 Windows couldn't list Wi-Fi networks	Windows で Wi-Fi ネットワークを一覧表示できませんでした
 Windows couldn't switch the display mode	Windows で表示モードを切り替えられませんでした
-Windows didn't allow it just now	今は Windows に許可されませんでした
 Windows didn't change the mobile hotspot	Windows でモバイル ホットスポットを変更できませんでした
 Windows didn't turn {} on	Windows で {} をオンにできませんでした
 Windows go under the dock	ウィンドウをドックの下まで広げる

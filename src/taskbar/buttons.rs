@@ -541,10 +541,15 @@ impl Host {
     /// windows flyout).
     pub(super) fn click_task(&mut self, i: usize, g: usize, anchor: Option<RectI>) {
         let Some(group) = self.bar_groups(i).get(g).cloned() else { return };
-        match click_action(&group, self.tasks.active(), winwatch::is_minimised) {
-            TaskClick::Launch => { self.pulse_launch(i, g); self.launch_group(&group); },
+        let now = now_ms();
+        let last = self.last_task_click.as_ref().map(|(key, at, launching)| (key.as_str(), *at, *launching));
+        if tasks::repeated_click(last, &group.key, now) { return; }
+        let action = click_action(&group);
+        self.last_task_click = Some((group.key.clone(), now, matches!(action, TaskClick::Launch)));
+        match action {
+            TaskClick::Launch => { self.launch_group(&group); self.pulse_launch(i, g); },
             TaskClick::Activate(h) => winwatch::activate(h),
-            TaskClick::Minimize(h) => winwatch::minimize(h),
+            TaskClick::Minimize(h) => winwatch::activate(h),
             TaskClick::Choose => {
                 // More windows than fit as previews are listed instead.
                 if let Some(a) = anchor

@@ -18,7 +18,7 @@ const BUTTON: usize = 1;
 const HEADER: i32 = 32;
 
 pub fn media(s: Option<&MediaSnapshot>) {
-    let next = s.filter(|s| s.playing && !s.app_id.is_empty() && (s.video || browser(&s.app_id))).map(|s| (s.app_id.clone(), s.title.clone(), s.video));
+    let next = s.filter(|s| s.playing && !s.app_id.is_empty() && s.video && browser(&s.app_id)).map(|s| (s.app_id.clone(), s.title.clone(), s.video));
     let changed = VIDEO.with(|v| { let mut v = v.borrow_mut(); let changed = v.as_ref().map(|x| &x.0) != next.as_ref().map(|x| &x.0) || v.as_ref().map(|x| &x.1) != next.as_ref().map(|x| &x.1); *v = next; changed });
     if changed { close(); }
 }
@@ -27,6 +27,7 @@ pub fn close() {
 }
 fn browser(id: &str) -> bool {
     let id = id.to_ascii_lowercase();
+    let id = id.rsplit(['\\', '/']).next().unwrap_or(&id);
     ["chrome", "msedge", "firefox", "brave", "opera", "vivaldi"].iter().any(|name| {
         id == *name || id == format!("{name}.exe") || id.starts_with(&format!("{name}.")) || id.starts_with(&format!("{name}-"))
     })
@@ -34,6 +35,8 @@ fn browser(id: &str) -> bool {
 fn matches_app(id: &str, aumid: Option<&str>, exe: &str) -> bool {
     if aumid.is_some_and(|a| a.eq_ignore_ascii_case(id)) { return true; }
     if !exe.is_empty() && id.eq_ignore_ascii_case(exe) { return true; }
+    let exe = exe.rsplit(['\\', '/']).next().unwrap_or(exe);
+    let id = id.rsplit(['\\', '/']).next().unwrap_or(id);
     let stem = std::path::Path::new(exe).file_stem().and_then(|s| s.to_str()).unwrap_or("");
     if stem.is_empty() { return false; }
     let id = id.to_ascii_lowercase();
@@ -45,7 +48,7 @@ fn title_matches(media: &str, window: &str) -> bool {
     media.chars().count() >= 4 && window.to_lowercase().contains(&media)
 }
 fn source_for(id: &str, title: &str, video: bool) -> Option<HWND> {
-    let candidates: Vec<_> = crate::taskbar::winwatch::enum_tasks().into_iter().filter(|t| matches_app(id, t.aumid.as_deref(), &t.exe)).filter(|t| unsafe {
+    let candidates: Vec<_> = crate::taskbar::winwatch::enum_tasks().into_iter().filter(|t| browser(&t.exe) && matches_app(id, t.aumid.as_deref(), &t.exe)).filter(|t| unsafe {
         let h = HWND(t.hwnd as *mut _); IsWindow(Some(h)).as_bool() && IsWindowVisible(h).as_bool() && !IsIconic(h).as_bool()
     }).collect();
     let mut matching = candidates.iter().filter(|t| title_matches(title, &t.title));
@@ -59,17 +62,12 @@ fn source_for(id: &str, title: &str, video: bool) -> Option<HWND> {
 pub fn refresh(owner: HWND, visible: bool) -> bool {
     let id = VIDEO.with(|v| v.borrow().clone());
     let Some((id, title, video)) = id else { close(); return false; };
-    if !visible {
-        if let Some(p) = ACTIVE.with(|s| s.get()) {
-            if !p.detached { let _ = unsafe { ShowWindow(p.hwnd, SW_HIDE) }; }
-        }
-        return true;
-    }
     if let Some(p) = ACTIVE.with(|s| s.get()) {
         let valid = unsafe { let mut pid = 0; GetWindowThreadProcessId(p.source, Some(&mut pid)); IsWindow(Some(p.source)).as_bool() && pid == p.pid && IsWindowVisible(p.source).as_bool() && !IsIconic(p.source).as_bool() };
-        if valid { if !p.detached { dock(owner, p.hwnd); } if !unsafe { IsWindowVisible(p.hwnd) }.as_bool() { let _ = unsafe { ShowWindow(p.hwnd, SW_SHOWNOACTIVATE) }; } return true; }
+        if valid { if !visible && !p.detached { let _ = unsafe { ShowWindow(p.hwnd, SW_HIDE) }; return true; } if !p.detached { dock(owner, p.hwnd); } if !unsafe { IsWindowVisible(p.hwnd) }.as_bool() { let _ = unsafe { ShowWindow(p.hwnd, SW_SHOWNOACTIVATE) }; } return true; }
         close();
     }
+    if !visible { return true; }
     if let Some(source) = source_for(&id, &title, video) {
         if let Err(e) = open(owner, source) { crate::log::debug(&format!("PiP: DWM preview failed: {e}")); }
     }
@@ -146,10 +144,13 @@ unsafe extern "system" fn proc(hwnd: HWND,msg:u32,wp:WPARAM,lp:LPARAM)->LRESULT 
 
 #[cfg(test)]
 mod tests {
-    use super::{matches_app, title_matches};
+    use super::{browser, matches_app, title_matches};
     #[test]
     fn source_matching_is_exact() {
         assert!(matches_app("Chrome", None, "chrome.exe"));
+        assert!(browser(r"C:\Program Files\Google\Chrome\Application\chrome.exe"));
+        assert!(matches_app("Chrome", None, r"C:\Program Files\Google\Chrome\Application\chrome.exe"));
+        assert!(!browser("Spotify.exe"));
         assert!(matches_app("Player!App", Some("player!app"), ""));
         assert!(!matches_app("Chrome", None, "otherchrome.exe"));
         assert!(!matches_app("", None, ""));

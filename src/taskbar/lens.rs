@@ -5,7 +5,7 @@ pub const GROWTH: f32 = 0.35;
 /// How far the effect reaches, in buttons.
 const REACH: f32 = 2.0;
 /// One frame, and how much the effect comes or goes in it.
-pub const FRAME_MS: u32 = 15;
+pub const FRAME_MS: u32 = 12;
 const STEP: f32 = 0.125;
 /// How much thicker the dock gets with the effect fully in (DIP), so the
 /// largest icon keeps its room.
@@ -21,6 +21,11 @@ pub struct Lens {
 }
 
 impl Lens {
+    /// Pointer position is input, not an animated property.
+    pub fn follow(self, at: f32) -> Lens {
+        Lens { at, on: true, ..self }
+    }
+
     /// How large the icon centred at `centre` is, buttons being `cell` long.
     pub fn scale(&self, centre: f32, cell: f32) -> f32 {
         let d = ((centre - self.at) / cell).abs() / REACH;
@@ -78,6 +83,18 @@ mod tests {
         assert!(near > next && next > 1.0);
         assert_eq!(l.scale(200.0, 36.0), 1.0);
         assert_eq!(Lens { strength: 0.0, ..l }.scale(100.0, 36.0), 1.0);
+    }
+
+    #[test]
+    fn fast_pointer_reversal_tracks_without_position_lag() {
+        let l = Lens::full(10.0).follow(300.0).follow(40.0);
+        assert_eq!(l.at, 40.0);
+        assert_eq!(l.strength, 1.0);
+        assert!(l.scale(40.0, 36.0) > l.scale(76.0, 36.0));
+        let entering = Lens::default().follow(200.0);
+        assert_eq!(entering.at, 200.0);
+        assert_eq!(entering.strength, 0.0);
+        assert!(entering.on);
     }
 
     #[test]

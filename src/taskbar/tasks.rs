@@ -390,16 +390,18 @@ pub enum TaskClick {
     Choose,
 }
 
-/// `minimised` asks Windows: a window can still be marked active after it
-/// minimised itself (a fullscreen game losing focus does), and must then come
-/// back rather than be minimised again.
-pub fn click_action(g: &Group, active: Option<isize>, minimised: impl Fn(isize) -> bool) -> TaskClick {
+/// Mouse clicks are open-only. Keyboard shortcuts retain their toggle behavior.
+pub fn click_action(g: &Group) -> TaskClick {
     match g.windows.as_slice() {
         [] => TaskClick::Launch,
-        [only] if Some(*only) == active && !minimised(*only) => TaskClick::Minimize(*only),
         [only] => TaskClick::Activate(*only),
         _ => TaskClick::Choose,
     }
+}
+
+/// Suppress repeated clicks on the same app, without delaying the first click.
+pub fn repeated_click(last: Option<(&str, u64, bool)>, key: &str, now: u64) -> bool {
+    last.is_some_and(|(old, at, launching)| old == key && now.saturating_sub(at) < if launching { 1200 } else { 500 })
 }
 
 /// What a shell hook message means for the taskbar.
@@ -732,13 +734,21 @@ mod tests {
     }
 
     #[test]
-    fn clicking_a_group_launches_activates_minimises_or_offers_a_choice() {
+    fn clicking_a_group_only_launches_activates_or_offers_a_choice() {
         let g = |w: Vec<isize>| Group { key: "k".into(), pin: Some(0), windows: w, flashing: false };
-        let up = |_: isize| false;
-        assert_eq!(click_action(&g(vec![]), None, up), TaskClick::Launch);
-        assert_eq!(click_action(&g(vec![5]), Some(9), up), TaskClick::Activate(5));
-        assert_eq!(click_action(&g(vec![5]), Some(5), up), TaskClick::Minimize(5));
-        assert_eq!(click_action(&g(vec![5, 6]), Some(5), up), TaskClick::Choose);
+        assert_eq!(click_action(&g(vec![])), TaskClick::Launch);
+        assert_eq!(click_action(&g(vec![5])), TaskClick::Activate(5));
+        assert_eq!(click_action(&g(vec![5])), TaskClick::Activate(5));
+        assert_eq!(click_action(&g(vec![5, 6])), TaskClick::Choose);
+    }
+
+    #[test]
+    fn rapid_clicks_do_not_repeat_launch_or_activation() {
+        assert!(!repeated_click(None, "a", 100));
+        assert!(repeated_click(Some(("a", 100, true)), "a", 900));
+        assert!(repeated_click(Some(("a", 100, false)), "a", 300));
+        assert!(!repeated_click(Some(("a", 100, false)), "b", 300));
+        assert!(!repeated_click(Some(("a", 100, true)), "a", 1300));
     }
 
     #[test]
@@ -747,7 +757,7 @@ mod tests {
         // foreground may not move to another task window, so it stays marked
         // active. Clicking its button must bring it back.
         let g = Group { key: "k".into(), pin: None, windows: vec![5], flashing: false };
-        assert_eq!(click_action(&g, Some(5), |h| h == 5), TaskClick::Activate(5));
+        assert_eq!(click_action(&g), TaskClick::Activate(5));
     }
 
     #[test]

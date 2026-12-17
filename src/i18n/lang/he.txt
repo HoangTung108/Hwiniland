@@ -18,7 +18,6 @@ All apps	כל היישומים
 All day	כל היום
 Allow it in Windows Settings › Privacy & security › Notifications	אפשר זאת בהגדרות Windows › פרטיות ואבטחה › הודעות
 Alt+Space	Alt+רווח
-Always	תמיד
 Animation speed	מהירות הנפשה
 App	יישום
 Appearance	מראה
@@ -27,7 +26,6 @@ Apps not kept	יישומים שלא נשמרים
 Apps on each screen	יישומים בכל מסך
 Apps show up here once they play something.	יישומים יופיעו כאן כשהם ינגנו משהו.
 Apps, Windows settings and your files, by name	יישומים, הגדרות Windows והקבצים שלך, לפי שם
-Area	אזור
 Auto	אוטומטי
 Auto-hide	הסתרה אוטומטית
 Automatic	אוטומטי
@@ -89,17 +87,13 @@ Connected, secured	מחובר, מאובטח
 Convert	המר
 Convert files	המרת קבצים
 Converted	הומר
-Copied, and kept in the Tools tab	הועתק ונשמר בכרטיסיית הכלים
 Copy	העתק
-Copy screenshots	העתק צילומי מסך
 Copy text, links, pictures or files and they show up here	העתק טקסט, קישורים, תמונות או קבצים והם יופיעו כאן
 Copy the ICS link, then press Paste link.	העתק את קישור ה-ICS ולאחר מכן לחץ על "הדבק קישור".
 Copy the link, then press Paste link.	העתק את הקישור ולאחר מכן לחץ על "הדבק קישור".
 Copy “Secret address in iCal format”, then press Paste link.	העתק את "כתובת סודית בפורמט iCal" ולאחר מכן לחץ על "הדבק קישור".
 Couldn't be opened	לא ניתן היה לפתוח
 Counts an app's new notifications on its icon	סופר את ההודעות החדשות של יישום על הסמל שלו
-Ctrl+Print Screen	Ctrl+Print Screen
-Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+רווח
 DISK	דיסק
 Data & about	נתונים ואודות
@@ -115,7 +109,6 @@ Disconnected	מנותק
 Display	תצוגה
 Down and up beside the icon, every second	הורדה והעלאה ליד הסמל, בכל שנייה
 Drag all	גרור הכול
-Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	גרור על אזור או לחץ על חלון  ·  Enter מצלם הכול  ·  Esc
 Drive {}	כונן {}
 Drives	כוננים
 Drizzle	טפטוף
@@ -208,7 +201,6 @@ Into another format	לפורמט אחר
 Island	אי
 Island in the music's colour	האי בצבע המוזיקה
 It couldn't be put in that folder: {}	לא ניתן היה להתקין בתיקייה זו: {}
-It couldn't be saved	לא ניתן היה לשמור
 It couldn't be started: {}	לא ניתן היה להפעיל: {}
 It is in {}	הוא נמצא ב-{}
 It starts with Windows, for this account only.	הוא מופעל עם Windows, בחשבון זה בלבד.
@@ -221,7 +213,6 @@ Keep password copies	שמור העתקות של סיסמאות
 Keep pill	השאר גלולה
 Keep room for the island	שמור מקום לאי
 Keep what you copy	שמור את מה שאתה מעתיק
-Kept in the Tools tab	נשמר בכרטיסיית הכלים
 Keyboard language	שפת המקלדת
 Language	שפה
 Language and region	שפה ואזור
@@ -301,7 +292,6 @@ No networks found	לא נמצאו רשתות
 No output device	אין התקן פלט
 No paired devices	אין התקנים מותאמים
 No place by that name	אין מקום בשם הזה
-No screenshot	אין צילום מסך
 No sound device	אין התקן קול
 No wireless displays found	לא נמצאו צגים אלחוטיים
 None. Use the bell-off button on a notification to mute its app.	אין. השתמש בלחצן הפעמון המושתק בהודעה כדי להשתיק את היישום שלה.
@@ -376,7 +366,6 @@ Paste on click	הדבקה בלחיצה
 Pause notch	השהה את האי
 Paused	מושהה
 Permission wasn't given	ההרשאה לא ניתנה
-Pick an area or a window, from any app	בחר אזור או חלון, מכל יישום
 Pin to taskbar	הצמד לשורת המשימות
 Pinned	מוצמד
 Pinned items are always kept	פריטים מוצמדים נשמרים תמיד
@@ -402,7 +391,6 @@ Quick settings button	לחצן ההגדרות המהירות
 Quit	יציאה
 RAM	RAM
 Rain	גשם
-Ready to paste; each one is saved in your Screenshots folder too	מוכן להדבקה; כל אחד נשמר גם בתיקיית צילומי המסך שלך
 Recent	אחרונים
 Recovery	שחזור
 Reminder	תזכורת
@@ -424,9 +412,6 @@ Screen	מסך
 Screen time	זמן מסך
 Screen {}	מסך {}
 Screens	מסכים
-Screenshot	צילום מסך
-Screenshot key	מקש צילום מסך
-Screenshot taken	צילום המסך בוצע
 Search	חיפוש
 Search key	מקש חיפוש
 Search on the dock	חיפוש בתחנת העגינה
@@ -503,7 +488,6 @@ That time is over	הזמן הזה כבר עבר
 The Windows logo in your accent colour, or in Windows' blue	הסמל של Windows בצבע ההדגשה שלך, או בכחול של Windows
 The closed island stays a thin line; hover it to see the music	האי הסגור נשאר קו דק; רחף מעליו כדי לראות את המוזיקה
 The dock sits in the middle of this edge	תחנת העגינה ממוקמת באמצע הקצה הזה
-The last ones show here	האחרונים מוצגים כאן
 The link didn't answer: check the internet connection, or copy it again.	הקישור לא הגיב: בדוק את החיבור לאינטרנט, או העתק אותו שוב.
 The notch already shows the time when nothing is playing	האי כבר מציג את השעה כששום דבר לא מתנגן
 The one playing	זה שמתנגן
@@ -604,7 +588,6 @@ Windows can't read that picture	Windows לא יכול לקרוא את התמונ
 Windows couldn't join {}	Windows לא הצליח להתחבר אל {}
 Windows couldn't list Wi-Fi networks	Windows לא הצליח להציג רשתות Wi-Fi
 Windows couldn't switch the display mode	Windows לא הצליח להחליף את מצב התצוגה
-Windows didn't allow it just now	Windows לא אפשר זאת כרגע
 Windows didn't change the mobile hotspot	Windows לא שינה את הנקודה החמה לנייד
 Windows didn't turn {} on	Windows לא הפעיל את {}
 Windows go under the dock	חלונות נכנסים מתחת לתחנת העגינה

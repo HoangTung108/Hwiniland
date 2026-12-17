@@ -254,7 +254,6 @@ pub struct Bar {
     pub hits: Vec<(RectF, BarHit)>,
     /// The icons' growth under the pointer.
     pub lens: Lens,
-    pub lens_target: f32,
     pub launch_pulse: Option<(usize, std::time::Instant)>,
     pub lens_frame: Option<std::time::Instant>,
     pub lens_dirty: bool,
@@ -435,7 +434,6 @@ impl Bar {
             hits: Vec::new(),
             hovered: None,
             lens: Lens::default(),
-            lens_target: 0.0,
             launch_pulse: None,
             lens_frame: None,
             lens_dirty: false,
@@ -762,7 +760,7 @@ impl Bar {
             w: dock.width() as f32 / s - 2.0 * dx,
             h: dock.height() as f32 / s - 2.0 * dy,
         };
-        let look = Look { theme, side: self.side, lens: self.lens, hair: 1.0 / s, icons: self.icons, radius: self.radius_dip(), pulse: self.launch_pulse.map(|(i, t)| (i, (t.elapsed().as_secs_f32() / 0.32).min(1.0))) };
+        let look = Look { theme, side: self.side, lens: self.lens, hair: 1.0 / s, icons: self.icons, radius: self.radius_dip(), pulse: self.launch_pulse.map(|(i, t)| (i, (t.elapsed().as_secs_f32() / 0.16).min(1.0))) };
         let res = draw_on(self.visual.content_surface(), &dev.dwrite, text, theme, s, |p| paint(p, &self.parts, body, scene, &look));
         if let Err(e) = res {
             log::debug(&format!("taskbar draw failed: {e}"));

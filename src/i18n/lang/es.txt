@@ -18,7 +18,6 @@ All apps	Todas las aplicaciones
 All day	Todo el día
 Allow it in Windows Settings › Privacy & security › Notifications	Permítelo en Configuración de Windows › Privacidad y seguridad › Notificaciones
 Alt+Space	Alt+Espacio
-Always	Siempre
 Animation speed	Velocidad de animación
 App	Aplicación
 Appearance	Apariencia
@@ -27,7 +26,6 @@ Apps not kept	Apps excluidas
 Apps on each screen	Aplicaciones en cada pantalla
 Apps show up here once they play something.	Las apps aparecen aquí cuando reproducen algo.
 Apps, Windows settings and your files, by name	Aplicaciones, configuración de Windows y tus archivos, por nombre
-Area	Área
 Auto	Automático
 Auto-hide	Ocultar automáticamente
 Automatic	Automático
@@ -89,17 +87,13 @@ Connected, secured	Conectado, segura
 Convert	Convertir
 Convert files	Convertir archivos
 Converted	Convertido
-Copied, and kept in the Tools tab	Copiado y guardado en la pestaña Herramientas
 Copy	Copiar
-Copy screenshots	Copiar capturas
 Copy text, links, pictures or files and they show up here	Copia texto, vínculos, imágenes o archivos y aparecerán aquí
 Copy the ICS link, then press Paste link.	Copia el vínculo ICS y pulsa Pegar vínculo.
 Copy the link, then press Paste link.	Copia el vínculo y pulsa Pegar vínculo.
 Copy “Secret address in iCal format”, then press Paste link.	Copia “Dirección secreta en formato iCal” y pulsa Pegar vínculo.
 Couldn't be opened	No se pudo abrir
 Counts an app's new notifications on its icon	Muestra en el icono las notificaciones nuevas de cada aplicación
-Ctrl+Print Screen	Ctrl+Impr Pant
-Ctrl+Shift+S	Ctrl+Mayús+S
 Ctrl+Space	Ctrl+Espacio
 DISK	DISCO
 Data & about	Datos e información
@@ -115,7 +109,6 @@ Disconnected	Desconectado
 Display	Pantalla
 Down and up beside the icon, every second	Bajada y subida junto al icono, cada segundo
 Drag all	Arrastrar todo
-Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Arrastra sobre un área o haz clic en una ventana  ·  Entrar captura todo  ·  Esc
 Drive {}	Unidad {}
 Drives	Unidades
 Drizzle	Llovizna
@@ -208,7 +201,6 @@ Into another format	A otro formato
 Island	Isla
 Island in the music's colour	Isla del color de la música
 It couldn't be put in that folder: {}	No se pudo poner en esa carpeta: {}
-It couldn't be saved	No se pudo guardar la captura
 It couldn't be started: {}	No se pudo iniciar: {}
 It is in {}	Está en {}
 It starts with Windows, for this account only.	Se inicia con Windows, solo en esta cuenta.
@@ -221,7 +213,6 @@ Keep password copies	Guardar copias de contraseñas
 Keep pill	Mantener píldora
 Keep room for the island	Reservar espacio para la isla
 Keep what you copy	Guardar lo que copias
-Kept in the Tools tab	Guardado en la pestaña Herramientas
 Keyboard language	Idioma del teclado
 Language	Idioma
 Language and region	Idioma y región
@@ -301,7 +292,6 @@ No networks found	No se encontraron redes
 No output device	Ningún dispositivo de salida
 No paired devices	No hay dispositivos emparejados
 No place by that name	Ningún lugar con ese nombre
-No screenshot	Error de captura
 No sound device	Ningún dispositivo de sonido
 No wireless displays found	No se encontraron pantallas inalámbricas
 None. Use the bell-off button on a notification to mute its app.	Ninguna. Usa el botón de campana tachada de una notificación para silenciar su aplicación.
@@ -376,7 +366,6 @@ Paste on click	Pegar al hacer clic
 Pause notch	Pausar muesca
 Paused	En pausa
 Permission wasn't given	No se concedió el permiso
-Pick an area or a window, from any app	Elige un área o una ventana, desde cualquier aplicación
 Pin to taskbar	Anclar a la barra de tareas
 Pinned	Anclados
 Pinned items are always kept	Los elementos anclados siempre se guardan
@@ -402,7 +391,6 @@ Quick settings button	Botón de configuración rápida
 Quit	Salir
 RAM	RAM
 Rain	Lluvia
-Ready to paste; each one is saved in your Screenshots folder too	Listas para pegar; cada una se guarda también en tu carpeta Capturas de pantalla
 Recent	Recientes
 Recovery	Recuperación
 Reminder	Recordatorio
@@ -424,9 +412,6 @@ Screen	Pantalla
 Screen time	Tiempo de pantalla
 Screen {}	Pantalla {}
 Screens	Pantallas
-Screenshot	Captura de pantalla
-Screenshot key	Tecla de captura
-Screenshot taken	Captura realizada
 Search	Buscar
 Search key	Tecla de búsqueda
 Search on the dock	Búsqueda en el dock
@@ -503,7 +488,6 @@ That time is over	Esa hora ya pasó
 The Windows logo in your accent colour, or in Windows' blue	El logotipo de Windows en tu color de énfasis o en el azul de Windows
 The closed island stays a thin line; hover it to see the music	La isla cerrada sigue siendo una línea fina; pasa el puntero para ver la música
 The dock sits in the middle of this edge	El dock se sitúa en el centro de este borde
-The last ones show here	Aquí verás tus capturas recientes
 The link didn't answer: check the internet connection, or copy it again.	El vínculo no respondió: comprueba la conexión a Internet o vuelve a copiarlo.
 The notch already shows the time when nothing is playing	La muesca ya muestra la hora cuando no suena nada
 The one playing	En reproducción
@@ -604,7 +588,6 @@ Windows can't read that picture	Windows no puede leer esa imagen
 Windows couldn't join {}	Windows no pudo conectarse a {}
 Windows couldn't list Wi-Fi networks	Windows no pudo mostrar las redes Wi-Fi
 Windows couldn't switch the display mode	Windows no pudo cambiar el modo de pantalla
-Windows didn't allow it just now	Windows no lo permitió ahora
 Windows didn't change the mobile hotspot	Windows no cambió el punto de acceso móvil
 Windows didn't turn {} on	Windows no activó {}
 Windows go under the dock	Las ventanas pasan bajo el dock

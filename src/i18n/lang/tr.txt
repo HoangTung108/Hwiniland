@@ -18,7 +18,6 @@ All apps	Tüm uygulamalar
 All day	Tüm gün
 Allow it in Windows Settings › Privacy & security › Notifications	Windows Ayarları › Gizlilik ve güvenlik › Bildirimler bölümünden izin verin
 Alt+Space	Alt+Space
-Always	Her zaman
 Animation speed	Animasyon hızı
 App	Uygulama
 Appearance	Görünüm
@@ -27,7 +26,6 @@ Apps not kept	Hariç tutulan uygulamalar
 Apps on each screen	Her ekrandaki uygulamalar
 Apps show up here once they play something.	Uygulamalar bir şey çaldığında burada görünür.
 Apps, Windows settings and your files, by name	Uygulamalar, Windows ayarları ve dosyalarınız, ada göre
-Area	Alan
 Auto	Otomatik
 Auto-hide	Otomatik gizle
 Automatic	Otomatik
@@ -89,17 +87,13 @@ Connected, secured	Bağlı, güvenli
 Convert	Dönüştür
 Convert files	Dosyaları dönüştür
 Converted	Dönüştürüldü
-Copied, and kept in the Tools tab	Kopyalandı ve Araçlar sekmesinde saklandı
 Copy	Kopyala
-Copy screenshots	Ekran görüntülerini kopyala
 Copy text, links, pictures or files and they show up here	Metin, bağlantı, resim veya dosya kopyalayın; burada görünürler
 Copy the ICS link, then press Paste link.	ICS bağlantısını kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
 Copy the link, then press Paste link.	Bağlantıyı kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
 Copy “Secret address in iCal format”, then press Paste link.	“iCal biçimindeki gizli adres”i kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
 Couldn't be opened	Açılamadı
 Counts an app's new notifications on its icon	Bir uygulamanın yeni bildirimlerini simgesinde sayar
-Ctrl+Print Screen	Ctrl+Print Screen
-Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	DİSK
 Data & about	Veriler ve hakkında
@@ -115,7 +109,6 @@ Disconnected	Bağlantı kesildi
 Display	Ekran
 Down and up beside the icon, every second	İndirme ve yükleme hızları simgenin yanında her saniye güncellenir
 Drag all	Tümünü sürükle
-Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Alan seçin veya pencereye tıklayın  ·  Enter tüm ekranı yakalar  ·  Esc
 Drive {}	Sürücü {}
 Drives	Sürücüler
 Drizzle	Çisenti
@@ -208,7 +201,6 @@ Into another format	Başka bir biçime
 Island	Ada
 Island in the music's colour	Müziğin renginde ada
 It couldn't be put in that folder: {}	O klasöre konamadı: {}
-It couldn't be saved	Kaydedilemedi
 It couldn't be started: {}	Başlatılamadı: {}
 It is in {}	Konumu: {}
 It starts with Windows, for this account only.	Yalnızca bu hesap için Windows ile başlar.
@@ -221,7 +213,6 @@ Keep password copies	Parola kopyalarını sakla
 Keep pill	Kapsülü koru
 Keep room for the island	Ada için yer ayır
 Keep what you copy	Kopyaladıklarınızı saklayın
-Kept in the Tools tab	Araçlar sekmesinde saklandı
 Keyboard language	Klavye dili
 Language	Dil
 Language and region	Dil ve bölge
@@ -301,7 +292,6 @@ No networks found	Ağ bulunamadı
 No output device	Çıkış cihazı yok
 No paired devices	Eşleştirilmiş cihaz yok
 No place by that name	Bu adla bir yer bulunamadı
-No screenshot	Ekran görüntüsü alınamadı
 No sound device	Ses cihazı yok
 No wireless displays found	Kablosuz ekran bulunamadı
 None. Use the bell-off button on a notification to mute its app.	Yok. Bir uygulamayı sessize almak için bildirimindeki üstü çizili zil düğmesini kullanın.
@@ -376,7 +366,6 @@ Paste on click	Tıklayınca yapıştır
 Pause notch	Çentiği duraklat
 Paused	Duraklatıldı
 Permission wasn't given	İzin verilmedi
-Pick an area or a window, from any app	Herhangi bir uygulamadan bir alan veya pencere seçin
 Pin to taskbar	Görev çubuğuna sabitle
 Pinned	Sabitlenenler
 Pinned items are always kept	Sabitlenen öğeler her zaman saklanır
@@ -402,7 +391,6 @@ Quick settings button	Hızlı ayarlar düğmesi
 Quit	Çıkış
 RAM	RAM
 Rain	Yağmur
-Ready to paste; each one is saved in your Screenshots folder too	Yapıştırmaya hazır; her biri Ekran Görüntüleri klasörünüze de kaydedilir
 Recent	Son kullanılanlar
 Recovery	Kurtarma
 Reminder	Anımsatıcı
@@ -424,9 +412,6 @@ Screen	Ekran
 Screen time	Ekran süresi
 Screen {}	Ekran {}
 Screens	Ekranlar
-Screenshot	Ekran görüntüsü
-Screenshot key	Ekran görüntüsü tuşu
-Screenshot taken	Ekran görüntüsü alındı
 Search	Ara
 Search key	Arama tuşu
 Search on the dock	Görev çubuğunda arama
@@ -503,7 +488,6 @@ That time is over	Bu saat geçti
 The Windows logo in your accent colour, or in Windows' blue	Vurgu renginizde veya Windows mavisinde Windows logosu
 The closed island stays a thin line; hover it to see the music	Kapalıyken ince bir çizgi görünür. Müzik bilgileri için işaretçiyi üzerine getirin
 The dock sits in the middle of this edge	Dock bu kenarın ortasında durur
-The last ones show here	Son ekran görüntüleri burada görünür
 The link didn't answer: check the internet connection, or copy it again.	Bağlantı yanıt vermedi: internet bağlantısını denetleyin veya yeniden kopyalayın.
 The notch already shows the time when nothing is playing	Hiçbir şey çalmıyorken çentik zaten saati gösterir
 The one playing	Çalan
@@ -604,7 +588,6 @@ Windows can't read that picture	Windows bu resmi okuyamıyor
 Windows couldn't join {}	Windows şu ağa bağlanamadı: {}
 Windows couldn't list Wi-Fi networks	Windows Wi-Fi ağlarını listeleyemedi
 Windows couldn't switch the display mode	Windows ekran modunu değiştiremedi
-Windows didn't allow it just now	Windows buna şu anda izin vermedi
 Windows didn't change the mobile hotspot	Windows mobil etkin noktayı değiştirmedi
 Windows didn't turn {} on	Windows şunu açmadı: {}
 Windows go under the dock	Pencereler dock'un altına uzanır

@@ -18,7 +18,6 @@ All apps	Все приложения
 All day	Весь день
 Allow it in Windows Settings › Privacy & security › Notifications	Разрешите в разделе Параметры Windows › Конфиденциальность и защита › Уведомления
 Alt+Space	Alt+Пробел
-Always	Всегда
 Animation speed	Скорость анимации
 App	Приложение
 Appearance	Внешний вид
@@ -27,7 +26,6 @@ Apps not kept	Исключённые приложения
 Apps on each screen	Приложения на каждом экране
 Apps show up here once they play something.	Приложения появятся здесь, когда что-то воспроизведут.
 Apps, Windows settings and your files, by name	Приложения, параметры Windows и ваши файлы по имени
-Area	Область
 Auto	Авто
 Auto-hide	Автоскрытие
 Automatic	Автоматически
@@ -89,17 +87,13 @@ Connected, secured	Подключено, защищено
 Convert	Преобразовать
 Convert files	Преобразовать файлы
 Converted	Преобразовано
-Copied, and kept in the Tools tab	Скопировано и сохранено на вкладке «Инструменты»
 Copy	Копировать
-Copy screenshots	Копировать снимки экрана
 Copy text, links, pictures or files and they show up here	Скопируйте текст, ссылки, изображения или файлы — они появятся здесь
 Copy the ICS link, then press Paste link.	Скопируйте ссылку ICS и нажмите «Вставить ссылку».
 Copy the link, then press Paste link.	Скопируйте ссылку и нажмите «Вставить ссылку».
 Copy “Secret address in iCal format”, then press Paste link.	Скопируйте «Закрытый адрес в формате iCal» и нажмите «Вставить ссылку».
 Couldn't be opened	Не удалось открыть
 Counts an app's new notifications on its icon	Показывает число новых уведомлений на значке приложения
-Ctrl+Print Screen	Ctrl+Print Screen
-Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Пробел
 DISK	ДИСК
 Data & about	Данные и сведения
@@ -115,7 +109,6 @@ Disconnected	Отключено
 Display	Дисплей
 Down and up beside the icon, every second	Загрузка и отдача рядом со значком, каждую секунду
 Drag all	Перетащить все
-Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Выделите область или щелкните окно  ·  Enter — весь экран  ·  Esc
 Drive {}	Диск {}
 Drives	Диски
 Drizzle	Морось
@@ -208,7 +201,6 @@ Into another format	В другой формат
 Island	Остров
 Island in the music's colour	Остров в цвет музыки
 It couldn't be put in that folder: {}	Не удалось поместить в эту папку: {}
-It couldn't be saved	Не удалось сохранить снимок экрана
 It couldn't be started: {}	Не удалось запустить: {}
 It is in {}	Расположение: {}
 It starts with Windows, for this account only.	Запускается вместе с Windows, только для этой учетной записи.
@@ -221,7 +213,6 @@ Keep password copies	Сохранять скопированные пароли
 Keep pill	Оставить капсулу
 Keep room for the island	Оставлять место для острова
 Keep what you copy	Сохранять скопированное
-Kept in the Tools tab	Сохранено на вкладке «Инструменты»
 Keyboard language	Язык клавиатуры
 Language	Язык
 Language and region	Язык и регион
@@ -301,7 +292,6 @@ No networks found	Сети не найдены
 No output device	Нет устройства вывода
 No paired devices	Нет сопряженных устройств
 No place by that name	Место с таким названием не найдено
-No screenshot	Не удалось сделать снимок
 No sound device	Нет звукового устройства
 No wireless displays found	Беспроводные дисплеи не найдены
 None. Use the bell-off button on a notification to mute its app.	Нет. Чтобы заглушить приложение, нажмите кнопку с перечеркнутым колокольчиком в его уведомлении.
@@ -376,7 +366,6 @@ Paste on click	Вставлять по щелчку
 Pause notch	Приостановить вырез
 Paused	Пауза
 Permission wasn't given	Разрешение не получено
-Pick an area or a window, from any app	Выберите область или окно в любом приложении
 Pin to taskbar	Закрепить на панели задач
 Pinned	Закреплённые
 Pinned items are always kept	Закрепленные элементы сохраняются всегда
@@ -402,7 +391,6 @@ Quick settings button	Кнопка быстрых настроек
 Quit	Выход
 RAM	ОЗУ
 Rain	Дождь
-Ready to paste; each one is saved in your Screenshots folder too	Готовы для вставки; каждый также сохраняется в папке «Снимки экрана»
 Recent	Недавние
 Recovery	Восстановление
 Reminder	Напоминание
@@ -424,9 +412,6 @@ Screen	Экран
 Screen time	Экранное время
 Screen {}	Экран {}
 Screens	Экраны
-Screenshot	Снимок экрана
-Screenshot key	Клавиши снимка экрана
-Screenshot taken	Снимок экрана сделан
 Search	Поиск
 Search key	Клавиши поиска
 Search on the dock	Поиск в доке
@@ -503,7 +488,6 @@ That time is over	Это время уже прошло
 The Windows logo in your accent colour, or in Windows' blue	Логотип Windows в цвете акцента или в синем цвете Windows
 The closed island stays a thin line; hover it to see the music	Закрытый остров остаётся тонкой линией; наведите указатель, чтобы увидеть музыку
 The dock sits in the middle of this edge	Док располагается посередине этого края
-The last ones show here	Здесь появятся последние снимки экрана
 The link didn't answer: check the internet connection, or copy it again.	Ссылка не отвечает: проверьте подключение к Интернету или скопируйте ее снова.
 The notch already shows the time when nothing is playing	Вырез и так показывает время, когда ничего не играет
 The one playing	Активный плеер
@@ -604,7 +588,6 @@ Windows can't read that picture	Windows не удается прочитать �
 Windows couldn't join {}	Windows не удалось подключиться к {}
 Windows couldn't list Wi-Fi networks	Windows не удалось получить список сетей Wi-Fi
 Windows couldn't switch the display mode	Windows не удалось переключить режим отображения
-Windows didn't allow it just now	Windows сейчас не разрешила это
 Windows didn't change the mobile hotspot	Windows не изменила мобильный хот-спот
 Windows didn't turn {} on	Не удалось включить: {}
 Windows go under the dock	Окна заходят под док

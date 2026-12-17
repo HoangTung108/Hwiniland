@@ -86,7 +86,7 @@ impl SizeClass {
 const LEVEL_SIZE: (f32, f32) = (230.0, 38.0);
 const POPUP_SIZE: (f32, f32) = (380.0, 60.0);
 /// The idle island's body, without shoulders.
-const IDLE_WIDTH: f32 = 148.0;
+const IDLE_WIDTH: f32 = 176.0;
 const IDLE_HEIGHT: f32 = 30.0;
 /// What the song's title and artist add to the closed island.
 pub const MUSIC_TITLE_W: f32 = 150.0;
@@ -247,8 +247,8 @@ mod tests {
     #[test]
     fn the_idle_island_is_never_larger_than_the_closed_one() {
         let floating = IslandCfg { shape: Shape::Floating, ..IslandCfg::default() };
-        assert_eq!(island_size_dip(&floating, SizeClass::Idle), (148.0, 30.0));
-        assert_eq!(island_size_dip(&IslandCfg::default(), SizeClass::Idle), (172.0, 30.0));
+        assert_eq!(island_size_dip(&floating, SizeClass::Idle), (176.0, 30.0));
+        assert_eq!(island_size_dip(&IslandCfg::default(), SizeClass::Idle), (200.0, 30.0));
         let small = IslandCfg { collapsed_w: 140.0, collapsed_h: 26.0, ..floating };
         assert_eq!(island_size_dip(&small, SizeClass::Idle), (140.0, 26.0));
     }

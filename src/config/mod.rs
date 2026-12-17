@@ -178,8 +178,8 @@ impl Default for IslandCfg {
             radius_collapsed: 17.0,
             radius_expanded: 28.0,
             top_offset: 8.0,
-            collapse_delay_ms: 350,
-            hover_delay_ms: 250,
+            collapse_delay_ms: 100,
+            hover_delay_ms: 0,
             hide_in_fullscreen: true,
             dodge: Dodge::Slim,
             idle: Idle::Clock,
@@ -436,6 +436,8 @@ pub enum BarHide {
     Maximized,
     /// Always, until the pointer calls it.
     Always,
+    /// Only true fullscreen, not maximized or snapped windows.
+    Fullscreen,
 }
 
 /// What a click on the dock's battery opens.
@@ -619,7 +621,7 @@ impl Default for TaskbarCfg {
             edge: BarEdge::Bottom,
             autohide: true,
             under: false,
-            hide: BarHide::Always,
+            hide: BarHide::Fullscreen,
             apps: BarApps::All,
             tray: BarMonitors::Primary,
             badges: true,
@@ -748,21 +750,6 @@ impl Default for SearchCfg {
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
-pub struct ScreenshotsCfg {
-    /// Takes one from any app.
-    pub key: Hotkey,
-    /// Each one goes on the clipboard too, ready to paste.
-    pub copy: bool,
-}
-
-impl Default for ScreenshotsCfg {
-    fn default() -> Self {
-        Self { key: Hotkey::parse("ctrl+printscreen").unwrap_or_default(), copy: true }
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Deserialize)]
-#[serde(default, deny_unknown_fields)]
 pub struct Config {
     pub general: General,
     pub island: IslandCfg,
@@ -783,7 +770,8 @@ pub struct Config {
     pub wallpapers: Option<toml::Table>,
     pub search: SearchCfg,
     pub preview: PreviewCfg,
-    pub screenshots: ScreenshotsCfg,
+    /// Legacy configuration only; no screenshot feature is registered.
+    pub screenshots: Option<toml::Table>,
     pub ai: AiCfg,
 }
 
@@ -807,7 +795,7 @@ impl Default for Config {
             wallpapers: None,
             search: SearchCfg::default(),
             preview: PreviewCfg::default(),
-            screenshots: ScreenshotsCfg::default(),
+            screenshots: None,
             ai: AiCfg::default(),
         };
         c.add_builtin_themes();
@@ -873,6 +861,8 @@ pub fn parse(text: &str) -> Result<Config, ConfigError> {
         line: e.span().map(|s| text[..s.start.min(text.len())].matches('\n').count() + 1),
         message: e.message().to_string(),
     })?;
+    // Upgrade the old always-hidden default to smart fullscreen-only.
+    if cfg.taskbar.hide == BarHide::Always { cfg.taskbar.hide = BarHide::Fullscreen; }
     cfg.add_builtin_themes();
     accent::apply(&mut cfg, text);
     if let Some(percent) = cfg.island.opacity {
@@ -884,6 +874,7 @@ pub fn parse(text: &str) -> Result<Config, ConfigError> {
         cfg.panels.push("controls".into());
     }
     cfg.wallpapers = None;
+    cfg.screenshots = None;
     if cfg.theme == "wallpaper" { cfg.theme = "glass".into(); }
     cfg.themes.remove("wallpaper");
     cfg.add_later_panels();
@@ -960,9 +951,9 @@ mod tests {
 
     #[test]
     fn the_dock_hides_automatically_by_default() {
-        assert_eq!(TaskbarCfg::default().hiding(), BarHide::Always);
+        assert_eq!(TaskbarCfg::default().hiding(), BarHide::Fullscreen);
         let hiding = |text: &str| parse(text).unwrap().taskbar.hiding();
-        assert_eq!(hiding("[taskbar]\nhide = \"always\"\n"), BarHide::Always);
+        assert_eq!(hiding("[taskbar]\nhide = \"always\"\n"), BarHide::Fullscreen);
         assert_eq!(hiding("[taskbar]\nautohide = false\nhide = \"always\"\n"), BarHide::Off);
     }
 
@@ -1099,6 +1090,12 @@ speed = \"quick\"
     }
 
     #[test]
+    fn legacy_screenshot_settings_are_ignored() {
+        let c = parse("[screenshots]\nkey=\"ctrl+printscreen\"\ncopy=true").unwrap();
+        assert!(c.screenshots.is_none());
+    }
+
+    #[test]
     fn empty_text_gives_defaults() {
         let c = parse("").unwrap();
         assert_eq!(c.panels, PANELS);
@@ -1155,7 +1152,7 @@ speed = \"quick\"
     #[test]
     fn island_defaults_include_hover_dwell_and_slim_dodge() {
         let i = parse("").unwrap().island;
-        assert_eq!(i.hover_delay_ms, 250);
+        assert_eq!(i.hover_delay_ms, 0);
         assert_eq!(i.dodge, Dodge::Slim);
         assert_eq!((i.slim_w, i.slim_h), (120.0, 6.0));
         assert_eq!(parse("[island]

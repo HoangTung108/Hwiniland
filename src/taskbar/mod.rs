@@ -323,6 +323,7 @@ struct Host {
     screens: HashMap<isize, String>,
     /// A button held down, or dragged.
     press: Option<drag::Press>,
+    last_task_click: Option<(String, u64, bool)>,
     /// A press on an icon in the "^" flyout.
     flyout_press: Option<drag::FlyoutPress>,
     /// Something dragged over the dock from elsewhere.
@@ -564,6 +565,7 @@ impl Host {
             badges: badges::Badges::default(),
             screens: HashMap::new(),
             press: None,
+            last_task_click: None,
             flyout_press: None,
             over: drop::DragOver::default(),
             number_keys: None,
@@ -1054,18 +1056,21 @@ impl Host {
         }
         let next = match at {
             Some(px) if self.cfg.zoom => {
-                b.lens_target = px as f32 / b.monitor.scale;
-                lens::Lens { at: if b.lens.at_rest() { b.lens_target } else { b.lens.at }, on: true, ..b.lens }
+                b.lens.follow(px as f32 / b.monitor.scale)
             },
             _ => lens::Lens { on: false, ..b.lens },
         };
-        if next == b.lens && (!next.on || (b.lens_target - next.at).abs() < 0.25) {
+        if next == b.lens {
             return;
         }
         let turned = next.on != b.lens.on;
         b.lens = next;
+        // Repaint immediately on the first move after idle; coalesce subsequent
+        // moves while the animation timer is active. Never interpolate position.
         b.lens_dirty = true;
         if b.lens_frame.is_none() {
+            b.draw_lens(&self.dev, &self.text, &self.theme);
+            b.lens_dirty = false;
             b.lens_frame = Some(std::time::Instant::now());
             if unsafe { SetTimer(Some(b.hwnd), TIMER_LENS, lens::FRAME_MS, None) } == 0 { b.lens_frame = None; }
         }
@@ -1087,19 +1092,15 @@ impl Host {
         let now = std::time::Instant::now();
         let dt = b.lens_frame.replace(now).map_or(lens::FRAME_MS as f32, |t| now.duration_since(t).as_secs_f32() * 1000.0);
         if b.hiding.place() == Place::Out {
-            let moving = b.lens.on && (b.lens_target - b.lens.at).abs() >= 0.25;
-            if moving {
-                b.lens.at += (b.lens_target - b.lens.at) * (1.0 - (-dt.clamp(0.0, 50.0) / 28.0).exp());
-            }
             let next = b.lens.step_elapsed(self.cfg.speed.pace(), dt);
             if let Some(l) = next { b.lens = l; }
             let pulsing = b.launch_pulse.is_some();
-            if b.launch_pulse.is_some_and(|(_, t)| t.elapsed().as_millis() >= 320) { b.launch_pulse = None; }
-            if next.is_some() || b.lens_dirty || moving || pulsing {
+            if b.launch_pulse.is_some_and(|(_, t)| t.elapsed().as_millis() >= 160) { b.launch_pulse = None; }
+            if next.is_some() || b.lens_dirty || pulsing {
                 b.lens_dirty = false;
                 b.draw_lens(&self.dev, &self.text, &self.theme);
             }
-            if next.is_some() || moving || b.launch_pulse.is_some() { return; }
+            if next.is_some() || b.launch_pulse.is_some() { return; }
         }
         b.lens_frame = None;
         b.lens_dirty = false;

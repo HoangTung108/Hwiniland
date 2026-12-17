@@ -18,7 +18,6 @@ All apps	Tất cả ứng dụng
 All day	Cả ngày
 Allow it in Windows Settings › Privacy & security › Notifications	Cho phép trong Cài đặt Windows › Quyền riêng tư & bảo mật › Thông báo
 Alt+Space	Alt+Space
-Always	Luôn luôn
 Animation speed	Tốc độ hoạt ảnh
 App	Ứng dụng
 Appearance	Giao diện
@@ -27,7 +26,6 @@ Apps not kept	Ứng dụng bị loại trừ
 Apps on each screen	Ứng dụng trên mỗi màn hình
 Apps show up here once they play something.	Ứng dụng sẽ hiện ở đây khi phát gì đó.
 Apps, Windows settings and your files, by name	Ứng dụng, cài đặt Windows và tệp của bạn, theo tên
-Area	Vùng
 Auto	Tự động
 Auto-hide	Tự động ẩn
 Automatic	Tự động
@@ -89,17 +87,13 @@ Connected, secured	Đã kết nối, có bảo mật
 Convert	Chuyển đổi
 Convert files	Chuyển đổi tệp
 Converted	Đã chuyển đổi
-Copied, and kept in the Tools tab	Đã sao chép và lưu trong tab Công cụ
 Copy	Sao chép
-Copy screenshots	Sao chép ảnh chụp màn hình
 Copy text, links, pictures or files and they show up here	Sao chép văn bản, liên kết, ảnh hoặc tệp và chúng sẽ hiện ở đây
 Copy the ICS link, then press Paste link.	Sao chép liên kết ICS, rồi nhấn Dán liên kết.
 Copy the link, then press Paste link.	Sao chép liên kết, rồi nhấn Dán liên kết.
 Copy “Secret address in iCal format”, then press Paste link.	Sao chép “Địa chỉ bí mật ở định dạng iCal” (“Secret address in iCal format”), rồi nhấn Dán liên kết.
 Couldn't be opened	Không thể mở
 Counts an app's new notifications on its icon	Hiện số thông báo mới của ứng dụng trên biểu tượng của nó
-Ctrl+Print Screen	Ctrl+Print Screen
-Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	ĐĨA
 Data & about	Dữ liệu và thông tin ứng dụng
@@ -115,7 +109,6 @@ Disconnected	Đã ngắt kết nối
 Display	Hiển thị
 Down and up beside the icon, every second	Tốc độ tải xuống và tải lên cạnh biểu tượng được cập nhật mỗi giây
 Drag all	Kéo tất cả
-Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Kéo chọn một vùng, hoặc nhấp vào cửa sổ  ·  Enter chụp toàn bộ  ·  Esc
 Drive {}	Ổ đĩa {}
 Drives	Ổ đĩa
 Drizzle	Mưa phùn
@@ -208,7 +201,6 @@ Into another format	Sang định dạng khác
 Island	Island
 Island in the music's colour	Đổi màu island theo nhạc
 It couldn't be put in that folder: {}	Không thể đặt vào thư mục đó: {}
-It couldn't be saved	Không thể lưu
 It couldn't be started: {}	Không thể khởi động: {}
 It is in {}	Nó ở trong {}
 It starts with Windows, for this account only.	Chạy cùng Windows, chỉ cho tài khoản này.
@@ -221,7 +213,6 @@ Keep password copies	Lưu các bản sao mật khẩu
 Keep pill	Giữ dạng con nhộng
 Keep room for the island	Chừa chỗ cho island
 Keep what you copy	Lưu những gì bạn sao chép
-Kept in the Tools tab	Được lưu trong tab Công cụ
 Keyboard language	Ngôn ngữ bàn phím
 Language	Ngôn ngữ
 Language and region	Ngôn ngữ & vùng
@@ -301,7 +292,6 @@ No networks found	Không tìm thấy mạng nào
 No output device	Không có thiết bị đầu ra
 No paired devices	Không có thiết bị đã ghép nối
 No place by that name	Không có địa điểm nào mang tên đó
-No screenshot	Không thể chụp màn hình
 No sound device	Không có thiết bị âm thanh
 No wireless displays found	Không tìm thấy màn hình không dây
 None. Use the bell-off button on a notification to mute its app.	Không có. Dùng nút chuông gạch chéo trên thông báo để tắt thông báo của ứng dụng đó.
@@ -376,7 +366,6 @@ Paste on click	Dán khi nhấp
 Pause notch	Tạm dừng notch
 Paused	Đã tạm dừng
 Permission wasn't given	Chưa được cấp quyền
-Pick an area or a window, from any app	Chọn một vùng hoặc cửa sổ, từ bất kỳ ứng dụng nào
 Pin to taskbar	Ghim vào thanh tác vụ
 Pinned	Đã ghim
 Pinned items are always kept	Các mục đã ghim luôn được giữ lại
@@ -402,7 +391,6 @@ Quick settings button	Nút cài đặt nhanh
 Quit	Thoát
 RAM	RAM
 Rain	Mưa
-Ready to paste; each one is saved in your Screenshots folder too	Sẵn sàng để dán; mỗi ảnh cũng được lưu vào thư mục Ảnh chụp màn hình
 Recent	Gần đây
 Recovery	Khôi phục
 Reminder	Lời nhắc
@@ -424,9 +412,6 @@ Screen	Màn hình
 Screen time	Thời gian sử dụng
 Screen {}	Màn hình {}
 Screens	Màn hình
-Screenshot	Ảnh chụp màn hình
-Screenshot key	Phím chụp màn hình
-Screenshot taken	Đã chụp màn hình
 Search	Tìm kiếm
 Search key	Phím tìm kiếm
 Search on the dock	Tìm kiếm trên thanh dock
@@ -503,7 +488,6 @@ That time is over	Thời điểm đó đã qua
 The Windows logo in your accent colour, or in Windows' blue	Logo Windows theo màu nhấn của bạn, hoặc màu xanh của Windows
 The closed island stays a thin line; hover it to see the music	Island khi đóng chỉ là một đường mỏng; di chuột vào để xem nhạc
 The dock sits in the middle of this edge	Dock nằm ở giữa cạnh này
-The last ones show here	Ảnh chụp màn hình gần đây sẽ hiện ở đây
 The link didn't answer: check the internet connection, or copy it again.	Liên kết không phản hồi: hãy kiểm tra kết nối internet, hoặc sao chép lại.
 The notch already shows the time when nothing is playing	Notch đã hiện giờ khi không phát gì
 The one playing	Ứng dụng đang phát nhạc
@@ -604,7 +588,6 @@ Windows can't read that picture	Windows không đọc được ảnh đó
 Windows couldn't join {}	Windows không thể kết nối với {}
 Windows couldn't list Wi-Fi networks	Windows không thể liệt kê các mạng Wi-Fi
 Windows couldn't switch the display mode	Windows không thể chuyển chế độ hiển thị
-Windows didn't allow it just now	Windows vừa không cho phép điều đó
 Windows didn't change the mobile hotspot	Windows không thay đổi điểm phát sóng di động
 Windows didn't turn {} on	Windows không bật {}
 Windows go under the dock	Cửa sổ nằm dưới dock

@@ -18,7 +18,6 @@ All apps	所有应用
 All day	全天
 Allow it in Windows Settings › Privacy & security › Notifications	请在 Windows 设置 › 隐私和安全性 › 通知中允许
 Alt+Space	Alt+Space
-Always	始终
 Animation speed	动画速度
 App	应用
 Appearance	外观
@@ -27,7 +26,6 @@ Apps not kept	已排除的应用
 Apps on each screen	每个屏幕上的应用
 Apps show up here once they play something.	应用播放内容后会显示在这里。
 Apps, Windows settings and your files, by name	按名称查找应用、Windows 设置和文件
-Area	区域
 Auto	自动
 Auto-hide	自动隐藏
 Automatic	自动
@@ -89,17 +87,13 @@ Connected, secured	已连接，安全
 Convert	转换
 Convert files	转换文件
 Converted	已转换
-Copied, and kept in the Tools tab	已复制，并保存在“工具”标签页中
 Copy	复制
-Copy screenshots	复制屏幕截图
 Copy text, links, pictures or files and they show up here	复制文本、链接、图片或文件后，它们会显示在这里
 Copy the ICS link, then press Paste link.	复制 ICS 链接，然后按“粘贴链接”。
 Copy the link, then press Paste link.	复制链接，然后按“粘贴链接”。
 Copy “Secret address in iCal format”, then press Paste link.	复制“iCal 格式的私密地址”，然后按“粘贴链接”。
 Couldn't be opened	无法打开
 Counts an app's new notifications on its icon	在应用图标上显示新通知数
-Ctrl+Print Screen	Ctrl+Print Screen
-Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	磁盘
 Data & about	数据和关于
@@ -115,7 +109,6 @@ Disconnected	已断开
 Display	屏幕
 Down and up beside the icon, every second	在图标旁显示下载和上传速度，每秒更新
 Drag all	全部拖动
-Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	拖动选择区域，或单击窗口  ·  Enter 截取全部  ·  Esc
 Drive {}	驱动器 {}
 Drives	驱动器
 Drizzle	毛毛雨
@@ -208,7 +201,6 @@ Into another format	转为其他格式
 Island	灵动岛
 Island in the music's colour	灵动岛随音乐变色
 It couldn't be put in that folder: {}	无法放入该文件夹：{}
-It couldn't be saved	无法保存截图
 It couldn't be started: {}	无法启动：{}
 It is in {}	位于 {}
 It starts with Windows, for this account only.	仅对此帐户随 Windows 启动。
@@ -221,7 +213,6 @@ Keep password copies	保留复制的密码
 Keep pill	保留胶囊
 Keep room for the island	为灵动岛预留空间
 Keep what you copy	保留复制的内容
-Kept in the Tools tab	已保存在“工具”标签页中
 Keyboard language	键盘语言
 Language	语言
 Language and region	语言和区域
@@ -301,7 +292,6 @@ No networks found	未找到网络
 No output device	没有输出设备
 No paired devices	没有已配对的设备
 No place by that name	找不到该地点
-No screenshot	截图失败
 No sound device	没有声音设备
 No wireless displays found	未找到无线显示器
 None. Use the bell-off button on a notification to mute its app.	无。在通知上使用静音铃铛按钮，即可将其应用静音。
@@ -376,7 +366,6 @@ Paste on click	单击即粘贴
 Pause notch	暂停刘海
 Paused	已暂停
 Permission wasn't given	未获得许可
-Pick an area or a window, from any app	在任何应用中选择区域或窗口
 Pin to taskbar	固定到任务栏
 Pinned	已固定
 Pinned items are always kept	已固定的项目始终保留
@@ -402,7 +391,6 @@ Quick settings button	快速设置按钮
 Quit	退出
 RAM	RAM
 Rain	雨
-Ready to paste; each one is saved in your Screenshots folder too	可直接粘贴；每张也会保存在“屏幕截图”文件夹中
 Recent	最近
 Recovery	恢复
 Reminder	提醒
@@ -424,9 +412,6 @@ Screen	屏幕
 Screen time	屏幕使用时间
 Screen {}	屏幕 {}
 Screens	多个屏幕
-Screenshot	屏幕截图
-Screenshot key	截图快捷键
-Screenshot taken	已截图
 Search	搜索
 Search key	搜索快捷键
 Search on the dock	程序坞上的搜索
@@ -503,7 +488,6 @@ That time is over	该时间已过
 The Windows logo in your accent colour, or in Windows' blue	Windows 徽标使用你的主题色或 Windows 蓝色
 The closed island stays a thin line; hover it to see the music	收起的灵动岛保持为细线；悬停即可查看音乐
 The dock sits in the middle of this edge	程序坞位于此边缘的中间
-The last ones show here	最近的截图会显示在这里
 The link didn't answer: check the internet connection, or copy it again.	链接无响应：请检查网络连接，或重新复制。
 The notch already shows the time when nothing is playing	未播放时，刘海已会显示时间
 The one playing	正在播放的应用
@@ -604,7 +588,6 @@ Windows can't read that picture	Windows 无法读取该图片
 Windows couldn't join {}	Windows 无法连接到 {}
 Windows couldn't list Wi-Fi networks	Windows 无法列出 WLAN 网络
 Windows couldn't switch the display mode	Windows 无法切换显示模式
-Windows didn't allow it just now	Windows 刚刚未允许此操作
 Windows didn't change the mobile hotspot	Windows 未更改移动热点
 Windows didn't turn {} on	Windows 未能开启 {}
 Windows go under the dock	窗口延伸到程序坞下方

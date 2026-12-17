@@ -466,6 +466,12 @@ impl Panel for WidgetsPanel {
         std::mem::take(&mut self.popups)
     }
 
+    fn compact_weather(&self) -> Option<(String, Sky, bool)> {
+        let r = self.report.as_ref()?;
+        if !r.now.is_finite() || self.trouble.is_some() { return None; }
+        Some((degrees_unit(r.now, weather::fahrenheit(self.units, &r.country)), r.sky, r.is_day))
+    }
+
     fn activity_progress(&self) -> Option<f32> {
         matches!(self.timer.state, State::Running { .. }).then(|| self.timer.fraction(now_ms()))
     }

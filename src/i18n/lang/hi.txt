@@ -18,7 +18,6 @@ All apps	सभी ऐप्स
 All day	पूरे दिन
 Allow it in Windows Settings › Privacy & security › Notifications	इसे Windows सेटिंग्स › गोपनीयता और सुरक्षा › सूचनाएँ में अनुमति दें
 Alt+Space	Alt+Space
-Always	हमेशा
 Animation speed	एनिमेशन गति
 App	ऐप
 Appearance	रूप
@@ -27,7 +26,6 @@ Apps not kept	बाहर रखे गए ऐप
 Apps on each screen	हर स्क्रीन पर ऐप्स
 Apps show up here once they play something.	कुछ चलाते ही ऐप यहाँ दिखते हैं।
 Apps, Windows settings and your files, by name	ऐप्स, Windows सेटिंग्स और आपकी फ़ाइलें, नाम से
-Area	क्षेत्र
 Auto	स्वतः
 Auto-hide	स्वतः छिपाएँ
 Automatic	अपने-आप
@@ -89,17 +87,13 @@ Connected, secured	कनेक्ट है, सुरक्षित
 Convert	कन्वर्ट करें
 Convert files	फ़ाइलें कन्वर्ट करें
 Converted	कन्वर्ट हो गया
-Copied, and kept in the Tools tab	कॉपी हुआ और टूल्स टैब में रखा गया
 Copy	कॉपी करें
-Copy screenshots	स्क्रीनशॉट कॉपी करें
 Copy text, links, pictures or files and they show up here	टेक्स्ट, लिंक, चित्र या फ़ाइलें कॉपी करें, वे यहाँ दिखेंगे
 Copy the ICS link, then press Paste link.	ICS लिंक कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 Copy the link, then press Paste link.	लिंक कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 Copy “Secret address in iCal format”, then press Paste link.	“Secret address in iCal format” कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 Couldn't be opened	खोला नहीं जा सका
 Counts an app's new notifications on its icon	ऐप के आइकन पर उसकी नई सूचनाओं की गिनती दिखाता है
-Ctrl+Print Screen	Ctrl+Print Screen
-Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	डिस्क
 Data & about	डेटा और परिचय
@@ -115,7 +109,6 @@ Disconnected	डिस्कनेक्ट हुआ
 Display	डिस्प्ले
 Down and up beside the icon, every second	आइकन के पास डाउनलोड और अपलोड, हर सेकंड
 Drag all	सभी खींचें
-Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	किसी क्षेत्र पर खींचें या विंडो क्लिक करें  ·  Enter: पूरी स्क्रीन  ·  Esc
 Drive {}	ड्राइव {}
 Drives	ड्राइव
 Drizzle	बूँदाबाँदी
@@ -208,7 +201,6 @@ Into another format	दूसरे फ़ॉर्मेट में
 Island	आइलैंड
 Island in the music's colour	संगीत के रंग में आइलैंड
 It couldn't be put in that folder: {}	उस फ़ोल्डर में नहीं रखा जा सका: {}
-It couldn't be saved	स्क्रीनशॉट सहेजा नहीं जा सका
 It couldn't be started: {}	प्रारंभ नहीं किया जा सका: {}
 It is in {}	यह {} में है
 It starts with Windows, for this account only.	यह केवल इस खाते के लिए Windows के साथ शुरू होता है।
@@ -221,7 +213,6 @@ Keep password copies	पासवर्ड की कॉपी रखें
 Keep pill	कैप्सूल रखें
 Keep room for the island	आइलैंड के लिए जगह छोड़ें
 Keep what you copy	कॉपी की गई चीज़ें रखें
-Kept in the Tools tab	टूल्स टैब में रखा गया
 Keyboard language	कीबोर्ड भाषा
 Language	भाषा
 Language and region	भाषा और क्षेत्र
@@ -301,7 +292,6 @@ No networks found	कोई नेटवर्क नहीं मिला
 No output device	कोई आउटपुट डिवाइस नहीं
 No paired devices	कोई युग्मित डिवाइस नहीं
 No place by that name	इस नाम की कोई जगह नहीं
-No screenshot	स्क्रीनशॉट नहीं लिया जा सका
 No sound device	कोई ध्वनि डिवाइस नहीं
 No wireless displays found	कोई वायरलेस डिस्प्ले नहीं मिला
 None. Use the bell-off button on a notification to mute its app.	कोई नहीं। किसी ऐप को म्यूट करने के लिए उसकी सूचना पर घंटी-बंद बटन का उपयोग करें।
@@ -376,7 +366,6 @@ Paste on click	क्लिक पर पेस्ट करें
 Pause notch	नॉच रोकें
 Paused	रुका हुआ
 Permission wasn't given	अनुमति नहीं दी गई
-Pick an area or a window, from any app	किसी भी ऐप से क्षेत्र या विंडो चुनें
 Pin to taskbar	टास्कबार पर पिन करें
 Pinned	पिन किए गए
 Pinned items are always kept	पिन किए गए आइटम हमेशा रखे जाते हैं
@@ -402,7 +391,6 @@ Quick settings button	त्वरित सेटिंग्स बटन
 Quit	बाहर निकलें
 RAM	RAM
 Rain	बारिश
-Ready to paste; each one is saved in your Screenshots folder too	पेस्ट के लिए तैयार; हर एक आपके Screenshots फ़ोल्डर में भी सहेजा जाता है
 Recent	हाल के
 Recovery	पुनर्प्राप्ति
 Reminder	रिमाइंडर
@@ -424,9 +412,6 @@ Screen	स्क्रीन
 Screen time	स्क्रीन टाइम
 Screen {}	स्क्रीन {}
 Screens	स्क्रीन
-Screenshot	स्क्रीनशॉट
-Screenshot key	स्क्रीनशॉट कुंजी
-Screenshot taken	स्क्रीनशॉट लिया गया
 Search	खोज
 Search key	खोज कुंजी
 Search on the dock	डॉक पर खोज
@@ -503,7 +488,6 @@ That time is over	वह समय बीत चुका है
 The Windows logo in your accent colour, or in Windows' blue	Windows लोगो आपके एक्सेंट रंग में या Windows के नीले रंग में
 The closed island stays a thin line; hover it to see the music	बंद आइलैंड पतली लाइन ही रहता है; संगीत देखने के लिए पॉइंटर ले जाएँ
 The dock sits in the middle of this edge	डॉक इस किनारे के बीच में रहता है
-The last ones show here	हाल के स्क्रीनशॉट यहाँ दिखेंगे
 The link didn't answer: check the internet connection, or copy it again.	लिंक ने जवाब नहीं दिया: इंटरनेट कनेक्शन जाँचें या इसे फिर से कॉपी करें।
 The notch already shows the time when nothing is playing	कुछ न चलने पर नॉच पहले से समय दिखाता है
 The one playing	सक्रिय प्लेयर
@@ -604,7 +588,6 @@ Windows can't read that picture	Windows वह चित्र नहीं प�
 Windows couldn't join {}	Windows {} से कनेक्ट नहीं हो सका
 Windows couldn't list Wi-Fi networks	Windows Wi-Fi नेटवर्क की सूची नहीं बना सका
 Windows couldn't switch the display mode	Windows डिस्प्ले मोड नहीं बदल सका
-Windows didn't allow it just now	Windows ने अभी इसकी अनुमति नहीं दी
 Windows didn't change the mobile hotspot	Windows ने मोबाइल हॉटस्पॉट नहीं बदला
 Windows didn't turn {} on	Windows ने {} चालू नहीं किया
 Windows go under the dock	विंडो डॉक के नीचे तक जाएँ

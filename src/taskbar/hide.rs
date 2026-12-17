@@ -1,5 +1,4 @@
-//! Tucking the dock away: into its edge while a maximised window (or one
-//! snapped under it) has the screen, and altogether for a fullscreen app.
+//! Smart dock: keep windowed apps visible and tuck into the edge in fullscreen.
 //! Pushing the pointer against the edge brings a tucked dock back; it goes
 //! again once the pointer has left it.
 //!
@@ -31,7 +30,8 @@ pub enum Place {
     Out,
     /// Inside its edge, listening for the pointer there.
     Tucked,
-    /// Not on screen at all.
+    /// Not on screen at all (reserved for future use).
+    #[allow(dead_code)]
     Gone,
 }
 
@@ -66,7 +66,7 @@ pub fn cover_of(windows: &[Seen], screen: RectI, dock: RectI, mode: BarHide, gam
     match mode {
         BarHide::Always => Cover::Window,
         BarHide::Maximized if windows.iter().any(wants_room) => Cover::Window,
-        BarHide::Maximized | BarHide::Off => Cover::Clear,
+        BarHide::Maximized | BarHide::Off | BarHide::Fullscreen => Cover::Clear,
     }
 }
 
@@ -94,14 +94,15 @@ impl Hiding {
             Cover::Clear => Place::Out,
             Cover::Window if self.called => Place::Out,
             Cover::Window => Place::Tucked,
-            Cover::Fullscreen => Place::Gone,
+            Cover::Fullscreen if self.called => Place::Out,
+            Cover::Fullscreen => Place::Tucked,
         }
     }
 
     /// Whether the dock is out over a window, and so must notice the
     /// pointer leaving.
     pub fn watching(&self) -> bool {
-        self.cover == Cover::Window && self.called && !self.panel
+        self.cover != Cover::Clear && self.called && !self.panel
     }
 
     /// The windows changed. A dock in use (`busy`: the pointer is on it, or
@@ -110,7 +111,7 @@ impl Hiding {
         if cover == self.cover {
             return self;
         }
-        Hiding { cover, called: cover == Cover::Window && busy, away: 0, ..self }
+        Hiding { cover, called: cover != Cover::Clear && busy, away: 0, ..self }
     }
 
     /// Start or Search opened or closed. Closing it with the pointer on the
@@ -119,13 +120,13 @@ impl Hiding {
         if open == self.panel {
             return self;
         }
-        let called = if open { self.called } else { self.cover == Cover::Window && busy };
+        let called = if open { self.called } else { self.cover != Cover::Clear && busy };
         Hiding { panel: open, called, away: 0, ..self }
     }
 
     /// The pointer pushed against the edge.
     pub fn call(self) -> Hiding {
-        Hiding { called: self.cover == Cover::Window, away: 0, ..self }
+        Hiding { called: self.cover != Cover::Clear, away: 0, ..self }
     }
 
     /// A look at the pointer while the dock is out over a window.
@@ -225,6 +226,13 @@ mod tests {
     }
 
     #[test]
+    fn smart_mode_keeps_windowed_and_desktop_visible() {
+        assert_eq!(cover(&[], BarHide::Fullscreen), Cover::Clear);
+        assert_eq!(cover(&[win(SCREEN, true, false)], BarHide::Fullscreen), Cover::Clear);
+        assert_eq!(cover(&[win(SCREEN, false, false)], BarHide::Fullscreen), Cover::Fullscreen);
+    }
+
+    #[test]
     fn always_covers_an_empty_screen() {
         assert_eq!(cover(&[], BarHide::Always), Cover::Window);
         assert_eq!(cover(&[], BarHide::Maximized), Cover::Clear);
@@ -265,9 +273,10 @@ mod tests {
     }
 
     #[test]
-    fn a_fullscreen_app_cannot_be_interrupted() {
-        let h = Hiding::default().set_cover(Cover::Fullscreen, true);
-        assert_eq!((h.place(), h.call().place()), (Place::Gone, Place::Gone));
+    fn fullscreen_dock_can_be_called_and_retracted() {
+        let h = Hiding::default().set_cover(Cover::Fullscreen, false);
+        assert_eq!((h.place(), h.call().place()), (Place::Tucked, Place::Out));
+        assert_eq!(h.call().look(false).look(false).place(), Place::Tucked);
         // Back to a maximised window: tucked, not out.
         assert_eq!(h.set_cover(Cover::Window, false).place(), Place::Tucked);
     }
