@@ -1,10 +1,3 @@
-# PixelPerch translations: 日本語 (Japanese) (ja)
-#
-# One entry per line: the English text, exactly as in keys.txt, then ONE TAB, then the translation.
-# Keep every {} : a number or a name goes there. You may move it within the sentence,
-# or write {0}, {1}... to put the values in another order.
-# Lines starting with # are comments. Text with no line here shows in English.
-# Don't translate PixelPerch, Windows, or names of other products.
 +{} background	+{} バックグラウンド
 +{} more	+{} 件
 0 min	0 分
@@ -12,11 +5,12 @@
 7 days	7 日間
 A note before events	予定の前に通知
 A thin strip at the end of the dock	ドックの端にある細いバー
-AI	AI
 About this PC	バージョン情報
 Accent colour	アクセントカラー
 Accessibility	アクセシビリティ
 Activation	ライセンス認証
+Add a reminder, e.g. Meeting 15:30	リマインダーを追加 (例: 会議 15:30)
+Add a task, e.g. Pay rent friday	タスクを追加 (例: 家賃を払う 18:00)
 Add a time, like 6pm or tomorrow	6pm や tomorrow のように時刻を追加してください
 Airplane mode	機内モード
 All	すべて
@@ -30,11 +24,14 @@ Anime	アニメ
 App	アプリ
 Appearance	外観
 Apps listed in the Task Manager tab	タスク マネージャー タブに表示するアプリの数
+Apps not kept	除外するアプリ
 Apps on each screen	各画面のアプリ
+Apps show up here once they play something.	何かを再生するとアプリがここに表示されます。
 Apps, Windows settings and your files, by name	アプリ、Windows の設定、ファイルを名前で検索
 Area	範囲
 Auto	自動
 Auto-hide	自動的に隠す
+Automatic	自動
 Background	背景
 Battery opens	バッテリーのクリックで開く
 Behaviour	動作
@@ -42,12 +39,12 @@ Black	ブラック
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth とデバイス
 Bluetooth devices	Bluetooth デバイス
+Bluetooth devices disconnecting	Bluetooth デバイスの切断
 Bluetooth is off	Bluetooth はオフです
 Bottom	下
 Brightness	明るさ
-Built-in screen	内蔵ディスプレイ
-Screen {}	ディスプレイ {}
 Brightness can't be changed on this screen	この画面では明るさを変更できません
+Built-in screen	内蔵ディスプレイ
 Busy	予定あり
 CPU	CPU
 Calendar	カレンダー
@@ -66,6 +63,7 @@ City	都市
 Clear	クリア
 Clear all	すべてクリア
 Clear all?	すべてクリア？
+Clear sky	快晴
 Clear unpinned?	固定以外をクリア？
 Clear?	クリア？
 Clicking an item also pastes it where you were typing	項目をクリックすると、入力中の場所にも貼り付けます
@@ -75,6 +73,7 @@ Clipboard history, screenshots and wallpapers	クリップボードの履歴、�
 Clipboard settings	クリップボードの設定
 Clock	時計
 Clock on the dock	ドックの時計
+Clock while music plays	音楽再生中も時計を表示
 Close	閉じる
 Close after leaving	離れてから閉じるまで
 Close all windows	すべてのウィンドウを閉じる
@@ -117,8 +116,11 @@ Date and time	日付と時刻
 Default apps	既定のアプリ
 Delete it?	削除しますか？
 Delete settings and history too	設定と履歴も削除する
+Desktop PCs only	デスクトップ PC のみ
 Disconnect	切断
+Disconnected	切断されました
 Display	ディスプレイ
+Down and up beside the icon, every second	アイコンの横に下りと上りを毎秒表示
 Drag all	すべてドラッグ
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	範囲をドラッグするか、ウィンドウをクリック  ·  Enter で全体  ·  Esc
 Drive {}	ドライブ {}
@@ -129,7 +131,9 @@ Drop pictures, videos or documents here	ここに画像、動画、ドキュメ�
 Duplicate	複製
 Dynamic Island and dock	Dynamic Island とドック
 Empty pill	空のピル
+Enable Hwiniland Dock	Hwiniland のタスクバーを使う
 End	終了
+End task	タスクの終了
 Energy saver	省エネ機能
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter で開く  ·  Ctrl+Enter でフォルダーを表示  ·  Esc で閉じる
 Events from the calendars you use	使っているカレンダーの予定
@@ -138,8 +142,12 @@ Extend	拡張
 Fetched from LRCLIB using only the song title and artist	曲名とアーティスト名だけで LRCLIB から取得
 File shelf	ファイル シェルフ
 Files	ファイル
+Find an app	アプリを検索
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	「カレンダー購読 URL」（またはプロジェクトの「プロジェクト カレンダー フィード」）を探します。
+Fit	合わせる
+Fitted to its apps, or along the whole edge like Windows' taskbar	アプリに合わせるか、Windows のタスクバーのように端全体に広げます
 Floating	フローティング
+Floating Dock	フローティングDock
 Floating shape only	フローティングのみ
 Fog	霧
 Folder	フォルダー
@@ -153,7 +161,10 @@ Force end	強制終了
 Forest	フォレスト
 Found 1 event in {} ✓	{} で 1 件の予定が見つかりました ✓
 Found {} events in {} ✓	{1} で {0} 件の予定が見つかりました ✓
+Frequent	よく使う
 From the section you switch "Daily" on for in the Wallpapers tab	壁紙タブで「毎日」をオンにしたカテゴリから
+Full over maximised windows	最大化ウィンドウ上で全幅
+Full width	全幅
 GPU	GPU
 Game Mode	ゲーム モード
 Games and videos get the whole screen	ゲームや動画は画面全体に表示
@@ -171,6 +182,7 @@ Hang from the edge like the notch, or float above it	ノッチのように端に
 Hanging	吊り下げ
 Hanging joins the top edge like a laptop notch	吊り下げはノート PC のノッチのように上端につながります
 Heavy rain	大雨
+Hidden	非表示
 Hidden (password). Click to copy it again.	非表示（パスワード）。クリックすると再度コピーします。
 Hidden on screen and encrypted for your Windows account	画面には表示せず、Windows アカウント用に暗号化します
 Hide in fullscreen	全画面表示で隠す
@@ -184,6 +196,11 @@ How long volume, caps lock… popups stay	音量や Caps Lock などのポップ
 How quickly the island opens and closes	アイランドが開閉する速さ
 How thick the dock is	ドックの太さ
 How thick the line is over maximised windows	最大化ウィンドウ上での線の太さ
+Hwiniland Dock	Hwiniland 独自のドック
+Hwiniland is still in use: {}	Hwiniland はまだ使用中です：{}
+Hwiniland is still running and couldn't be closed: {}	Hwiniland はまだ実行中で、閉じられませんでした：{}
+Hwiniland isn't in that folder any more	Hwiniland はそのフォルダーにありません
+Hwiniland requires Windows 10 version 2004 or later.	Hwiniland には Windows 10 (2004+) が必要です。
 Icon size	アイコンのサイズ
 Icon zoom	アイコンの拡大
 Icons grow under the pointer	ポインターの下のアイコンが大きくなります
@@ -207,22 +224,27 @@ It is in {}	場所：{}
 It starts with Windows, for this account only.	このアカウントでのみ、Windows と一緒に起動します。
 It stays on your PC. Off in Settings, Tabs.	データはこの PC にのみ保存されます。記録は [設定] › [タブ] でオフにできます。
 Items to keep	保持する項目数
+Its level; a click opens the volume, the wheel over it turns it	音量を表示。クリックで音量を開き、上でホイールを回すと変わります
 Its settings and history are gone too.	設定と履歴も削除されました。
 Its settings are kept for the next time.	設定は次回のために残してあります。
 Keep on the shelf	シェルフに置く
 Keep password copies	コピーしたパスワードを保持
 Keep pill	ピルのまま
+Keep room for the island	アイランド用のスペースを確保
 Keep what you copy	コピーした内容を保持
 Kept in the Tools tab	ツール タブに保存しました
+Keyboard language	キーボードの言語
 Language	言語
 Language and region	言語と地域
 Last: {}	前回：{}
 Last: {} · {}	前回：{} · {}
 Left	左
+Length	長さ
 LibreOffice couldn't convert that file	LibreOffice でそのファイルを変換できませんでした
 LibreOffice isn't there any more	LibreOffice が見つからなくなりました
 LibreOffice took too long	LibreOffice の処理に時間がかかりすぎました
 Light	ライト
+Line on Show desktop	デスクトップの表示の線
 Links	リンク
 Live captions	ライブ キャプション
 Loading controls…	コントロールを読み込み中…
@@ -238,6 +260,7 @@ Magnifier	拡大鏡
 Main screen	メイン画面
 Make it…	変換先…
 Make them… (one PDF for all)	変換先…（PDF は 1 つにまとめます）
+Maximised and snapped windows stop below it	最大化やスナップしたウィンドウはその下に収まります
 Measuring…	測定中…
 Memory	メモリ
 Microphone	マイク
@@ -249,6 +272,7 @@ Minimal	ミニマル
 Mirror Windows notifications in the island	Windows の通知をアイランドにも表示
 Mobile hotspot	モバイル ホットスポット
 Mobile hotspot isn't available on this connection	この接続ではモバイル ホットスポットを使用できません
+Mono	モノクロ
 Mono audio	モノラル オーディオ
 More Bluetooth settings	その他の Bluetooth 設定
 More Wi-Fi settings	その他の Wi-Fi 設定
@@ -270,6 +294,9 @@ Nearby sharing	近距離共有
 Needs Office or LibreOffice (free)	Office または LibreOffice（無料）が必要です
 Needs a password: opening Windows' Wi-Fi list	パスワードが必要です：Windows の Wi-Fi 一覧を開きます
 Network and internet	ネットワークとインターネット
+Network on the dock	ドックにネットワーク
+Network speed always shown	ネットワーク速度を常に表示
+Never	表示しない
 New note	新しいメモ
 New notifications drop down from the island	新しい通知がアイランドから表示されます
 New notifications from your apps show up here	アプリからの新しい通知がここに表示されます
@@ -279,6 +306,8 @@ Next: {}	次：{}
 Night light	夜間モード
 Night light can't be changed on this Windows build	この Windows ビルドでは夜間モードを変更できません
 No Wi-Fi adapter	Wi-Fi アダプターがありません
+No app is playing sound	音を再生しているアプリはありません
+No app matches	一致するアプリはありません
 No lyrics for this track	この曲の歌詞はありません
 No matches	一致する項目はありません
 No more fit	いっぱいです
@@ -290,10 +319,12 @@ No screenshot	スクリーンショットの撮影に失敗
 No sound device	サウンド デバイスがありません
 No wireless displays found	ワイヤレス ディスプレイが見つかりません
 None. Use the bell-off button on a notification to mute its app.	ありません。通知のベル オフ ボタンで、そのアプリをミュートできます。
+None. Use the button on a clipboard item to skip its app.	なし。クリップボードの項目にあるボタンで、コピー元のアプリを除外できます。
 Normal	標準
 Not adjustable on this screen	この画面では調整できません
 Not all converted	一部を変換できませんでした
 Not available	利用できません
+Not connected	接続されていません
 Not converted	変換できませんでした
 Not converted: {}	変換できませんでした：{}
 Not converted: {} and {} more	変換できませんでした：{} ほか {} 件
@@ -308,6 +339,7 @@ Nothing copied yet	まだ何もコピーしていません
 Nothing counted here yet	スクリーン タイムはまだ記録されていません
 Nothing on this day	この日の予定はありません
 Nothing playing	再生していません
+Nothing to do	やることはありません
 Notification access is off	通知へのアクセスはオフです
 Notifications	通知
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	通知は設定されていません：{}。後で通知タブから設定できます。
@@ -320,11 +352,13 @@ Ocean	オーシャン
 Of the words in the island, the dock and Settings	アイランド、ドック、設定の表示言語
 Off	オフ
 Off: nothing is counted. It never leaves your PC.	オフにするとスクリーン タイムの記録が停止します。データは PC 内にのみ保存されます。
+Off: the Windows key still opens Start	オフ: Windows キーでスタートは引き続き開きます
 Office couldn't be started	Office を起動できませんでした
 Office couldn't convert that file	Office でそのファイルを変換できませんでした
 Office took too long	Office の処理に時間がかかりすぎました
 On	オン
 On GitHub, every 10 minutes; they are installed when you say so	GitHub で 10 分ごとに確認。インストールは指示したときだけ
+On the closed island, between the cover and the bars	閉じたアイランドのジャケットとバーの間に表示
 On the island, 10 minutes before each one starts	各予定の 10 分前にアイランドに表示
 On the left, under “Settings for my calendars”, pick a calendar.	左側の「マイカレンダーの設定」でカレンダーを選びます。
 One moment	お待ちください
@@ -342,6 +376,7 @@ Open config file	構成ファイルを開く
 Open corners	開いたときの角
 Open data folder	データ フォルダーを開く
 Open height	開いたときの高さ
+Open network	オープン ネットワーク
 Open width	開いたときの幅
 Open {}	{} を開く
 Opens Windows' search	Windows の検索を開きます
@@ -358,17 +393,14 @@ Permission wasn't given	許可されませんでした
 Photos	写真
 Pick an area or a window, from any app	どのアプリからでも範囲やウィンドウを選択
 Pin to taskbar	タスクバーにピン留めする
+Pinned	ピン留め済み
 Pinned items are always kept	ピン留めした項目は常に保持されます
-PixelPerch Settings	PixelPerch の設定
 PixelPerch Setup	PixelPerch セットアップ
 PixelPerch is removed	PixelPerch を削除しました
 PixelPerch is running	PixelPerch は実行中です
-PixelPerch is still in use: {}	PixelPerch はまだ使用中です：{}
-PixelPerch is still running and couldn't be closed: {}	PixelPerch はまだ実行中で、閉じられませんでした：{}
-PixelPerch isn't in that folder any more	PixelPerch はそのフォルダーにありません
-PixelPerch needs Windows 11.	PixelPerch には Windows 11 が必要です。
 PixelPerch's controls on the island, or Windows' quick settings	アイランドの PixelPerch コントロール、または Windows のクイック設定
-PixelPerch's own dock	PixelPerch 独自のドック
+Player to follow	優先するプレーヤー
+Pop up when Windows' banners are off	Windows の通知バナーがオフでもポップアップを表示
 Popup time	ポップアップの表示時間
 Popups	ポップアップ
 Power and battery	電源とバッテリー
@@ -377,13 +409,15 @@ Preview files with Space	Space でファイルをプレビュー
 Printers and scanners	プリンターとスキャナー
 Privacy and security	プライバシーとセキュリティ
 Project	投影
-Project page	プロジェクト ページ
 Push the pointer against the edge to bring the dock back	ポインターを端に押し当てるとドックが戻ります
 Quick	速い
 Quick Controls	クイック コントロール
+Quick settings	クイック設定
+Quick settings button	クイック設定ボタン
 Quit	終了
 RAM	RAM
 Rain	雨
+Ready to paste; each one is saved in your Screenshots folder too	すぐに貼り付け可能。スクリーンショット フォルダーにも保存されます
 Recent	最近
 Recovery	回復
 Reminder	リマインダー
@@ -403,10 +437,12 @@ Saved {} ago	{}前に保存しました
 Say Yes when Windows asks	Windows から確認されたら [はい] を選んでください
 Screen	画面
 Screen time	スクリーン タイム
+Screen {}	ディスプレイ {}
 Screens	複数の画面
 Screenshot	スクリーンショット
 Screenshot key	スクリーンショットのキー
 Screenshot taken	スクリーンショットを撮りました
+Scroll over the dock to turn the volume	ドックの上でスクロールして音量を変えます
 Search	検索
 Search key	検索のキー
 Search on the dock	ドックの検索
@@ -428,6 +464,7 @@ Show notch	ノッチを表示
 Show notifications	通知を表示
 Show tray icon	トレイアイコンを表示
 Showers	にわか雨
+Shown when you have more than one; a click switches	キーボードの言語が複数あるときに表示し、クリックで言語を切り替えます
 Shows when it's muted or in use; a click opens its settings	マイクのミュート中や使用中に表示し、クリックでマイクの設定を開きます
 Shrink to a thin line so it never covers tabs	細い線に縮めて、タブを隠さないようにします
 Side	位置
@@ -436,12 +473,16 @@ Size	サイズ
 Snow	雪
 Solid when closed	閉じたときは不透明
 Some files are still in use: {}	一部のファイルはまだ使用中です：{}
+Song title on the closed island	閉じたアイランドに曲名を表示
 Sound	サウンド
+Sound on the dock	ドックのサウンド
 Sound output	サウンド出力
 Space	宇宙
 Space between an island dock and the screen edge	アイランド型ドックと画面端の間隔
 Speakers	スピーカー
 Start	スタート
+Start button	スタート ボタン
+Start on the dock	ドックにスタート
 Start settings	スタートの設定
 Start with Windows	Windows と一緒に起動
 Startup apps	スタートアップ アプリ
@@ -451,6 +492,7 @@ Sticky keys aren't available	固定キーは利用できません
 Stopped; the rest wasn't converted	停止しました。残りは変換されていません
 Storage	ストレージ
 Sunset	サンセット
+Support PixelPerch	PixelPerch を支援
 Synced lyrics	同期歌詞
 Tabs	タブ
 Task Manager	タスク マネージャー
@@ -475,16 +517,19 @@ That kind of file can't be converted	その種類のファイルは変換でき�
 That link gives a web page, not a calendar: copy the secret (iCal) address.	そのリンクはカレンダーではなく Web ページです。非公開（iCal）アドレスをコピーしてください。
 That picture couldn't be written	その画像を書き込めませんでした
 That time is over	その時刻は過ぎています
+The Windows logo in your accent colour, or in Windows' blue	Windows ロゴをアクセントカラーまたは Windows の青で表示
+The closed island stays a thin line; hover it to see the music	閉じたアイランドは細い線のままです。ポインターを合わせると音楽が表示されます
 The dock sits in the middle of this edge	ドックはこの端の中央に配置されます
 The last ones show here	最近のスクリーンショットがここに表示されます
 The link didn't answer: check the internet connection, or copy it again.	リンクから応答がありません。インターネット接続を確認するか、もう一度コピーしてください。
 The notch already shows the time when nothing is playing	何も再生していないときは、ノッチに時刻が表示されます
+The one playing	再生中のアプリ
 The picture service didn't answer	画像サービスから応答がありません
 The shelf is full	シェルフがいっぱいです
 The update couldn't be put in place. Nothing has changed.	更新を適用できませんでした。何も変更されていません。
-The update is being fetched again	更新を再取得しています
 The weather service didn't answer	天気サービスから応答がありません
 The window couldn't be opened.	ウィンドウを開けませんでした。
+Their copies stay out of the history	これらのアプリからコピーした内容は履歴に残りません。
 Theme	テーマ
 Theme, shape and size of the island	アイランドのテーマ、形状、サイズ
 Themes	テーマ
@@ -492,15 +537,14 @@ Themes without an accent of their own use it, and follow when it changes	独自�
 Then go to another folder or app and drag them out again	その後、別のフォルダーやアプリにドラッグして取り出します
 There is no room for the pictures	画像を保存する空き容量がありません
 There is no room to work in	一時フォルダーを作成できませんでした
-There is no update	更新はありません
 There is no wallpaper of your own to go back to	戻せる元の壁紙がありません
 These never pop up	これらのアプリの通知はアイランドにポップアップしません
 Thin line	細い線
 Thin line thickness	細い線の太さ
+Thin line while music plays	音楽再生中も細い線
 This file can't be made into that format	このファイルはその形式に変換できません
 This file can't be read: {}	このファイルを読み取れません：{}
 This file couldn't be converted	このファイルを変換できませんでした
-This file isn't whole ({} names)	このファイルは不完全です（名前 {} 個）
 This is PixelPerch {}	PixelPerch {} です
 This is the newest	最新バージョンです
 This needs Microsoft Office or LibreOffice	Microsoft Office または LibreOffice が必要です
@@ -512,22 +556,25 @@ To {}  ·  {}%	{} に変換  ·  {}%
 Today	今日
 Today {} to {}	今日 {}～{}
 Today's	今日の
+Todo	ToDo
 Tomorrow	明日
 Tools	ツール
 Top	上
 Touchpad	タッチパッド
 Town or city	市区町村
+Tray icons	トレイアイコン
 Troubleshoot	トラブルシューティング
 Try again	再試行
 Try another word, or another tab	別の言葉か、別のタブで試してください
 Turn auto-hide off	自動的に隠すをオフ
 Turn auto-hide on	自動的に隠すをオン
+Turn off an app's banners in Windows to see it only here	通知をアイランドだけに表示するには、Windows でそのアプリの通知バナーをオフにします
 Turn on location for desktop apps to see networks	ネットワークを表示するには、デスクトップ アプリの位置情報をオンにしてください
 Turn on the color filter shortcut in Settings once	設定でカラー フィルターのショートカットを一度オンにしてください
 Type your town to see it here	市区町村を入力するとここに表示されます
 Typing	入力
-Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	「予定表を公開する」で予定表と「すべての詳細を閲覧可能」を選び、[公開] を押します。
 Under the record: the apps' icons, without their names	レコードの下：アプリのアイコンだけ、名前なし
+Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	「予定表を公開する」で予定表と「すべての詳細を閲覧可能」を選び、[公開] を押します。
 Unknown title	不明なタイトル
 Unpin from taskbar	タスクバーからピン留めを外す
 Unread badges	未読バッジ
@@ -539,13 +586,15 @@ Update ready	更新の準備ができました
 Updated	更新しました
 Updates	更新
 Updates come from the Microsoft Store	更新は Microsoft Store から配信されます
-Use PixelPerch's taskbar	PixelPerch のタスクバーを使う
 VPN	VPN
 Version {}	バージョン {}
 Violet	バイオレット
 Voice access	音声アクセス
 Volume	音量
 Volume mixer	音量ミキサー
+Volume per app	アプリごとの音量
+Volume with the wheel	ホイールで音量調節
+Volume, Wi-Fi and more in one click	音量、Wi-Fi などをワンクリックで
 Wait for this one first	この処理が終わるまでお待ちください
 Wallpaper	壁紙
 Wallpapers	壁紙
@@ -554,7 +603,9 @@ What drops down from the island	アイランドから表示するもの
 What the closed island shows	閉じたアイランドに表示するもの
 What you copy, kept for later	コピーした内容を後で使えるよう保持
 Whatever you start shows up here	起動したものがここに表示されます
+When a network connects or disconnects	ネットワークの接続時と切断時
 When nothing is playing	何も再生していないとき
+When several apps have music, the island shows this one	複数のアプリで音楽を再生しているときに、アイランドに表示するプレーヤーを選びます
 Where PixelPerch goes	PixelPerch のインストール先
 Where things are kept, and the version	データの保存場所とバージョン
 Which monitor shows the island	アイランドを表示するモニター
@@ -562,6 +613,8 @@ Which tabs the open island has, and their keys	開いたアイランドのタブ
 While something plays	再生中
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi はオフです
+Wi-Fi or cable; a click shows how fast it is	Wi-Fi または有線の接続を表示し、クリックで通信速度を表示します
+Wider while music plays, with the title and artist beside the cover	音楽の再生中は幅を広げ、ジャケットの横に曲名とアーティストを表示
 Widgets	ウィジェット
 Windows	Windows
 Windows Security	Windows セキュリティ
@@ -570,15 +623,16 @@ Windows accent colour	Windows のアクセントカラー
 Windows asks for your permission once	Windows から一度だけ許可を求められます
 Windows asks once; PixelPerch then restarts	Windows で一度確認された後、PixelPerch が再起動します
 Windows behind don't show through; music colours still do	背後のウィンドウは透けません。音楽の色は表示されます
+Windows blue	Windows の青
 Windows can't read that picture	Windows でその画像を読み取れません
 Windows couldn't join {}	Windows は {} に接続できませんでした
 Windows couldn't list Wi-Fi networks	Windows で Wi-Fi ネットワークを一覧表示できませんでした
 Windows couldn't switch the display mode	Windows で表示モードを切り替えられませんでした
 Windows didn't allow it just now	今は Windows に許可されませんでした
 Windows didn't change the mobile hotspot	Windows でモバイル ホットスポットを変更できませんでした
-Windows didn't take the certificate	Windows に証明書が受け入れられませんでした
 Windows didn't take the picture	Windows に画像が受け入れられませんでした
 Windows didn't turn {} on	Windows で {} をオンにできませんでした
+Windows go under the dock	ウィンドウをドックの下まで広げる
 Windows has no support for this file's format	Windows はこのファイル形式をサポートしていません
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows で Bluetooth デバイスが見つかりません。Windows の Bluetooth ページでも検索が続く場合は、Windows で問題を調べることができます。
 Windows kept {} on	Windows で {} がオンのままです
@@ -588,8 +642,12 @@ Windows refused the change ({})	Windows に変更を拒否されました（{}�
 Windows' folder wasn't found	Windows フォルダーが見つかりません
 Windows' picture support is missing	Windows の画像サポートがありません
 Windows' search isn't running, so files are left out	Windows Search が実行されていないため、ファイルは含まれません
+Wired	有線
+With Auto-hide off: maximised windows fill the screen	自動的に隠すがオフのとき: 最大化したウィンドウが画面全体に広がります
 With Auto-hide on	自動的に隠すがオンのとき
 With more than one screen	複数の画面があるとき
+Without it, right-click the island for Settings and Quit	オフのときは、アイランドを右クリックして設定と終了
+Without it, the strip lights up only under the pointer	オフにすると、ポインターを合わせたときだけ光ります
 Working on it…	処理中…
 Write something down…	何か書き留めましょう…
 W{}	第 {} 週
@@ -611,6 +669,7 @@ under 1 min	1 分未満
 {} bytes	{} バイト
 {} days ago	{} 日前
 {} documents	{} 個のドキュメント
+{} done	完了 {} 件
 {} events	{} 件の予定
 {} files saved	{} 個のファイルを保存しました
 {} free	空き {}
@@ -633,88 +692,3 @@ under 1 min	1 分未満
 {}d	{}日
 {}h	{}時間
 {}m	{}分
-Open network	オープン ネットワーク
-Clear sky	快晴
-Thin line while music plays	音楽再生中も細い線
-The closed island stays a thin line; hover it to see the music	閉じたアイランドは細い線のままです。ポインターを合わせると音楽が表示されます
-Song title on the closed island	閉じたアイランドに曲名を表示
-Wider while music plays, with the title and artist beside the cover	音楽の再生中は幅を広げ、ジャケットの横に曲名とアーティストを表示
-Windows go under the dock	ウィンドウをドックの下まで広げる
-With Auto-hide off: maximised windows fill the screen	自動的に隠すがオフのとき: 最大化したウィンドウが画面全体に広がります
-Line on Show desktop	デスクトップの表示の線
-Without it, the strip lights up only under the pointer	オフにすると、ポインターを合わせたときだけ光ります
-Volume with the wheel	ホイールで音量調節
-Scroll over the dock to turn the volume	ドックの上でスクロールして音量を変えます
-End task	タスクの終了
-Keyboard language	キーボードの言語
-Shown when you have more than one; a click switches	キーボードの言語が複数あるときに表示し、クリックで言語を切り替えます
-Start button	スタート ボタン
-The Windows logo in your accent colour, or in Windows' blue	Windows ロゴをアクセントカラーまたは Windows の青で表示
-Windows blue	Windows の青
-Keep room for the island	アイランド用のスペースを確保
-Maximised and snapped windows stop below it	最大化やスナップしたウィンドウはその下に収まります
-Volume per app	アプリごとの音量
-No app is playing sound	音を再生しているアプリはありません
-Length	長さ
-Fitted to its apps, or along the whole edge like Windows' taskbar	アプリに合わせるか、Windows のタスクバーのように端全体に広げます
-Fit	合わせる
-Full width	全幅
-Full over maximised windows	最大化ウィンドウ上で全幅
-Network on the dock	ドックにネットワーク
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi または有線の接続を表示し、クリックで通信速度を表示します
-Network speed always shown	ネットワーク速度を常に表示
-Down and up beside the icon, every second	アイコンの横に下りと上りを毎秒表示
-Sound on the dock	ドックのサウンド
-Its level; a click opens the volume, the wheel over it turns it	音量を表示。クリックで音量を開き、上でホイールを回すと変わります
-Quick settings	クイック設定
-Wired	有線
-Not connected	接続されていません
-Mono	モノクロ
-Quick settings button	クイック設定ボタン
-Never	表示しない
-Add a reminder, e.g. Meeting 15:30	リマインダーを追加 (例: 会議 15:30)
-Volume, Wi-Fi and more in one click	音量、Wi-Fi などをワンクリックで
-Desktop PCs only	デスクトップ PC のみ
-Find an app	アプリを検索
-No app matches	一致するアプリはありません
-Apps not kept	除外するアプリ
-Their copies stay out of the history	これらのアプリからコピーした内容は履歴に残りません。
-None. Use the button on a clipboard item to skip its app.	なし。クリップボードの項目にあるボタンで、コピー元のアプリを除外できます。
-Ready to paste; each one is saved in your Screenshots folder too	すぐに貼り付け可能。スクリーンショット フォルダーにも保存されます
-Without it, right-click the island for Settings and Quit	オフのときは、アイランドを右クリックして設定と終了
-AI apps on this PC, a website, or any program	この PC の AI アプリ、Web サイト、または任意のプログラム
-Add a task, e.g. Pay rent friday	タスクを追加 (例: 家賃を払う 18:00)
-Add your own	自分で追加
-Apps show up here once they play something.	何かを再生するとアプリがここに表示されます。
-Assistants	アシスタント
-Automatic	自動
-Click one to show or hide it in the AI tab	アシスタントをクリックすると AI タブでの表示と非表示が切り替わります
-Click to add	クリックして追加
-It is in the AI tab already.	このアシスタントはすでに AI タブにあります。
-Looking for apps on this PC…	この PC のアプリを探しています…
-No AI apps found on this PC.	この PC に AI アプリは見つかりませんでした。
-Nothing to do	やることはありません
-Or copy a website's link or a program's path, then press Paste link.	または Web サイトのリンクかプログラムのパスをコピーして「リンクを貼り付け」を押してください。
-Player to follow	優先するプレーヤー
-The AI tab is full: hide one to add another.	AI タブがいっぱいです。追加するには、別のアシスタントを非表示にしてください。
-The clipboard has no link or program path.	クリップボードにリンクやプログラムのパスがありません。
-The one playing	再生中のアプリ
-Website	Web サイト
-When several apps have music, the island shows this one	複数のアプリで音楽を再生しているときに、アイランドに表示するプレーヤーを選びます
-Which assistants the AI tab shows	AI タブに表示するアシスタント
-Pop up when Windows' banners are off	Windows の通知バナーがオフでもポップアップを表示
-Turn off an app's banners in Windows to see it only here	通知をアイランドだけに表示するには、Windows でそのアプリの通知バナーをオフにします
-Support PixelPerch	PixelPerch を支援
-Start on the dock	ドックにスタート
-Off: the Windows key still opens Start	オフ: Windows キーでスタートは引き続き開きます
-Todo	ToDo
-{} done	完了 {} 件
-Clock while music plays	音楽再生中も時計を表示
-On the closed island, between the cover and the bars	閉じたアイランドのジャケットとバーの間に表示
-Disconnected	切断されました
-When a network connects or disconnects	ネットワークの接続時と切断時
-Bluetooth devices disconnecting	Bluetooth デバイスの切断
-Frequent	よく使う
-Pinned	ピン留め済み
-Tray icons	トレイアイコン
-Hidden	非表示

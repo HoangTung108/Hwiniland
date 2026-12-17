@@ -1,11 +1,3 @@
-# PixelPerch translations: עברית (Hebrew) (he)
-#
-# One entry per line: the English text, exactly as in keys.txt, then ONE TAB, then the translation.
-# Keep every {} : a number or a name goes there. You may move it within the sentence,
-# or write {0}, {1}... to put the values in another order.
-# Lines starting with # are comments. Text with no line here shows in English.
-# Don't translate PixelPerch, Windows, or names of other products.
-# Terms follow Windows 11 in Hebrew. The island is "האי", the dock is "תחנת העגינה".
 +{} background	+{} ברקע
 +{} more	+{} נוספים
 0 min	0 דק'
@@ -13,8 +5,6 @@
 7 days	7 ימים
 A note before events	תזכורת לפני אירועים
 A thin strip at the end of the dock	פס דק בקצה תחנת העגינה
-AI	בינה מלאכותית
-AI apps on this PC, a website, or any program	יישומי בינה מלאכותית במחשב זה, אתר אינטרנט או כל תוכנה
 About this PC	אודות
 Accent colour	צבע הדגשה
 Accessibility	נגישות
@@ -22,7 +12,6 @@ Activation	הפעלה
 Add a reminder, e.g. Meeting 15:30	הוסף תזכורת, לדוגמה פגישה 15:30
 Add a task, e.g. Pay rent friday	הוסף משימה, לדוגמה Pay rent friday
 Add a time, like 6pm or tomorrow	הוסף שעה, כמו 6pm או tomorrow
-Add your own	הוסף משלך
 Airplane mode	מצב טיסה
 All	הכול
 All apps	כל היישומים
@@ -40,7 +29,6 @@ Apps on each screen	יישומים בכל מסך
 Apps show up here once they play something.	יישומים יופיעו כאן כשהם ינגנו משהו.
 Apps, Windows settings and your files, by name	יישומים, הגדרות Windows והקבצים שלך, לפי שם
 Area	אזור
-Assistants	עוזרים
 Auto	אוטומטי
 Auto-hide	הסתרה אוטומטית
 Automatic	אוטומטי
@@ -78,8 +66,6 @@ Clear all?	לנקות הכול?
 Clear sky	שמיים בהירים
 Clear unpinned?	לנקות את מה שלא הוצמד?
 Clear?	לנקות?
-Click one to show or hide it in the AI tab	לחץ על אחד כדי להציג או להסתיר אותו בכרטיסיית הבינה המלאכותית
-Click to add	לחץ כדי להוסיף
 Clicking an item also pastes it where you were typing	לחיצה על פריט גם מדביקה אותו במקום שבו הקלדת
 Clipboard	לוח העתקה
 Clipboard history	היסטוריית לוח ההעתקה
@@ -145,6 +131,7 @@ Drop pictures, videos or documents here	שחרר כאן תמונות, סרטונ
 Duplicate	שכפל
 Dynamic Island and dock	אי דינמי ותחנת עגינה
 Empty pill	גלולה ריקה
+Enable Hwiniland Dock	השתמש בשורת המשימות של Hwiniland
 End	סיים
 End task	סיים משימה
 Energy saver	חיסכון באנרגיה
@@ -160,6 +147,7 @@ Find “Calendar Subscription URL” (or a project's “Project calendar feed”
 Fit	מותאם
 Fitted to its apps, or along the whole edge like Windows' taskbar	לפי היישומים, או לאורך כל הקצה כמו ב-Windows
 Floating	צף
+Floating Dock	מעגן צף
 Floating shape only	בצורה צפה בלבד
 Fog	ערפל
 Folder	תיקייה
@@ -208,6 +196,11 @@ How long volume, caps lock… popups stay	כמה זמן נשארים חלונו�
 How quickly the island opens and closes	באיזו מהירות האי נפתח ונסגר
 How thick the dock is	עובי תחנת העגינה
 How thick the line is over maximised windows	עובי הקו מעל חלונות מוגדלים
+Hwiniland Dock	תחנת העגינה של Hwiniland
+Hwiniland is still in use: {}	Hwiniland עדיין בשימוש: {}
+Hwiniland is still running and couldn't be closed: {}	Hwiniland עדיין פועל ולא ניתן היה לסגור אותו: {}
+Hwiniland isn't in that folder any more	Hwiniland כבר לא נמצא בתיקייה זו
+Hwiniland requires Windows 10 version 2004 or later.	Hwiniland דורש Windows 10 (2004+).
 Icon size	גודל סמלים
 Icon zoom	הגדלת סמלים
 Icons grow under the pointer	סמלים גדלים מתחת למצביע
@@ -227,7 +220,6 @@ Island in the music's colour	האי בצבע המוזיקה
 It couldn't be put in that folder: {}	לא ניתן היה להתקין בתיקייה זו: {}
 It couldn't be saved	לא ניתן היה לשמור
 It couldn't be started: {}	לא ניתן היה להפעיל: {}
-It is in the AI tab already.	הוא כבר נמצא בכרטיסיית הבינה המלאכותית.
 It is in {}	הוא נמצא ב-{}
 It starts with Windows, for this account only.	הוא מופעל עם Windows, בחשבון זה בלבד.
 It stays on your PC. Off in Settings, Tabs.	הוא נשאר במחשב שלך. ניתן לכבות בהגדרות, כרטיסיות.
@@ -259,7 +251,6 @@ Loading controls…	טוען פקדים…
 Location	מיקום
 Lock screen	מסך נעילה
 Look for updates	חפש עדכונים
-Looking for apps on this PC…	מחפש יישומים במחשב זה…
 Looking outside…	בודק מה קורה בחוץ…
 Looking…	מחפש…
 Looking… Windows may ask for your location first	מחפש… ייתכן ש-Windows יבקש קודם את המיקום שלך
@@ -314,7 +305,6 @@ Next to the original, which is unchanged	ליד המקור, שנשאר ללא ש
 Next: {}	הבא: {}
 Night light	אור לילה
 Night light can't be changed on this Windows build	לא ניתן לשנות את אור הלילה בגרסת Windows זו
-No AI apps found on this PC.	לא נמצאו יישומי בינה מלאכותית במחשב זה.
 No Wi-Fi adapter	אין מתאם Wi-Fi
 No app is playing sound	אף יישום לא משמיע קול
 No app matches	אין יישום מתאים
@@ -391,7 +381,6 @@ Open width	רוחב במצב פתוח
 Open {}	פתח את {}
 Opens Windows' search	פותח את החיפוש של Windows
 Opens the Search tab from any app	פותח את כרטיסיית החיפוש מכל יישום
-Or copy a website's link or a program's path, then press Paste link.	או העתק קישור לאתר או נתיב של תוכנה, ולאחר מכן לחץ על "הדבק קישור".
 Over maximised windows	מעל חלונות מוגדלים
 PC screen only	מסך המחשב בלבד
 Paired	מותאם
@@ -406,16 +395,10 @@ Pick an area or a window, from any app	בחר אזור או חלון, מכל י�
 Pin to taskbar	הצמד לשורת המשימות
 Pinned	מוצמד
 Pinned items are always kept	פריטים מוצמדים נשמרים תמיד
-PixelPerch Settings	הגדרות PixelPerch
 PixelPerch Setup	התקנת PixelPerch
 PixelPerch is removed	PixelPerch הוסר
 PixelPerch is running	PixelPerch פועל
-PixelPerch is still in use: {}	PixelPerch עדיין בשימוש: {}
-PixelPerch is still running and couldn't be closed: {}	PixelPerch עדיין פועל ולא ניתן היה לסגור אותו: {}
-PixelPerch isn't in that folder any more	PixelPerch כבר לא נמצא בתיקייה זו
-PixelPerch needs Windows 11.	PixelPerch דורש Windows 11.
 PixelPerch's controls on the island, or Windows' quick settings	הפקדים של PixelPerch באי, או ההגדרות המהירות של Windows
-PixelPerch's own dock	תחנת העגינה של PixelPerch
 Player to follow	נגן למעקב
 Pop up when Windows' banners are off	הצג גם כשהבאנרים של Windows כבויים
 Popup time	משך החלון הקופץ
@@ -426,7 +409,6 @@ Preview files with Space	תצוגה מקדימה של קבצים עם רווח
 Printers and scanners	מדפסות וסורקים
 Privacy and security	פרטיות ואבטחה
 Project	הקרנה
-Project page	דף הפרויקט
 Push the pointer against the edge to bring the dock back	דחוף את המצביע אל הקצה כדי להחזיר את תחנת העגינה
 Quick	מהיר
 Quick Controls	פקדים מהירים
@@ -535,9 +517,7 @@ That kind of file can't be converted	לא ניתן להמיר קובץ מסוג 
 That link gives a web page, not a calendar: copy the secret (iCal) address.	הקישור מוביל לדף אינטרנט ולא ללוח שנה: העתק את הכתובת הסודית (iCal).
 That picture couldn't be written	לא ניתן היה לשמור את התמונה
 That time is over	הזמן הזה כבר עבר
-The AI tab is full: hide one to add another.	כרטיסיית הבינה המלאכותית מלאה: הסתר אחד כדי להוסיף אחר.
 The Windows logo in your accent colour, or in Windows' blue	הסמל של Windows בצבע ההדגשה שלך, או בכחול של Windows
-The clipboard has no link or program path.	אין בלוח ההעתקה קישור או נתיב של תוכנה.
 The closed island stays a thin line; hover it to see the music	האי הסגור נשאר קו דק; רחף מעליו כדי לראות את המוזיקה
 The dock sits in the middle of this edge	תחנת העגינה ממוקמת באמצע הקצה הזה
 The last ones show here	האחרונים מוצגים כאן
@@ -547,7 +527,6 @@ The one playing	זה שמתנגן
 The picture service didn't answer	שירות התמונות לא הגיב
 The shelf is full	המדף מלא
 The update couldn't be put in place. Nothing has changed.	לא ניתן היה להתקין את העדכון. לא שונה דבר.
-The update is being fetched again	העדכון מורד שוב
 The weather service didn't answer	שירות מזג האוויר לא הגיב
 The window couldn't be opened.	לא ניתן היה לפתוח את החלון.
 Their copies stay out of the history	ההעתקות שלהם לא נשמרות בהיסטוריה
@@ -558,7 +537,6 @@ Themes without an accent of their own use it, and follow when it changes	ערכ�
 Then go to another folder or app and drag them out again	לאחר מכן עבור לתיקייה או ליישום אחר וגרור אותם החוצה שוב
 There is no room for the pictures	אין מקום לתמונות
 There is no room to work in	אין מספיק מקום פנוי לעבודה
-There is no update	אין עדכון
 There is no wallpaper of your own to go back to	אין תמונת רקע משלך לחזור אליה
 These never pop up	אלה לעולם לא קופצים
 Thin line	קו דק
@@ -567,7 +545,6 @@ Thin line while music plays	קו דק בזמן נגינת מוזיקה
 This file can't be made into that format	לא ניתן להמיר את הקובץ לפורמט הזה
 This file can't be read: {}	לא ניתן לקרוא את הקובץ: {}
 This file couldn't be converted	לא ניתן היה להמיר את הקובץ
-This file isn't whole ({} names)	הקובץ אינו שלם ({} שמות)
 This is PixelPerch {}	זוהי גרסה {} של PixelPerch
 This is the newest	זו הגרסה העדכנית ביותר
 This needs Microsoft Office or LibreOffice	לשם כך נדרש Microsoft Office או LibreOffice
@@ -609,7 +586,6 @@ Update ready	העדכון מוכן
 Updated	עודכן
 Updates	עדכונים
 Updates come from the Microsoft Store	העדכונים מגיעים מ-Microsoft Store
-Use PixelPerch's taskbar	השתמש בשורת המשימות של PixelPerch
 VPN	VPN
 Version {}	גרסה {}
 Violet	סגול
@@ -623,7 +599,6 @@ Wait for this one first	המתן קודם לזה
 Wallpaper	תמונת רקע
 Wallpapers	תמונות רקע
 Weather	מזג אוויר
-Website	אתר אינטרנט
 What drops down from the island	מה יורד מהאי
 What the closed island shows	מה האי הסגור מציג
 What you copy, kept for later	מה שאתה מעתיק, שמור לאחר כך
@@ -633,7 +608,6 @@ When nothing is playing	כששום דבר לא מתנגן
 When several apps have music, the island shows this one	כשכמה יישומים מנגנים מוזיקה, האי מציג את זה
 Where PixelPerch goes	לאן PixelPerch יותקן
 Where things are kept, and the version	איפה הדברים נשמרים, והגרסה
-Which assistants the AI tab shows	אילו עוזרים מוצגים בכרטיסיית הבינה המלאכותית
 Which monitor shows the island	באיזה צג האי מוצג
 Which tabs the open island has, and their keys	אילו כרטיסיות יש באי הפתוח, ומקשי הקיצור שלהן
 While something plays	בזמן שמשהו מתנגן
@@ -656,7 +630,6 @@ Windows couldn't list Wi-Fi networks	Windows לא הצליח להציג רשתו
 Windows couldn't switch the display mode	Windows לא הצליח להחליף את מצב התצוגה
 Windows didn't allow it just now	Windows לא אפשר זאת כרגע
 Windows didn't change the mobile hotspot	Windows לא שינה את הנקודה החמה לנייד
-Windows didn't take the certificate	Windows לא קיבל את האישור
 Windows didn't take the picture	Windows לא קיבל את התמונה
 Windows didn't turn {} on	Windows לא הפעיל את {}
 Windows go under the dock	חלונות נכנסים מתחת לתחנת העגינה

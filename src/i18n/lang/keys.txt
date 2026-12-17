@@ -5,8 +5,6 @@
 7 days
 A note before events
 A thin strip at the end of the dock
-AI
-AI apps on this PC, a website, or any program
 About this PC
 Accent colour
 Accessibility
@@ -14,7 +12,6 @@ Activation
 Add a reminder, e.g. Meeting 15:30
 Add a task, e.g. Pay rent friday
 Add a time, like 6pm or tomorrow
-Add your own
 Airplane mode
 All
 All apps
@@ -32,7 +29,6 @@ Apps on each screen
 Apps show up here once they play something.
 Apps, Windows settings and your files, by name
 Area
-Assistants
 Auto
 Auto-hide
 Automatic
@@ -70,8 +66,6 @@ Clear all?
 Clear sky
 Clear unpinned?
 Clear?
-Click one to show or hide it in the AI tab
-Click to add
 Clicking an item also pastes it where you were typing
 Clipboard
 Clipboard history
@@ -137,6 +131,7 @@ Drop pictures, videos or documents here
 Duplicate
 Dynamic Island and dock
 Empty pill
+Enable Hwiniland Dock
 End
 End task
 Energy saver
@@ -152,6 +147,7 @@ Find “Calendar Subscription URL” (or a project's “Project calendar feed”
 Fit
 Fitted to its apps, or along the whole edge like Windows' taskbar
 Floating
+Floating Dock
 Floating shape only
 Fog
 Folder
@@ -200,6 +196,11 @@ How long volume, caps lock… popups stay
 How quickly the island opens and closes
 How thick the dock is
 How thick the line is over maximised windows
+Hwiniland Dock
+Hwiniland is still in use: {}
+Hwiniland is still running and couldn't be closed: {}
+Hwiniland isn't in that folder any more
+Hwiniland requires Windows 10 version 2004 or later.
 Icon size
 Icon zoom
 Icons grow under the pointer
@@ -219,7 +220,6 @@ Island in the music's colour
 It couldn't be put in that folder: {}
 It couldn't be saved
 It couldn't be started: {}
-It is in the AI tab already.
 It is in {}
 It starts with Windows, for this account only.
 It stays on your PC. Off in Settings, Tabs.
@@ -251,7 +251,6 @@ Loading controls…
 Location
 Lock screen
 Look for updates
-Looking for apps on this PC…
 Looking outside…
 Looking…
 Looking… Windows may ask for your location first
@@ -306,7 +305,6 @@ Next to the original, which is unchanged
 Next: {}
 Night light
 Night light can't be changed on this Windows build
-No AI apps found on this PC.
 No Wi-Fi adapter
 No app is playing sound
 No app matches
@@ -383,7 +381,6 @@ Open width
 Open {}
 Opens Windows' search
 Opens the Search tab from any app
-Or copy a website's link or a program's path, then press Paste link.
 Over maximised windows
 PC screen only
 Paired
@@ -398,16 +395,10 @@ Pick an area or a window, from any app
 Pin to taskbar
 Pinned
 Pinned items are always kept
-PixelPerch Settings
 PixelPerch Setup
 PixelPerch is removed
 PixelPerch is running
-PixelPerch is still in use: {}
-PixelPerch is still running and couldn't be closed: {}
-PixelPerch isn't in that folder any more
-PixelPerch needs Windows 11.
 PixelPerch's controls on the island, or Windows' quick settings
-PixelPerch's own dock
 Player to follow
 Pop up when Windows' banners are off
 Popup time
@@ -418,7 +409,6 @@ Preview files with Space
 Printers and scanners
 Privacy and security
 Project
-Project page
 Push the pointer against the edge to bring the dock back
 Quick
 Quick Controls
@@ -527,9 +517,7 @@ That kind of file can't be converted
 That link gives a web page, not a calendar: copy the secret (iCal) address.
 That picture couldn't be written
 That time is over
-The AI tab is full: hide one to add another.
 The Windows logo in your accent colour, or in Windows' blue
-The clipboard has no link or program path.
 The closed island stays a thin line; hover it to see the music
 The dock sits in the middle of this edge
 The last ones show here
@@ -539,7 +527,6 @@ The one playing
 The picture service didn't answer
 The shelf is full
 The update couldn't be put in place. Nothing has changed.
-The update is being fetched again
 The weather service didn't answer
 The window couldn't be opened.
 Their copies stay out of the history
@@ -550,7 +537,6 @@ Themes without an accent of their own use it, and follow when it changes
 Then go to another folder or app and drag them out again
 There is no room for the pictures
 There is no room to work in
-There is no update
 There is no wallpaper of your own to go back to
 These never pop up
 Thin line
@@ -559,7 +545,6 @@ Thin line while music plays
 This file can't be made into that format
 This file can't be read: {}
 This file couldn't be converted
-This file isn't whole ({} names)
 This is PixelPerch {}
 This is the newest
 This needs Microsoft Office or LibreOffice
@@ -601,7 +586,6 @@ Update ready
 Updated
 Updates
 Updates come from the Microsoft Store
-Use PixelPerch's taskbar
 VPN
 Version {}
 Violet
@@ -615,7 +599,6 @@ Wait for this one first
 Wallpaper
 Wallpapers
 Weather
-Website
 What drops down from the island
 What the closed island shows
 What you copy, kept for later
@@ -625,7 +608,6 @@ When nothing is playing
 When several apps have music, the island shows this one
 Where PixelPerch goes
 Where things are kept, and the version
-Which assistants the AI tab shows
 Which monitor shows the island
 Which tabs the open island has, and their keys
 While something plays
@@ -648,7 +630,6 @@ Windows couldn't list Wi-Fi networks
 Windows couldn't switch the display mode
 Windows didn't allow it just now
 Windows didn't change the mobile hotspot
-Windows didn't take the certificate
 Windows didn't take the picture
 Windows didn't turn {} on
 Windows go under the dock
