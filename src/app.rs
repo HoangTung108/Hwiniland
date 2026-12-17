@@ -142,6 +142,8 @@ pub struct App {
     text: TextCache,
     mini_marquee: MiniMarquee,
     compact_refresh_at: Option<u64>,
+    tick_interval: Option<u32>,
+    idle_interval: Option<u32>,
     monitor: MonitorInfo,
     monitor_count: usize,
     size: SizeClass,
@@ -271,7 +273,7 @@ fn live_middle(size: SizeClass, clock: bool) -> LiveMiddle {
 
 /// Keep status and media in separate horizontal lanes, with no shared pixels.
 fn mini_lanes(full: RectF) -> (RectF, RectF) {
-    let status_w = (full.w * 0.46).max(0.0);
+    let status_w = (full.w * 0.54).max(0.0);
     let gap = 6.0_f32.min((full.w - status_w).max(0.0));
     (RectF { w: status_w, ..full }, RectF { x: full.x + status_w + gap, w: (full.w - status_w - gap).max(0.0), ..full })
 }
@@ -437,13 +439,13 @@ fn draw_compact_info(p: &mut Painter, area: RectF, theme: &crate::config::Theme,
     let (time, weekday, date) = clock::signature_status();
     let timer = countdown.is_some() && area.h >= 32.0;
     let h = area.h - if timer { 12.0 } else { 0.0 };
-    let stacked = h >= 32.0;
+    let stacked = false;
     let mut clock_style = TextStyle { size: if stacked { 22.0 } else { 17.0 }, weight: 600, color: theme.text, ..TextStyle::default() };
     let mut date_style = TextStyle { size: if stacked { 13.0 } else { 12.0 }, weight: 400, color: theme.subtext, ..clock_style };
     let mut temp_style = TextStyle { size: if stacked { 19.0 } else { 16.0 }, ..clock_style };
     let date_line = format!("{weekday} {date}");
     let gap = 9.0;
-    let icon = 18.0;
+    let icon = 16.0_f32.min(h.max(0.0));
     let measure = |p: &mut Painter, s: &str, st: &TextStyle| p.text_width(s, st).ceil() + 2.0;
     let mut tw = measure(p, &time, &clock_style);
     let mut dw = if stacked { measure(p, &weekday, &date_style).max(measure(p, &date, &date_style)) } else { measure(p, &date_line, &date_style) };
@@ -457,7 +459,7 @@ fn draw_compact_info(p: &mut Painter, area: RectF, theme: &crate::config::Theme,
         dw = if stacked { measure(p, &weekday, &date_style).max(measure(p, &date, &date_style)) } else { measure(p, &date_line, &date_style) };
         ww = weather.map_or(0.0, |(t, _, _)| measure(p, t, &temp_style) + icon + 3.0);
     }
-    let show_weather = ww > 0.0 && tw + ww + gap <= room;
+    let show_weather = ww > 0.0 && tw + dw + ww + gap * 2.0 <= room;
     let weather_width = if show_weather { ww + gap } else { 0.0 };
     let short_date = tw + dw + gap + weather_width > room;
     if short_date { dw = measure(p, &date, &date_style); }
@@ -629,6 +631,8 @@ impl App {
             text: TextCache::default(),
             mini_marquee: MiniMarquee::default(),
             compact_refresh_at: None,
+            tick_interval: None,
+            idle_interval: None,
             monitor,
             monitor_count: monitors::enumerate().len(),
             size: SizeClass::Collapsed,
@@ -1150,9 +1154,14 @@ impl App {
         let marquee = &mut self.mini_marquee;
         let progress = self.panels.iter().find(|p| p.live_color().is_some()).and_then(|p| p.activity_progress()).or_else(|| if live.is_none() { self.panels.iter().find(|p| p.countdown().is_some()).and_then(|p| p.activity_progress()) } else { None });
         let panels = &mut self.panels;
-        let mut hits = Vec::new();
+        let mut hits = std::mem::take(&mut self.hits);
+        hits.clear();
         let mut shapes = Vec::new();
         let res = draw_on(self.visual.content_surface(), &self.dev.dwrite, &self.text, &theme, self.monitor.scale, |p| {
+            // Narrow specular band: no blur, capture, or extra surface.
+            if matches!(size, SizeClass::Expanded | SizeClass::Idle | SizeClass::Music | SizeClass::Slim | SizeClass::MicroMusic | SizeClass::MicroNotification | SizeClass::Notification) {
+                p.sheen(full, radius, crate::config::Rgba(105, 119, 151, 255), 105);
+            }
             match size {
                 SizeClass::Expanded => {
                     p.keep_shapes();
@@ -1163,19 +1172,31 @@ impl App {
                     if matches!(update::status(), Status::Ready(_)) {
                         draw_update(p, full, order.len(), &mut hits);
                     }
+                    let first = hits.len();
+                    p.push_clip(area);
                     panels[active].draw(p, area, &mut hits);
+                    p.pop_clip();
+                    // Invisible parts must not intercept clicks in adjacent controls.
+                    let mut i = first;
+                    while i < hits.len() {
+                        if let Some(rect) = hits[i].rect.intersection(area) {
+                            hits[i].rect = rect;
+                            i += 1;
+                        } else { hits.remove(i); }
+                    }
                     shapes = p.take_shapes();
                 }
                 SizeClass::Slim | SizeClass::MicroMusic | SizeClass::MicroNotification => {
                     let outer = full;
-                    let full = if size == SizeClass::Slim { outer } else { RectF { w: 144.0, ..outer } };
+                    let full = if size == SizeClass::Slim { outer } else { RectF { w: 180.0_f32.min(outer.w * 0.42), ..outer } };
                     // Horizontal Drop: one compact status line at the top edge.
-                    let (time, date) = clock::compact_status();
+                    let (time, weekday, day) = clock::signature_status();
+                    let date = format!("{weekday} {day}");
                     let time_style = TextStyle { size: 12.0, weight: 600, color: theme.text, align: Align::Center, ..TextStyle::default() };
                     let mut date_style = TextStyle { size: 10.0, color: theme.subtext, align: Align::Center, ..TextStyle::default() };
                     let tw = p.text_width(&time, &time_style) + 2.0;
                     let gap = 8.0;
-                    let available = (full.w - 12.0 - tw - gap).max(1.0);
+                    let available = (full.w - 20.0 - tw - gap).max(1.0);
                     let dw = p.text_width(&date, &date_style).max(1.0);
                     date_style.size *= (available / dw).clamp(0.65, 1.0);
                     let dw = (p.text_width(&date, &date_style) + 2.0).min(available);
@@ -1186,27 +1207,18 @@ impl App {
                     p.text(&date, RectF { x: x + tw + gap, w: dw, ..full }, &date_style);
                     p.pop_clip();
                     if size != SizeClass::Slim {
-                        let lane = RectF { x: outer.x + 148.0, w: (outer.w - 156.0).max(1.0), ..outer };
+                        let lane = RectF { x: full.x + full.w + 6.0, w: (outer.w - full.w - 16.0).max(0.0), ..outer };
                         let style = TextStyle { size: 10.0, color: theme.text, ..TextStyle::default() };
                         p.push_clip(lane);
                         if size == SizeClass::MicroMusic {
                             if let Some(l) = &live {
                                 let art = RectF { x: lane.x, y: lane.y + 2.0, w: 14.0, h: 14.0 };
-                                if let Some(bmp) = &l.art { p.image(bmp, art, 7.0); }
+                                if let Some(bmp) = &l.art { p.rotated_image(bmp, art, 7.0, (now % 6000) as f32 / 6000.0 * std::f32::consts::TAU); }
                                 else { p.icon('\u{E8D6}', art, 11.0, l.color); }
                                 let wave = RectF { x: lane.x + lane.w - 54.0, y: lane.y + 3.0, w: 54.0, h: 12.0 };
                                 let title = RectF { x: lane.x + 19.0, w: (lane.w - 79.0).max(1.0), ..lane };
-                                let width = p.text_width(&l.title, &style) + 2.0;
-                                if marquee.title != l.title { marquee.title.clone_from(&l.title); marquee.started = now; }
-                                let offset = if l.playing { marquee_offset(width, title.w, now.saturating_sub(marquee.started)) } else { 0.0 };
-                                p.push_clip(title);
-                                if width > title.w && l.playing {
-                                    for x in [title.x - offset, title.x - offset + width + 24.0] {
-                                        p.moving_text(&l.title, RectF { x, w: width, ..title }, &style);
-                                    }
-                                } else { p.text(&l.title, title, &style); }
-                                p.pop_clip();
-                                if let Some(v) = progress { p.music_progress(wave, v, l.playing); }
+                                p.text(&l.title, title, &style);
+                                p.aurora_bars(wave, l.playing);
                             }
                         } else if let Some(PopupKind::Notification { app, title, .. }) = &popup_kind {
                             let app_style = TextStyle { weight: 600, ..style };
@@ -1240,8 +1252,8 @@ impl App {
                 }
                 SizeClass::Collapsed | SizeClass::Music if live.is_some() => {
                     let dot = panels.iter().find(|p| p.id() == PanelId::Notifications).and_then(|p| p.strip_indicator());
-                    let mark = dot.as_ref().map_or(0.0, |d| indicator_width(p, d, 12.0) + 4.0);
                     let (status, media) = mini_lanes(full);
+                    let mark = dot.as_ref().map_or(0.0, |d| (indicator_width(p, d, 12.0) + 4.0).min(status.w * 0.2));
                     draw_compact_info(p, RectF { w: (status.w - mark).max(0.0), ..status }, &theme, None, weather.as_ref());
                     if let Some(d) = dot { draw_indicator(p, &d, RectF { x: status.x + status.w - mark, w: mark, ..status }, 9.0, d.color); }
                     let full = media;
@@ -1249,7 +1261,7 @@ impl App {
                         let r = RectF { x: full.x + LIVE_PAD, y: full.y + (full.h - LIVE_ART) / 2.0, w: LIVE_ART, h: LIVE_ART };
                         match &l.art {
                             Some(bmp) => {
-                                p.image(bmp, r, r.w / 2.0);
+                                p.rotated_image(bmp, r, r.w / 2.0, (now % 6000) as f32 / 6000.0 * std::f32::consts::TAU);
                                 p.circle(r.x + r.w / 2.0, r.y + r.h / 2.0, 1.8, crate::config::Rgba(18, 18, 22, 230));
                             }
                             None => {
@@ -1275,10 +1287,13 @@ impl App {
                     }
                 }
             }
-            if matches!(size, SizeClass::Expanded | SizeClass::Idle) {
+            if matches!(size, SizeClass::Expanded | SizeClass::Idle | SizeClass::Music | SizeClass::Slim | SizeClass::MicroMusic | SizeClass::MicroNotification | SizeClass::Notification) {
                 let outline = if sh > 0.0 { RectF { y: -radius, h: full.h + radius, ..full } } else { full };
-                let ink = theme.text;
-                p.round_rect_stroke(outline, radius, 1.0, crate::config::Rgba(ink.0, ink.1, ink.2, 68));
+                // Inset shadow and contrasting rim remain inside the window bounds.
+                p.round_rect_stroke(outline.inset(1.0), (radius - 1.0).max(0.0), 2.0, crate::config::Rgba(0, 0, 0, 70));
+                p.round_rect_stroke(outline, radius, 1.0, crate::config::Rgba(166, 181, 207, 210));
+                let shine = RectF { x: full.x + full.w * 0.22, y: full.y + 1.0, w: full.w * 0.56, h: 1.0 };
+                p.round_rect(shine, 0.5, crate::config::Rgba(207, 220, 245, 115));
             }
         });
         if let Err(e) = res {
@@ -1414,6 +1429,10 @@ impl App {
     fn tick_marquee(&mut self) {
         let now = marquee_now();
         let progress = self.panels.iter().find(|p| p.live_color().is_some()).and_then(|p| p.activity_progress());
+        let (cw, ch) = island_size_dip(&self.cfg.current.island, self.size);
+        let sh = crate::layout::shoulder_dip(&self.cfg.current.island, self.size);
+        let full = RectF { x: sh, y: 0.0, w: cw - 2.0 * sh, h: ch };
+        let radius = corner_radius(&self.cfg.current.island, self.size, 1.0);
         let state = &mut self.mini_marquee;
         if (!state.scrolling && state.progress.is_none()) || now.saturating_sub(state.last_full) >= 1000 {
             self.redraw();
@@ -1428,6 +1447,9 @@ impl App {
         let region = if state.scrolling { state.area } else { RectF { y: state.area.y + state.area.h - MINI_WAVE_H, h: MINI_WAVE_H, ..state.area } };
         let result = draw_region(self.visual.content_surface(), &self.dev.dwrite, &self.text,
             theme, self.monitor.scale, region, |p| {
+                p.push_clip(region);
+                p.sheen(full, radius, crate::config::Rgba(105, 119, 151, 255), 105);
+                p.pop_clip();
                 if let Some(v) = state.progress { draw_mini_music_progress(p, state.area, v); }
                 if state.scrolling { paint_marquee(p, theme, state); }
             });
@@ -1444,30 +1466,41 @@ impl App {
     }
 
     /// Use the panel rate again as soon as the tab marker settles.
-    fn update_tick(&self) {
+    fn update_tick(&mut self) {
         let music_visible = !self.paused && self.presence != Presence::Hidden && self.is_live()
             && ((self.size == SizeClass::Expanded && self.panels[self.active].id() == PanelId::Music)
                 || self.size == SizeClass::MicroMusic
-                || (matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && self.mini_marquee.progress.is_some()));
+                || matches!(self.size, SizeClass::Collapsed | SizeClass::Music));
         if !music_visible { crate::ui::painter::reset_music_wave(); }
         let want = if !self.paused && self.presence != Presence::Hidden && self.size == SizeClass::Expanded {
             let panel = self.panels[self.active].tick_ms();
-            if self.tab_slide.running() { Some(panel.unwrap_or(16).min(16)) } else { panel }
+            if self.tab_slide.running() { Some(panel.unwrap_or(crate::ui::ANIMATION_FRAME_MS).min(crate::ui::ANIMATION_FRAME_MS)) } else { panel }
         } else {
             None
         };
+        let activity = matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music)
+            && (self.is_live() || self.panels.iter().any(|p| p.countdown().is_some()));
+        let idle = if !self.paused && self.presence != Presence::Hidden && (self.shows_clock() || activity) {
+            let counting = self.size != SizeClass::Slim && (activity || self.panels.iter().any(|p| p.countdown().is_some()));
+            Some(if matches!(self.size, SizeClass::MicroMusic | SizeClass::Music | SizeClass::Collapsed) && self.is_live() {
+                crate::ui::ANIMATION_FRAME_MS
+            } else if counting { COUNTDOWN_MS } else { clock::delay_now() })
+        } else { None };
+        let hwnd = self.hwnd();
+        // Do not restart a running animation timer on every paint. Slow clock
+        // timers retain their minute-aligned scheduling.
         unsafe {
-            if let Some(ms) = want {
-                SetTimer(Some(self.hwnd()), TIMER_TICK, ms, None);
-            } else {
-                let _ = KillTimer(Some(self.hwnd()), TIMER_TICK);
+            if self.tick_interval != want {
+                self.tick_interval = match want {
+                    Some(ms) if SetTimer(Some(hwnd), TIMER_TICK, ms, None) != 0 => Some(ms),
+                    _ => { let _ = KillTimer(Some(hwnd), TIMER_TICK); None }
+                };
             }
-            let activity = matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music) && (self.is_live() || self.panels.iter().any(|p| p.countdown().is_some()));
-            if !self.paused && self.presence != Presence::Hidden && (self.shows_clock() || activity) {
-                let counting = self.size != SizeClass::Slim && (activity || self.panels.iter().any(|p| p.countdown().is_some()));
-                SetTimer(Some(self.hwnd()), TIMER_IDLE, if self.size == SizeClass::MicroMusic { 50 } else if self.mini_marquee.scrolling && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) { 16 } else if self.mini_marquee.progress.is_some() && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) { 33 } else if counting { COUNTDOWN_MS } else { clock::delay_now() }, None);
-            } else {
-                let _ = KillTimer(Some(self.hwnd()), TIMER_IDLE);
+            if self.idle_interval != idle || idle.is_some_and(|ms| ms != crate::ui::ANIMATION_FRAME_MS) {
+                self.idle_interval = match idle {
+                    Some(ms) if SetTimer(Some(hwnd), TIMER_IDLE, ms, None) != 0 => Some(ms),
+                    _ => { let _ = KillTimer(Some(hwnd), TIMER_IDLE); None }
+                };
             }
         }
     }
@@ -1554,6 +1587,7 @@ impl App {
         unsafe {
             let _ = KillTimer(Some(self.hwnd()), TIMER_TICK);
         }
+        self.tick_interval = None;
         let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
         self.with_active(|p, ctx| p.on_close(ctx));
         if let Err(e) = self.place(self.rest_size(), true) {
@@ -2472,7 +2506,7 @@ impl App {
             WM_TIMER if wparam.0 == TIMER_IDLE => {
                 // Refresh the compact activity once per second.
                 if !self.paused && self.presence != Presence::Hidden && matches!(self.size, SizeClass::Slim | SizeClass::MicroMusic | SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Expanded) {
-                    if (self.mini_marquee.scrolling || self.mini_marquee.progress.is_some()) && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) { self.tick_marquee(); } else { self.redraw(); }
+                    if (self.mini_marquee.scrolling || self.mini_marquee.progress.is_some()) && self.size == SizeClass::Collapsed { self.tick_marquee(); } else { self.redraw(); }
                 }
                 Some(LRESULT(0))
             }
@@ -2829,7 +2863,7 @@ impl App {
                 Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == TIMER_TICK => {
-                if !self.paused && self.presence != Presence::Hidden && self.size == SizeClass::Expanded {
+                if !self.paused && self.presence != Presence::Hidden && self.size == SizeClass::Expanded && self.frames.is_none() {
                     self.redraw();
                 }
                 Some(LRESULT(0))

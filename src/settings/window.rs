@@ -54,7 +54,7 @@ const START_H: f32 = 660.0;
 const MIN_W: f32 = 780.0;
 const MIN_H: f32 = 520.0;
 const SIDEBAR_W: f32 = 236.0;
-const PAD: f32 = 32.0;
+const PAD: f32 = 24.0;
 /// Where the page's title and the line under it sit.
 const TITLE_Y: f32 = 26.0;
 const SUBTITLE_Y: f32 = 64.0;
@@ -63,7 +63,7 @@ const TOP: f32 = 104.0;
 /// Pages get no wider than this, however wide the window.
 const CONTENT_MAX_W: f32 = 1400.0;
 /// Between two cards.
-const CARD_GAP: f32 = 18.0;
+const CARD_GAP: f32 = 16.0;
 /// Room left under the last card when scrolled to the end.
 const BOTTOM_ROOM: f32 = 28.0;
 const WHEEL_STEP: f32 = 60.0;
@@ -72,7 +72,7 @@ const NAV_TOP: f32 = 82.0;
 const NAV_STEP: f32 = 40.0;
 const NAV_H: f32 = 36.0;
 /// From the window's side to a sidebar line.
-const NAV_X: f32 = 8.0;
+const NAV_X: f32 = 12.0;
 /// A sidebar line's icon, and the accent bar of the chosen one.
 const NAV_ICON: f32 = 16.0;
 const NAV_BAR_W: f32 = 3.0;
@@ -119,7 +119,7 @@ const TIMER_CHECK: usize = 1;
 const CHECK_MS: u32 = 250;
 /// Redraws a switch while it slides.
 const TIMER_SLIDE: usize = 3;
-const SLIDE_FRAME_MS: u32 = 15;
+const SLIDE_FRAME_MS: u32 = crate::ui::ANIMATION_FRAME_MS;
 
 struct Win {
     hwnd: HWND,
@@ -662,10 +662,10 @@ impl View {
         self.draw_page(p, RectF { x: SIDEBAR_W, y: 0.0, w: w - SIDEBAR_W, h }, hits);
     }
 
-    fn draw_sidebar(&self, p: &mut Painter, _h: f32, hits: &mut Vec<(RectF, Hit)>) {
+    fn draw_sidebar(&self, p: &mut Painter, h: f32, hits: &mut Vec<(RectF, Hit)>) {
         draw_brand(p);
         for (i, page) in self.pages.iter().enumerate() {
-            let r = RectF { x: NAV_X, y: NAV_TOP + i as f32 * NAV_STEP, w: SIDEBAR_W - 2.0 * NAV_X, h: NAV_H };
+            let r = nav_rect(h, self.pages.len(), i);
             self.draw_nav(p, r, page, i == self.page);
             hits.push((r, Hit::Nav(i)));
         }
@@ -714,12 +714,13 @@ impl View {
 
     fn draw_page(&self, p: &mut Painter, area: RectF, hits: &mut Vec<(RectF, Hit)>) {
         let page = &self.pages[self.page];
-        let (x, w) = (area.x + PAD, self.content_w());
+        let w = self.content_w();
+        let x = area.x + (area.w - w) / 2.0;
         draw_head(p, page, x, w);
-        let view = RectF { x: area.x, y: TOP, w: area.w, h: area.h - TOP };
+        let view = RectF { x, y: TOP, w, h: (area.h - TOP).max(0.0) };
         if self.scroll > 0.0 {
             // A fine line where the cards slide under the title.
-            widgets::hairline(p, area.x, TOP - 1.0, area.w);
+            widgets::hairline(p, x, TOP - 1.0, w);
         }
         p.push_clip(view);
         let mut y = TOP - self.scroll;
@@ -748,7 +749,16 @@ impl View {
             }
         }
         p.pop_clip();
-        hits.retain(|(r, h)| matches!(h, Hit::Nav(_)) || shows(*r));
+        hits.retain_mut(|(r, h)| {
+            if matches!(h, Hit::Nav(_)) { return true; }
+            let right = (r.x + r.w).min(view.x + view.w);
+            let bottom = (r.y + r.h).min(view.y + view.h);
+            r.x = r.x.max(view.x);
+            r.y = r.y.max(view.y);
+            r.w = right - r.x;
+            r.h = bottom - r.y;
+            r.w > 0.0 && r.h > 0.0
+        });
     }
 
     /// The island as it will look: closed and open, in the current theme.
@@ -761,8 +771,8 @@ impl View {
         let closed = RectF { x: r.x + r.w * 0.25 - cw / 2.0, y: r.y + r.h / 2.0 - isl.collapsed_h / 2.0, w: cw, h: isl.collapsed_h };
         p.round_rect(closed, isl.radius_collapsed.min(closed.h / 2.0), fill);
         p.circle(closed.x + closed.w - 18.0, closed.y + closed.h / 2.0, 3.5, theme.accent);
-        let k = (r.h - 24.0) / isl.expanded_h;
-        let open = RectF { w: isl.expanded_w * k, h: isl.expanded_h * k, x: r.x + r.w * 0.72 - isl.expanded_w * k / 2.0, y: r.y + 12.0 };
+        let k = ((r.h - 24.0) / isl.expanded_h).min((r.w * 0.48 - 16.0) / isl.expanded_w);
+        let open = RectF { w: isl.expanded_w * k, h: isl.expanded_h * k, x: r.x + r.w * 0.75 - isl.expanded_w * k / 2.0, y: r.y + 12.0 };
         p.round_rect(open, isl.radius_expanded * k, fill);
         let st = TextStyle { size: 11.0, align: Align::Center, ..TextStyle::default() };
         p.text(&format!("{} · {} · {}", tr("Music"), tr("Tasks"), tr("Clipboard")), RectF { y: open.y + 8.0, h: 16.0, ..open }, &TextStyle { color: theme.text, ..st });
@@ -777,7 +787,7 @@ impl View {
                 let words = p.text_width(tr("On"), &st).max(p.text_width(tr("Off"), &st)).ceil();
                 widgets::SWITCH_W + widgets::SWITCH_WORDS_GAP + words
             }
-            Control::Choice { options, .. } => widgets::segments_width(p, &labels(options)),
+            Control::Choice { options, .. } => widgets::equal_segments_width(p, &labels(options)).min(self.content_w() * 0.58),
             Control::Slider { .. } => SLIDER_W + VALUE_W,
             _ => 0.0,
         }
@@ -819,8 +829,9 @@ impl View {
                 let names = labels(options);
                 let cur = get(&self.cfg);
                 let chosen = options.iter().position(|(v, _)| *v == cur);
-                let x = right - widgets::segments_width(p, &names);
-                let segs = widgets::segments(p, &self.ptr, x, cy, &names, chosen);
+                let width = self.control_w(p, row);
+                let x = right - width;
+                let segs = widgets::segments_bounded(p, &self.ptr, x, cy, &names, chosen, width);
                 hits.extend(segs.into_iter().zip(options.iter()).map(|(s, (v, _))| (s, Hit::Choice(table, key, v))));
             }
             Control::Slider { .. } => self.draw_slider(p, right, cy, i, row, hits),
@@ -852,7 +863,8 @@ impl View {
     /// The row's name, and what it does under it; a block's sit at its top.
     fn draw_label(&self, p: &mut Painter, r: RectF, row: &Row) {
         let room = self.control_w(p, row);
-        let w = r.w - 2.0 * INSET - if room > 0.0 { room + 16.0 } else { 0.0 };
+        let w = (r.w - 2.0 * INSET - if room > 0.0 { room + 16.0 } else { 0.0 }).max(0.0);
+        if w < 1.0 { return; }
         let has_desc = !row.desc.is_empty();
         let top = if row.control.is_block() || has_desc { r.y + 12.0 } else { r.y + (r.h - 20.0) / 2.0 };
         let label = TextStyle { size: 14.0, color: WHITE, ..TextStyle::default() };
@@ -881,10 +893,11 @@ impl View {
 
     fn draw_themes(&self, p: &mut Painter, r: RectF, hits: &mut Vec<(RectF, Hit)>) {
         let in_row = themes_in_row(r.w);
+        let swatch_w = (r.w - 2.0 * INSET - (in_row - 1) as f32 * SWATCH_GAP) / in_row as f32;
         for (i, name) in self.cfg.theme_names().into_iter().enumerate() {
             let Some(t) = self.cfg.themes.get(name) else { continue };
-            let x = r.x + INSET + (i % in_row) as f32 * (SWATCH_W + SWATCH_GAP);
-            let card = RectF { x, y: r.y + 60.0 + (i / in_row) as f32 * SWATCH_STEP, w: SWATCH_W, h: 62.0 };
+            let x = r.x + INSET + (i % in_row) as f32 * (swatch_w + SWATCH_GAP);
+            let card = RectF { x, y: r.y + 60.0 + (i / in_row) as f32 * SWATCH_STEP, w: swatch_w, h: 62.0 };
             let look = self.ptr.look(card);
             let ring = RectF { x: card.x - 3.5, y: card.y - 3.5, w: card.w + 7.0, h: card.h + 7.0 };
             if *name == self.cfg.theme {
@@ -957,6 +970,12 @@ impl View {
 /// A tiny island as the logo, the app's name and "Settings".
 /// Where the Support link sits: at the sidebar's foot, when that is
 /// clear of the pages above it; otherwise only the About card has it.
+fn nav_rect(h: f32, pages: usize, i: usize) -> RectF {
+    let step = NAV_STEP.min(((h - NAV_TOP - 12.0) / pages.max(1) as f32).max(1.0));
+    RectF { x: NAV_X, y: NAV_TOP + i as f32 * step,
+        w: SIDEBAR_W - 2.0 * NAV_X, h: NAV_H.min((step - 4.0).max(1.0)) }
+}
+
 fn support_spot(h: f32, pages: usize) -> Option<RectF> {
     let y = h - SUPPORT_FOOT - NAV_H;
     let below_pages = NAV_TOP + pages as f32 * NAV_STEP;
@@ -981,7 +1000,7 @@ fn nav_item(p: &mut Painter, r: RectF, look: Look, on: bool, colour: Rgba, glyph
     }
     p.icon(glyph, RectF { x: r.x + 14.0, w: NAV_ICON, ..r }, NAV_ICON, colour);
     let st = TextStyle { size: 14.0, color: WHITE, ..TextStyle::default() };
-    p.text(name, RectF { x: r.x + 44.0, w: r.w - 50.0, ..r }, &st);
+    p.text(name, RectF { x: r.x + 44.0, w: r.w - 56.0, ..r }, &st);
 }
 
 /// The app's name over "Settings", beside its little notch.
@@ -1004,7 +1023,7 @@ fn draw_head(p: &mut Painter, page: &Page, x: f32, w: f32) {
 }
 
 /// Between two settings' cards in a group.
-const ROW_GAP: f32 = 4.0;
+const ROW_GAP: f32 = 6.0;
 
 /// A row's card: its rect, a little in from the next row on each side it has one.
 fn row_card(r: RectF, first: bool, last: bool) -> RectF {
@@ -1211,6 +1230,22 @@ mod tests {
         assert!(r.y >= NAV_TOP + n as f32 * NAV_STEP, "under the last page");
         assert!(r.y + r.h <= H, "inside the window");
         assert_eq!(support_spot(NAV_TOP + n as f32 * NAV_STEP, n), None, "no room, no link");
+    }
+
+    #[test]
+    fn nav_rows_fit_and_share_spacing() {
+        let n = pages().len();
+        for h in [MIN_H - 32.0, START_H - 32.0] {
+            let first = nav_rect(h, n, 0);
+            let last = nav_rect(h, n, n - 1);
+            assert!(last.y + last.h <= h - 8.0);
+            for i in 1..n {
+                let a = nav_rect(h, n, i - 1);
+                let b = nav_rect(h, n, i);
+                assert_eq!(b.h, first.h);
+                assert!(a.y + a.h <= b.y);
+            }
+        }
     }
 
     #[test]

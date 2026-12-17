@@ -10,7 +10,7 @@ use crate::ui::painter::{Align, Painter, TextStyle};
 pub const TAB_ROW_HEIGHT: f32 = 40.0;
 const TAB_SIZE: f32 = 32.0;
 /// The room between a tab's content and the island's sides and bottom.
-const PANEL_INSET: f32 = 16.0;
+const PANEL_INSET: f32 = 10.0;
 const TAB_GAP: f32 = 4.0;
 /// The corners of the light around a tab's icon.
 const TAB_LIGHT_R: f32 = 9.0;
@@ -36,7 +36,7 @@ fn update_place(full: RectF, tabs: usize, word_w: f32) -> RectF {
     let free = row(full, tabs).0 - full.x - 14.0;
     let wide = word_w.max(UPDATE_W);
     let w = if free >= wide + 4.0 { wide } else { ARROW_W };
-    RectF { x: full.x + full.w - 14.0 - w, y: full.y + 11.0, w, h: 24.0 }
+    RectF { x: full.x + full.w - 14.0 - w, y: full.y + 8.0, w, h: 24.0 }
 }
 
 /// A new version can be put in place.
@@ -104,7 +104,11 @@ impl TabSlide {
 /// under it) and returns the remaining area.
 pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelId, marker: Option<Marker>, hits: &mut Vec<HitRegion>) -> RectF {
     let (mut x, step) = row(full, order.len());
-    let y = full.y + (TAB_ROW_HEIGHT - TAB_SIZE) / 2.0 + 4.0;
+    let y = full.y + (TAB_ROW_HEIGHT - TAB_SIZE) / 2.0;
+    let ink = p.theme.text;
+    let (start, _) = row(full, order.len());
+    let rail = RectF { x: start - 4.0, y: y - 2.0, w: step * order.len().max(1) as f32 + 8.0, h: TAB_SIZE + 4.0 };
+    p.round_rect(rail, 11.0, Rgba(ink.0, ink.1, ink.2, 0x0C));
     let theme = p.theme.clone();
     let left = x;
     for (index, &id) in order.iter().enumerate() {
@@ -132,7 +136,7 @@ pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelI
         x += step;
     }
     // The same room at the sides and below (#22).
-    RectF { x: full.x + PANEL_INSET, y: full.y + TAB_ROW_HEIGHT + 6.0, w: full.w - 2.0 * PANEL_INSET, h: full.h - TAB_ROW_HEIGHT - 6.0 - PANEL_INSET }
+    RectF { x: full.x + PANEL_INSET, y: full.y + TAB_ROW_HEIGHT + 4.0, w: (full.w - 2.0 * PANEL_INSET).max(0.0), h: (full.h - TAB_ROW_HEIGHT - 4.0 - PANEL_INSET).max(0.0) }
 }
 
 /// One wheel notch (Windows' WHEEL_DELTA).

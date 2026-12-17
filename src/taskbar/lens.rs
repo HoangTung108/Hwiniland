@@ -5,8 +5,8 @@ pub const GROWTH: f32 = 0.35;
 /// How far the effect reaches, in buttons.
 const REACH: f32 = 2.0;
 /// One frame, and how much the effect comes or goes in it.
-pub const FRAME_MS: u32 = 12;
-const STEP: f32 = 0.125;
+pub const FRAME_MS: u32 = crate::ui::ANIMATION_FRAME_MS;
+const STEP: f32 = 0.125 * FRAME_MS as f32 / 12.0;
 /// How much thicker the dock gets with the effect fully in (DIP), so the
 /// largest icon keeps its room.
 const SWELL: f32 = 10.0;
@@ -116,14 +116,16 @@ mod tests {
 
     #[test]
     fn it_comes_and_goes_in_steps_and_then_rests() {
-        assert_eq!(run(Lens { at: 0.0, strength: 0.0, on: true }, 1.0), (1.0, 8));
-        assert_eq!(run(Lens { at: 0.0, strength: 1.0, on: false }, 1.0), (0.0, 8));
+        let (up, frames_up) = run(Lens { at: 0.0, strength: 0.0, on: true }, 1.0);
+        let (down, frames_down) = run(Lens { at: 0.0, strength: 1.0, on: false }, 1.0);
+        assert_eq!((up, down), (1.0, 0.0));
+        assert!((6..=7).contains(&frames_up) && (6..=7).contains(&frames_down));
     }
 
     #[test]
     fn a_calm_dock_zooms_in_more_steps_and_a_quick_one_in_fewer() {
         let steps = |pace| run(Lens { at: 0.0, strength: 0.0, on: true }, pace);
         assert_eq!(steps(1.5).0, 1.0);
-        assert!(steps(1.5).1 > 8 && steps(0.6).1 < 8, "{:?} {:?}", steps(1.5), steps(0.6));
+        assert!(steps(1.5).1 > steps(1.0).1 && steps(0.6).1 < steps(1.0).1, "{:?} {:?}", steps(1.5), steps(0.6));
     }
 }

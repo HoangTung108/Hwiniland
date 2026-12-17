@@ -316,7 +316,7 @@ impl IslandVisual {
         let c = &self.dev_compositor;
         // Keep the island readable even on bright windows, without a new effect.
         let mut dense = t.clone();
-        dense.tint.3 = dense.tint.3.max(245);
+        dense.tint.3 = dense.tint.3.max(252);
         let t = &dense;
         if self.content_from_island {
             let tint: CompositionBrush = c.CreateColorBrushWithColor(color(t.tint))?.cast()?;

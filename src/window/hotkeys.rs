@@ -107,6 +107,9 @@ impl Hotkeys {
     /// Registers `key` for `job` in place of its old one; false when
     /// another program has it.
     pub fn set(&mut self, hwnd: HWND, job: Job, key: Hotkey) -> bool {
+        // Never claim Windows screenshot shortcuts, even from legacy user settings.
+        let key = if key.0.is_some_and(|(mods, vk)| vk == VK_SNAPSHOT.0 ||
+            (mods & (MOD_WIN.0 | MOD_SHIFT.0) == (MOD_WIN.0 | MOD_SHIFT.0) && vk == u16::from(b'S'))) { Hotkey::default() } else { key };
         let slot = &mut self.0[job as usize - 1];
         if *slot == key {
             return true;

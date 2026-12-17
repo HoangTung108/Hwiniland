@@ -289,26 +289,26 @@ pub const TILES_PER_PAGE: usize = 6;
 const SEND_EVERY_MS: u64 = 33;
 const GAP: f32 = 8.0;
 /// The round button or icon at the top of the volume and brightness cards.
-const CARD_ICON: f32 = 26.0;
+const CARD_ICON: f32 = 22.0;
 const CARD_GLYPH: f32 = 12.0;
-const CARD_PAD: f32 = 8.0;
+const CARD_PAD: f32 = 7.0;
 /// Between the rows inside those cards.
-const ROW_GAP: f32 = 5.0;
-const BAR_H: f32 = 16.0;
-const CHIP_H: f32 = 24.0;
+const ROW_GAP: f32 = 3.0;
+const BAR_H: f32 = 14.0;
+const CHIP_H: f32 = 20.0;
 /// The volume card's contents: icon and heading, slider, then the output.
 const VOLUME_CARD_H: f32 = CARD_PAD + CARD_ICON + ROW_GAP + BAR_H + ROW_GAP + CHIP_H + CARD_PAD;
 /// The brightness card's: icon and heading over its slider.
 const BRIGHTNESS_BODY_H: f32 = CARD_ICON + ROW_GAP + BAR_H;
 const CARD_RADIUS: f32 = 16.0;
 const TILE_RADIUS: f32 = 13.0;
-const LABEL_H: f32 = 20.0;
+const LABEL_H: f32 = 18.0;
 /// A quick tile's button is never taller than this, so a big island keeps
 /// short, wide buttons like Windows' quick settings (#57).
 const TILE_BTN_MAX_H: f32 = 48.0;
 /// Between the two rows of tiles (the label sits under each button).
 const TILE_ROW_GAP: f32 = 6.0;
-const FOOT_H: f32 = 22.0;
+const FOOT_H: f32 = 24.0;
 /// The button under an empty page's text.
 const HELP_W: f32 = 120.0;
 const HELP_H: f32 = 28.0;
@@ -331,7 +331,7 @@ const GLYPH_SUN: char = '\u{E706}';
 const GLYPH_SWITCH: char = '\u{E8AB}';
 /// The brightness card's screen chip.
 const SCREEN_CHIP_W: f32 = 96.0;
-const SCREEN_CHIP_H: f32 = 22.0;
+const SCREEN_CHIP_H: f32 = 20.0;
 const GLYPH_SPEAKERS: char = '\u{E7F5}';
 const GLYPH_CHEVRON: char = '\u{E76C}';
 const GLYPH_BACK: char = '\u{E72B}';
@@ -601,7 +601,7 @@ impl ControlsPanel {
         let bar = RectF { x: r.x + 14.0, y: btn.y + btn.h + ROW_GAP, w: r.w - 28.0, h: BAR_H };
         draw_slider(p, bar, level, has && !muted, Slider::Volume, has, hits);
         let chip = RectF { x: r.x + CARD_PAD, y: bar.y + bar.h + ROW_GAP, w: r.w - 2.0 * CARD_PAD - APPS_BTN - 6.0, h: CHIP_H };
-        if chip.y + chip.h > r.y + r.h {
+        if chip.y + chip.h + CARD_PAD > r.y + r.h {
             return;
         }
         let apps = RectF { x: chip.x + chip.w + 6.0, w: APPS_BTN, ..chip };
@@ -633,7 +633,7 @@ impl ControlsPanel {
         // the one the slider changes; a click goes on to the next (#36).
         match st.screen.filter(|_| st.screens > 1) {
             Some(screen) => {
-                heading(p, r, ico, tr("Brightness"), None);
+                heading(p, RectF { w: (r.w - SCREEN_CHIP_W - 4.0).max(1.0), ..r }, ico, tr("Brightness"), None);
                 let chip = screen_chip(r, ico);
                 p.round_rect(chip, SCREEN_CHIP_H / 2.0, fade(theme.text, 0x10));
                 let t = TextStyle { size: 11.0, color: theme.subtext, ..TextStyle::default() };
@@ -898,10 +898,15 @@ impl ControlsPanel {
         p.pop_clip();
         // Tiles scrolled out of view must not take clicks.
         let tail: Vec<HitRegion> = hits.split_off(first_hit);
-        hits.extend(tail.into_iter().filter(|h| h.rect.y + h.rect.h > grid.y && h.rect.y < grid.y + grid.h));
+        hits.extend(tail.into_iter().filter_map(|mut h| {
+            let top = h.rect.y.max(grid.y);
+            let bottom = (h.rect.y + h.rect.h).min(grid.y + grid.h);
+            if bottom <= top { return None; }
+            h.rect.y = top; h.rect.h = bottom - top; Some(h)
+        }));
         if n_pages > 1 {
             let theme = p.theme.clone();
-            let cx = r.x + r.w - DOTS_W / 2.0 + 2.0;
+            let cx = r.x + r.w - DOTS_W / 2.0;
             let top = r.y + r.h / 2.0 - (n_pages as f32 * 14.0) / 2.0;
             for i in 0..n_pages {
                 let cy = top + i as f32 * 14.0 + 7.0;
@@ -1036,7 +1041,10 @@ fn tile_cells(r: RectF) -> Vec<RectF> {
 }
 
 fn left_cards(left: RectF) -> (RectF, RectF) {
-    let vol_h = VOLUME_CARD_H.min((left.h * 0.6).floor());
+    let available = (left.h - GAP).max(0.0);
+    let min_card = BRIGHTNESS_BODY_H + 2.0 * CARD_PAD;
+    let vol_h = if available >= VOLUME_CARD_H + min_card { VOLUME_CARD_H }
+        else { (available / 2.0).floor() };
     (RectF { h: vol_h, ..left }, RectF { y: left.y + vol_h + GAP, h: left.h - vol_h - GAP, ..left })
 }
 
@@ -1044,7 +1052,8 @@ fn heading(p: &mut Painter, card: RectF, icon: RectF, label: &str, value: Option
     let theme = p.theme.clone();
     let row = RectF { x: icon.x + icon.w + 8.0, w: card.x + card.w - icon.x - icon.w - 22.0, ..icon };
     let t = TextStyle { size: 12.5, weight: 700, color: theme.text, ..TextStyle::default() };
-    p.text(label, row, &t);
+    let label_row = RectF { w: (row.w - if value.is_some() { 46.0 } else { 0.0 }).max(1.0), ..row };
+    p.text(label, label_row, &t);
     if let Some(v) = value {
         let s = TextStyle { size: 12.0, color: theme.subtext, align: Align::Right, mono: true, ..TextStyle::default() };
         p.text(v, row, &s);
@@ -1056,7 +1065,7 @@ fn draw_slider(p: &mut Painter, bar: RectF, value: f32, live: bool, which: Slide
     p.slider(bar, value, c);
     if enabled {
         // A taller grab area than the bar; x and width must match the bar.
-        let grab = RectF { y: bar.y - 6.0, h: bar.h + 12.0, ..bar };
+        let grab = RectF { y: bar.y - 2.0, h: bar.h + 4.0, ..bar };
         hits.push(HitRegion { rect: grab, action: Action::Ctl(CtlAction::Slider(which)), drag: true });
     }
 }
@@ -1065,7 +1074,8 @@ fn draw_slider(p: &mut Painter, bar: RectF, value: f32, live: bool, which: Slide
 /// with its label underneath.
 fn draw_tile(p: &mut Painter, cell: RectF, t: &TileSpec, hits: &mut Vec<HitRegion>) {
     let theme = p.theme.clone();
-    let btn = RectF { h: cell.h - LABEL_H, ..cell };
+    let btn = RectF { h: cell.h, ..cell };
+    let icon_area = RectF { h: (cell.h - LABEL_H).max(1.0), ..cell };
     let (bg, fg) = match t.state {
         TileState::On => (theme.accent, ON_ICON),
         TileState::Off => (fade(theme.text, 0x16), theme.text),
@@ -1079,9 +1089,9 @@ fn draw_tile(p: &mut Painter, cell: RectF, t: &TileSpec, hits: &mut Vec<HitRegio
             let split_x = btn.x + (btn.w * 0.58).round();
             let left = RectF { w: split_x - btn.x, ..btn };
             let right = RectF { x: split_x, w: btn.x + btn.w - split_x, ..btn };
-            p.icon(t.glyph, left, 14.0, fg);
-            p.round_rect(RectF { x: split_x, y: btn.y + 8.0, w: 1.0, h: btn.h - 16.0 }, 0.5, fade(fg, 0x40));
-            p.icon(GLYPH_CHEVRON, right, 11.0, fg);
+            p.icon(t.glyph, RectF { h: icon_area.h, ..left }, 14.0, fg);
+            p.round_rect(RectF { x: split_x, y: btn.y + 8.0, w: 1.0, h: (icon_area.h - 16.0).max(1.0) }, 0.5, fade(fg, 0x40));
+            p.icon(GLYPH_CHEVRON, RectF { h: icon_area.h, ..right }, 11.0, fg);
             if live {
                 hits.push(HitRegion { rect: left, action: Action::Ctl(CtlAction::Toggle(t.id)), drag: false });
                 hits.push(HitRegion { rect: right, action: Action::Ctl(CtlAction::More(t.id)), drag: false });
@@ -1089,27 +1099,27 @@ fn draw_tile(p: &mut Painter, cell: RectF, t: &TileSpec, hits: &mut Vec<HitRegio
         }
         TileKind::Open(chevron) => {
             if chevron {
-                p.icon(t.glyph, RectF { x: btn.x - 9.0, ..btn }, 14.0, fg);
-                p.icon(GLYPH_CHEVRON, RectF { x: btn.x + 13.0, ..btn }, 10.0, fg);
+                p.icon(t.glyph, RectF { w: (btn.w - 18.0).max(1.0), ..icon_area }, 14.0, fg);
+                p.icon(GLYPH_CHEVRON, RectF { x: btn.x + btn.w * 0.55, w: btn.w * 0.35, ..icon_area }, 10.0, fg);
             } else {
-                p.icon(t.glyph, btn, 14.0, fg);
+                p.icon(t.glyph, icon_area, 14.0, fg);
             }
             hits.push(HitRegion { rect: btn, action: Action::Ctl(CtlAction::More(t.id)), drag: false });
         }
         TileKind::Switch => {
-            p.icon(t.glyph, btn, 14.0, fg);
+            p.icon(t.glyph, icon_area, 14.0, fg);
             if live {
                 hits.push(HitRegion { rect: btn, action: Action::Ctl(CtlAction::Toggle(t.id)), drag: false });
             }
         }
     }
     let label = TextStyle {
-        size: 11.5,
-        color: if live { theme.text } else { fade(theme.subtext, 0x90) },
+        size: 10.5,
+        color: if live { fg } else { fade(theme.subtext, 0x90) },
         align: Align::Center,
         ..TextStyle::default()
     };
-    p.text(&t.label, RectF { y: btn.y + btn.h + 2.0, h: LABEL_H - 2.0, ..cell }, &label);
+    p.text(&t.label, RectF { x: cell.x + 4.0, w: (cell.w - 8.0).max(1.0), y: cell.y + cell.h - LABEL_H, h: LABEL_H - 3.0 }, &label);
 }
 
 impl Panel for ControlsPanel {
@@ -1158,11 +1168,14 @@ impl Panel for ControlsPanel {
             let gap = 6.0;
             let cell = ((area.w - 2.0 * gap - (cols - 1) as f32 * gap) / cols as f32)
                 .min((area.h - 36.0 - (rows - 1) as f32 * gap) / rows as f32).clamp(1.0, 52.0);
-            let width = cols as f32 * cell + (cols - 1) as f32 * gap;
-            let height = rows as f32 * cell + (rows - 1) as f32 * gap;
-            let x = area.x + (area.w - width) / 2.0;
+            let count = self.tray_icons.len().min(8);
+            let used_rows = count.max(1).div_ceil(cols);
+            let height = used_rows as f32 * cell + (used_rows - 1) as f32 * gap;
             let y = area.y + 30.0 + ((area.h - 30.0 - height) / 2.0).max(0.0);
-            for (i, (ic, bmp)) in self.tray_icons.iter().enumerate() {
+            for (i, (ic, bmp)) in self.tray_icons.iter().take(8).enumerate() {
+                let in_row = (count - (i / cols) * cols).min(cols);
+                let width = in_row as f32 * cell + (in_row - 1) as f32 * gap;
+                let x = area.x + (area.w - width) / 2.0;
                 let r = RectF { x: x + (i % cols) as f32 * (cell + gap), y: y + (i / cols) as f32 * (cell + gap), w: cell, h: cell };
                 card(p, r);
                 let sz = 28.0_f32.min(cell * 0.65);
@@ -1190,12 +1203,16 @@ impl Panel for ControlsPanel {
             self.draw_outputs(p, left, &st, hits);
         } else {
             let (volume, brightness) = left_cards(left);
+            p.push_clip(volume);
             self.draw_volume(p, volume, &st, hits);
+            p.pop_clip();
+            p.push_clip(brightness);
             self.draw_brightness(p, brightness, &st, hits);
+            p.pop_clip();
         }
         self.draw_footer(p, RectF { y: area.y + area.h - FOOT_H, h: FOOT_H, ..RectF { w: left_w, ..area } }, &st, hits);
-        let footer = RectF { y: right.y + right.h - 24.0, h: 24.0, ..right };
-        self.draw_tiles(p, RectF { h: (right.h - 24.0).max(1.0), ..right }, &st, hits);
+        let footer = RectF { y: right.y + right.h - FOOT_H, h: FOOT_H, ..right };
+        self.draw_tiles(p, RectF { h: (right.h - FOOT_H - GAP).max(1.0), ..right }, &st, hits);
         let style = TextStyle { size: 11.0, color: p.theme.text, ..TextStyle::default() };
         let tray = RectF { w: footer.w / 2.0 - 3.0, ..footer };
         let net = RectF { x: tray.x + tray.w + 6.0, ..tray };
@@ -1634,6 +1651,18 @@ mod tests {
         assert_eq!(b.y + b.h, left.y + left.h);
         // The slider's knob stands out of its bar: it keeps clear of the edge.
         assert!(b.h - BRIGHTNESS_BODY_H >= 2.0 * CARD_PAD, "{}", b.h);
+    }
+
+    #[test]
+    fn compact_controls_cards_keep_slider_inside() {
+        for h in [132.0, 148.0, 160.0, 166.0, 200.0] {
+            let area = RectF { x: 10.0, y: 80.0, w: 220.0, h };
+            let (v, b) = left_cards(area);
+            assert!(v.h >= BRIGHTNESS_BODY_H + 2.0 * CARD_PAD);
+            assert!(b.h >= BRIGHTNESS_BODY_H + 2.0 * CARD_PAD);
+            assert!(v.y + v.h + GAP <= b.y + 0.01);
+            assert!((b.y + b.h - area.y - area.h).abs() < 0.01);
+        }
     }
 
     #[test]

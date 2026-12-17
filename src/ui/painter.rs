@@ -38,6 +38,7 @@ struct RhythmMeter {
     meter: Option<windows::Win32::Media::Audio::Endpoints::IAudioMeterInformation>,
     refreshed: Option<u64>,
     sampled: Option<u64>,
+    animated: Option<u64>,
     target: f32,
     level: f32,
     history: [f32; 16],
@@ -69,7 +70,10 @@ fn rhythm_level(now: u64) -> (f32, [f32; 16]) {
             m.cursor = (slot + 1) % 16;
             m.sampled = Some(now);
         }
-        let k = if m.target > m.level { 0.45 } else { 0.18 };
+        // Preserve the previous envelope time constant regardless of render rate.
+        let dt = m.animated.replace(now).map_or(16, |at| now.saturating_sub(at).min(250));
+        let base: f32 = if m.target > m.level { 0.45 } else { 0.18 };
+        let k = 1.0 - (1.0 - base).powf(dt as f32 / 50.0);
         m.level += (m.target - m.level) * k;
         (m.level, std::array::from_fn(|i| m.history[(m.cursor + i) % 16]))
     })
@@ -414,6 +418,11 @@ impl Painter<'_> {
 
     /// Draws a bitmap scaled to fill `r`, with rounded corners.
     pub fn image(&mut self, bmp: &ID2D1Bitmap1, r: RectF, radius: f32) {
+        self.rotated_image(bmp, r, radius, 0.0);
+    }
+
+    /// Rotate the bitmap inside a stationary circular mask, without another surface.
+    pub fn rotated_image(&mut self, bmp: &ID2D1Bitmap1, r: RectF, radius: f32, angle: f32) {
         unsafe {
             let size = bmp.GetSize();
             if size.width <= 0.0 || size.height <= 0.0 {
@@ -422,8 +431,12 @@ impl Painter<'_> {
             let Ok(brush) = self.ctx.CreateBitmapBrush(bmp, None, None) else { return };
             // Cover: scale evenly to fill `r`, centred, cropping the overflow.
             let s = (r.w / size.width).max(r.h / size.height);
-            let (dx, dy) = ((r.w - size.width * s) / 2.0, (r.h - size.height * s) / 2.0);
-            brush.SetTransform(&(Matrix3x2 { m11: s, m12: 0.0, m21: 0.0, m22: s, m31: r.x + dx, m32: r.y + dy }));
+            let (sin, cos) = angle.sin_cos();
+            let (a, b) = (s * cos, s * sin);
+            let (cx, cy) = (r.x + r.w / 2.0, r.y + r.h / 2.0);
+            brush.SetTransform(&(Matrix3x2 { m11: a, m12: b, m21: -b, m22: a,
+                m31: cx - a * size.width / 2.0 + b * size.height / 2.0,
+                m32: cy - b * size.width / 2.0 - a * size.height / 2.0 }));
             let rr = D2D1_ROUNDED_RECT { rect: d2d_rect(r), radiusX: radius, radiusY: radius };
             self.ctx.FillRoundedRectangle(&rr, &brush);
         }
@@ -588,38 +601,40 @@ impl Painter<'_> {
         }
     }
 
-    /// Aurora Wave: a continuous, gently varying curve shared by both music views.
-    pub fn music_progress(&mut self, r: RectF, value: f32, playing: bool) {
+    /// Rounded Aurora bars, with a fixed palette and bounded draw count.
+    pub fn aurora_bars(&mut self, r: RectF, playing: bool) {
         if !r.w.is_finite() || !r.h.is_finite() || r.w <= 0.0 || r.h <= 0.0 { return; }
-        let ink = self.theme.text;
-        let accent = self.theme.accent;
-        let cy = r.y + r.h * 0.5;
-        let rail = (r.h * 0.22).min(1.5);
-        self.round_rect(RectF { y: cy - rail * 0.5, h: rail, ..r }, rail * 0.5, Rgba(ink.0, ink.1, ink.2, 0x38));
-        let w = r.w * if value.is_finite() { value.clamp(0.0, 1.0) } else { 0.0 };
-        if w <= 0.0 { return; }
-        let width = (r.h * 0.27).min(1.6);
         let now = unsafe { windows::Win32::System::SystemInformation::GetTickCount64() };
         let (level, history) = if playing { rhythm_level(now) } else { (0.0, [0.0; 16]) };
-        let amplitude = if playing { (r.h - width) * (0.16 + 0.28 * level) } else { 0.0 };
-        let travel = (now % 1800) as f32 / 1800.0 * std::f32::consts::TAU;
-        // Fixed stack storage, bounded tessellation; no per-frame Vec allocation.
-        let mut pts = [Vector2 { x: 0.0, y: 0.0 }; 193];
-        let n = ((w / 2.5).ceil() as usize).clamp(1, 192);
-        let period = (r.w / 19.0).clamp(16.0, 32.0);
-        for (i, point) in pts[..=n].iter_mut().enumerate() {
-            let x = w * i as f32 / n as f32;
-            let phase = x / period * std::f32::consts::TAU;
-            let band = (x / r.w * 15.0).clamp(0.0, 15.0);
-            let lo = band.floor() as usize;
-            let local = history[lo] + (history[(lo + 1).min(15)] - history[lo]) * band.fract();
-            let envelope = 0.40 + 0.60 * local;
-            let taper = (x / 8.0).min(1.0) * ((w - x) / 8.0).min(1.0);
-            *point = Vector2 { x: r.x + x, y: cy - amplitude * ((phase - travel).sin() * 0.82 + (phase * 2.0 - travel * 2.0).sin() * 0.18) * envelope * taper };
+        let n = ((r.w / 4.0).floor() as usize).clamp(1, 12);
+        let step = r.w / n as f32;
+        let width = (step * 0.48).min(3.0);
+        let phase = (now % 1600) as f32 / 1600.0 * std::f32::consts::TAU;
+        for i in 0..n {
+            let t = i as f32 / (n.saturating_sub(1).max(1)) as f32;
+            let local = history[(t * 15.0).round() as usize];
+            let pulse = (phase + i as f32 * 1.7).sin().abs();
+            let h = (r.h * (0.18 + (0.42 * local + 0.40 * level) * (0.35 + 0.65 * pulse))).clamp(r.h.min(width), r.h);
+            let mix = |a: u8, b: u8| (a as f32 + (b as f32 - a as f32) * t).round() as u8;
+            let c = Rgba(mix(178, 100), mix(166, 224), mix(255, 200), 255);
+            let rect = RectF { x: r.x + step * (i as f32 + 0.5) - width * 0.5, y: r.y + (r.h - h) * 0.5, w: width, h };
+            // Decorative bars are not hover targets.
+            self.set(c);
+            let rr = D2D1_ROUNDED_RECT { rect: d2d_rect(rect), radiusX: width * 0.5, radiusY: width * 0.5 };
+            unsafe { self.ctx.FillRoundedRectangle(&rr, &self.brush) }
         }
-        self.push_clip(RectF { w, ..r });
-        self.stroke(&pts[..=n], width, accent);
-        self.pop_clip();
+    }
+
+    /// Keep seek position visible below the decorative audio bars.
+    pub fn music_progress(&mut self, r: RectF, value: f32, playing: bool) {
+        if !r.w.is_finite() || !r.h.is_finite() || r.w <= 0.0 || r.h <= 0.0 { return; }
+        let value = if value.is_finite() { value.clamp(0.0, 1.0) } else { 0.0 };
+        let rail = r.h.min(1.0);
+        if playing {
+            self.aurora_bars(RectF { h: (r.h - 2.0).max(0.0), ..r }, true);
+        }
+        let track = RectF { y: if playing { r.y + r.h - rail } else { r.y + (r.h - rail) * 0.5 }, h: rail, ..r };
+        self.progress(track, value, self.theme.accent);
     }
 
     /// A slider: progress bar plus a round thumb.

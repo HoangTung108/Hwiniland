@@ -34,7 +34,7 @@ const GLYPH_NEXT: char = '\u{E893}';
 const GLYPH_MUSIC: char = '\u{E8D6}';
 
 /// Redraw interval while the badge moves or a button press fades (~30 fps).
-const FRAME_MS: u32 = 33;
+const FRAME_MS: u32 = crate::ui::ANIMATION_FRAME_MS;
 /// How long a pressed button's glow takes to fade.
 const PRESS_MS: u64 = 260;
 /// Period of the album-art badge animation.
@@ -148,7 +148,7 @@ fn row_boxes(area: RectF, top: f32) -> (RectF, RectF, RectF) {
     let ctl = RectF { x: area.x + area.w - CONTROLS_W, y: top, w: CONTROLS_W, h: ART };
     let tx = art.x + ART + 18.0;
     let first_button = ctl.x + ctl.w - PREV_FROM_RIGHT - BUTTON_R;
-    (art, RectF { x: tx, y: top, w: first_button - TEXT_GAP - tx, h: ART }, ctl)
+    (art, RectF { x: tx, y: top, w: (first_button - TEXT_GAP - tx).max(0.0), h: ART }, ctl)
 }
 
 /// The three bars on the art's badge (heights, 0.25 to 1): moving with the
@@ -166,9 +166,10 @@ fn ink_on(c: Rgba) -> Rgba {
 }
 
 /// A small rounded label; returns how wide it is.
-fn chip(p: &mut Painter, x: f32, y: f32, label: &str, fg: Rgba, bg: Rgba) -> f32 {
+fn chip(p: &mut Painter, x: f32, y: f32, label: &str, fg: Rgba, bg: Rgba, room: f32) -> f32 {
+    if room < 12.0 { return 0.0; }
     let st = TextStyle { size: 10.5, weight: 600, color: fg, align: Align::Center, ..TextStyle::default() };
-    let w = p.text_width(label, &st).ceil() + 2.0 * CHIP_PAD;
+    let w = (p.text_width(label, &st).ceil() + 2.0 * CHIP_PAD).min(room);
     let r = RectF { x, y, w, h: CHIP_H };
     p.round_rect(r, CHIP_H / 2.0, bg);
     p.text(label, r, &st);
@@ -192,11 +193,11 @@ fn draw_titles(p: &mut Painter, r: RectF, s: &MediaSnapshot, accent: Rgba, playi
     let faint = Rgba(red, green, blue, 0x16);
     let mut x = r.x;
     if let Some(app) = app_chip.filter(|a| !a.is_empty()) {
-        x += chip(p, x, mid + 19.0, app, theme.subtext, faint) + 6.0;
+        x += chip(p, x, mid + 19.0, app, theme.subtext, faint, (r.x + r.w - x).max(0.0)) + 6.0;
     }
     if !playing {
         let Rgba(ar, ag, ab, _) = accent;
-        chip(p, x, mid + 19.0, tr("Paused"), accent, Rgba(ar, ag, ab, 0x26));
+        chip(p, x, mid + 19.0, tr("Paused"), accent, Rgba(ar, ag, ab, 0x26), (r.x + r.w - x).max(0.0));
     }
 }
 
@@ -474,13 +475,13 @@ impl MusicPanel {
     /// Album art (or a placeholder): glowing in the accent while playing,
     /// darker while paused, with a badge of bars on its corner that move
     /// with the music (`phase`).
-    fn draw_art(&self, p: &mut Painter, art: RectF, accent: Rgba, phase: Option<f32>) {
+    fn draw_art(&self, p: &mut Painter, art: RectF, accent: Rgba, phase: Option<f32>, rotation: f32) {
         let theme = p.theme.clone();
         if phase.is_some() {
             p.glow(art.x + art.w / 2.0, art.y + art.h / 2.0, art.w * 0.9, Rgba(accent.0, accent.1, accent.2, GLOW_ALPHA));
         }
         match &self.art {
-            Some(bmp) => p.image(bmp, art, ART_RADIUS),
+            Some(bmp) => p.rotated_image(bmp, art, ART_RADIUS, rotation),
             _ => {
                 p.round_rect(art, ART_RADIUS, Rgba(theme.text.0, theme.text.1, theme.text.2, 0x14));
                 p.icon(GLYPH_MUSIC, art, 28.0, theme.subtext);
@@ -541,7 +542,7 @@ impl Panel for MusicPanel {
         let top = (area.y + (area.h - block) / 2.0).max(area.y).round();
         let (art, text, ctl) = row_boxes(area, top);
         let phase = s.playing.then(|| wave_phase(now));
-        self.draw_art(p, art, accent, phase);
+        self.draw_art(p, art, accent, phase, (pos % 6000) as f32 / 6000.0 * std::f32::consts::TAU);
         draw_titles(p, text, &s, accent, s.playing);
         let glow = self.pressed.and_then(|(a, at)| press_glow(now.saturating_sub(at)).map(|k| (a, k)));
         draw_controls(p, ctl, s.playing, accent, glow, hits);
@@ -675,7 +676,7 @@ impl Panel for MusicPanel {
     }
 
     fn tick_ms(&self) -> Option<u32> {
-        let moving = self.snap.as_ref().is_some_and(|s| s.playing && s.duration_ms > 0);
+        let moving = self.snap.as_ref().is_some_and(|s| s.playing);
         let age = self.pressed.map(|(_, at)| now_ms().saturating_sub(at));
         frame_interval(moving, age)
     }

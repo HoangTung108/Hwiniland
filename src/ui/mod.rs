@@ -11,3 +11,6 @@ pub mod textbox;
 pub mod brand;
 pub mod curves;
 pub mod touch;
+
+/// Nominal 60 Hz UI timer cadence (Win32 timers use whole milliseconds).
+pub const ANIMATION_FRAME_MS: u32 = 16;

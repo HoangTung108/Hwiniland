@@ -219,10 +219,8 @@ fn read_open(paused: bool, keep_private: bool, skip: &[String]) -> Option<(Captu
     let png = format("PNG");
     let got = if has(CF_HDROP.0 as u32) {
         files().map(Captured::Files)
-    } else if has(png) {
-        bytes_of(png).map(Captured::Image)
-    } else if has(CF_DIB.0 as u32) {
-        bytes_of(CF_DIB.0 as u32).and_then(|d| bmp_from_dib(&d)).map(Captured::Image)
+    } else if has(png) || has(CF_DIB.0 as u32) {
+        None
     } else if has(CF_UNICODETEXT.0 as u32) {
         text().map(Captured::Text)
     } else {
@@ -248,7 +246,7 @@ pub fn read_text(hwnd: HWND) -> Option<String> {
 /// empty, or another app keeps it locked.
 /// Returns the content, whether it is private, and the program it came from.
 pub fn read(hwnd: HWND, paused: bool, keep_private: bool, skip: &[String]) -> Option<(Captured, bool, Option<String>)> {
-    if paused || !open(hwnd) {
+    if paused || unsafe { OpenClipboard(Some(hwnd)) }.is_err() {
         return None;
     }
     let out = read_open(paused, keep_private, skip);

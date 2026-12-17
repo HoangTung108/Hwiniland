@@ -201,38 +201,50 @@ impl WidgetsPanel {
         let theme = p.theme.clone();
         p.round_rect(r, RADIUS, faint(theme.text, TILE_ALPHA));
         let inner = r.inset(PAD);
+        p.push_clip(inner);
         match &self.report {
             Some(w) if !self.editing && self.last_success.is_some_and(|t| now_ms().saturating_sub(t) <= MAX_STALE_MS) => self.draw_report(p, inner, w, &theme, hits),
             _ => self.draw_ask(p, inner, &theme, hits),
         }
+        p.pop_clip();
     }
 
     fn draw_report(&self, p: &mut Painter, r: RectF, w: &Report, theme: &Theme, hits: &mut Vec<HitRegion>) {
-        let head = RectF { h: 18.0, w: r.w - 22.0, ..r };
-        p.text(&w.place, head, &style(13.5, 600, theme.text));
-        let edit = RectF { x: r.x + r.w - 20.0, y: r.y - 2.0, w: 22.0, h: 22.0 };
+        let head = RectF { h: 18.0, w: (r.w - 24.0).max(1.0), ..r };
+        p.text(&w.place, head, &style(12.5, 600, theme.text));
+        let edit = RectF { x: r.x + r.w - 20.0, y: r.y, w: 20.0, h: 18.0 };
         p.icon(GLYPH_EDIT, edit, 11.0, theme.subtext);
         hits.push(HitRegion { rect: edit, action: Action::Widget(WidgetAction::EditPlace), drag: false });
 
         let f = weather::fahrenheit(self.units, &w.country);
-        let temp = RectF { y: r.y + 19.0, w: r.w - 62.0, h: 50.0, ..r };
-        p.text(&degrees_unit(w.now, f), temp, &style(34.0, 600, theme.text));
+        let temp = RectF { y: r.y + 18.0, w: (r.w - 46.0).max(1.0), h: 36.0, ..r };
+        let value = degrees_unit(w.now, f);
+        let mut st = style(30.0, 600, theme.text);
+        st.size *= (temp.w / p.text_width(&value, &st).max(1.0)).clamp(0.5, 1.0);
+        p.text(&value, temp, &st);
         hits.push(HitRegion { rect: temp, action: Action::Widget(WidgetAction::SwitchUnit), drag: false });
-        sky::draw(p, RectF { x: r.x + r.w - 58.0, y: r.y + 18.0, w: 58.0, h: 58.0 }, w.sky, w.is_day);
+        sky::draw(p, RectF { x: r.x + r.w - 42.0, y: r.y + 18.0, w: 36.0, h: 36.0 }, w.sky, w.is_day);
         let words = trf("{}, feels like {}", &[&tr(w.words), &degrees(w.feels, f)]);
-        p.text(&words, RectF { y: r.y + 70.0, h: 16.0, ..r }, &style(11.5, 400, theme.text));
+        let mut st = style(11.5, 400, theme.text);
+        st.size *= (r.w / p.text_width(&words, &st).max(1.0)).clamp(0.75, 1.0);
+        p.text(&words, RectF { y: r.y + 56.0, h: 15.0, ..r }, &st);
         let span = |d: &DayAhead| format!("{} – {}", degrees(d.low, f), degrees(d.high, f));
         if let Some(today) = w.days.first() {
-            p.text(&trf("Today {} to {}", &[&degrees(today.low, f), &degrees(today.high, f)]), RectF { y: r.y + 86.0, h: 16.0, ..r }, &style(11.5, 400, theme.subtext));
+            p.text(&trf("Today {} to {}", &[&degrees(today.low, f), &degrees(today.high, f)]), RectF { y: r.y + 71.0, h: 15.0, ..r }, &style(11.5, 400, theme.subtext));
         }
 
         let cw = r.w / DAYS as f32;
         let small = TextStyle { align: Align::Center, ..style(11.0, 600, theme.subtext) };
         for (i, d) in w.days.iter().skip(1).take(DAYS).enumerate() {
-            let c = RectF { x: r.x + i as f32 * cw, y: r.y + 109.0, w: cw, h: r.h - 109.0 };
+            let c = RectF { x: r.x + i as f32 * cw + 2.0, y: r.y + 88.0, w: (cw - 4.0).max(0.0), h: (r.h - 88.0).max(0.0) };
+            p.push_clip(c);
             p.text(&d.day.text("ddd"), RectF { h: 16.0, ..c }, &small);
-            sky::draw(p, RectF { y: c.y + 18.0, h: 26.0, ..c }, d.sky, true);
-            p.text(&span(d), RectF { y: c.y + 47.0, h: 16.0, ..c }, &TextStyle { color: theme.text, ..small });
+            sky::draw(p, RectF { y: c.y + 15.0, h: 20.0, ..c }, d.sky, true);
+            let range = span(d);
+            let mut fitted = TextStyle { color: theme.text, ..small };
+            fitted.size *= ((cw - 4.0).max(1.0) / p.text_width(&range, &fitted).max(1.0)).clamp(0.65, 1.0);
+            p.text(&range, RectF { y: c.y + 36.0, h: 14.0, ..c }, &fitted);
+            p.pop_clip();
         }
     }
 
@@ -266,7 +278,7 @@ impl WidgetsPanel {
         let inner = r.inset(PAD);
         let head = RectF { h: 18.0, ..inner };
         let right = TextStyle { align: Align::Right, ..style(11.0, 400, theme.subtext) };
-        p.text(tr("Drives"), head, &style(13.5, 600, theme.text));
+        p.text(tr("Drives"), head, &style(12.5, 600, theme.text));
         let inner = RectF { y: inner.y + DRIVES_HEAD, h: inner.h - DRIVES_HEAD, ..inner };
         let cells = drives::cells(self.drives.len(), inner);
         let left_out = self.drives.len() - cells.len();

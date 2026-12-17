@@ -44,6 +44,14 @@ impl RectF {
     pub fn contains(&self, x: f32, y: f32) -> bool {
         x >= self.x && x < self.x + self.w && y >= self.y && y < self.y + self.h
     }
+    /// Intersection for matching visible content and interactive bounds.
+    pub fn intersection(&self, other: RectF) -> Option<RectF> {
+        let x = self.x.max(other.x);
+        let y = self.y.max(other.y);
+        let w = (self.x + self.w).min(other.x + other.w) - x;
+        let h = (self.y + self.h).min(other.y + other.h) - y;
+        (w > 0.0 && h > 0.0).then_some(RectF { x, y, w, h })
+    }
     pub fn inset(&self, d: f32) -> RectF {
         RectF { x: self.x + d, y: self.y + d, w: (self.w - 2.0 * d).max(0.0), h: (self.h - 2.0 * d).max(0.0) }
     }
@@ -95,6 +103,7 @@ const IDLE_HEIGHT: f32 = 40.0;
 const COMPACT_MAX_W: f32 = 350.0;
 /// Open and narrower than this, the tabs' contents would overlap.
 pub const OPEN_WIDTH_MIN: f32 = 520.0;
+pub const OPEN_HEIGHT_MIN: f32 = 280.0;
 /// How thin and thick the thin line may be (DIP).
 pub const SLIM_H_MIN: f32 = 2.0;
 pub const SLIM_H_MAX: f32 = 12.0;
@@ -102,8 +111,8 @@ pub const SLIM_H_MAX: f32 = 12.0;
 /// Island size in DIPs for a state.
 pub fn island_size_dip(cfg: &IslandCfg, size: SizeClass) -> (f32, f32) {
     match size {
-        SizeClass::Slim => (144.0, 18.0),
-        SizeClass::MicroMusic | SizeClass::MicroNotification => (440.0, 18.0),
+        SizeClass::Slim => (180.0, 18.0),
+        SizeClass::MicroMusic | SizeClass::MicroNotification => (480.0, 18.0),
         SizeClass::Idle => ((IDLE_WIDTH + 2.0 * shoulder_dip(cfg, size)).max(cfg.collapsed_w).min(COMPACT_MAX_W), IDLE_HEIGHT),
         SizeClass::Collapsed => (cfg.collapsed_w, cfg.collapsed_h),
         SizeClass::Notification => island_size_dip(cfg, SizeClass::Music),
@@ -112,7 +121,7 @@ pub fn island_size_dip(cfg: &IslandCfg, size: SizeClass) -> (f32, f32) {
             let (w, h) = if size == SizeClass::Level { LEVEL_SIZE } else { POPUP_SIZE };
             ((w + 2.0 * shoulder_dip(cfg, size)).min(cfg.expanded_w), h)
         }
-        SizeClass::Expanded => (cfg.expanded_w.max(OPEN_WIDTH_MIN), cfg.expanded_h),
+        SizeClass::Expanded => (cfg.expanded_w.max(OPEN_WIDTH_MIN), cfg.expanded_h.max(OPEN_HEIGHT_MIN)),
     }
 }
 
@@ -313,7 +322,7 @@ mod tests {
         for scale in [1.0, 1.25, 1.5, 2.0] {
             let r = island_rect(m, scale, &cfg, SizeClass::Expanded);
             let w = (cfg.expanded_w.max(OPEN_WIDTH_MIN) * scale).round() as i32;
-            let h = (cfg.expanded_h * scale).round() as i32;
+            let h = (cfg.expanded_h.max(OPEN_HEIGHT_MIN) * scale).round() as i32;
             assert_eq!(r.top, m.top);
             assert_eq!(r.width(), w);
             assert_eq!(r.height(), h);
@@ -385,9 +394,17 @@ fn notification_matches_music_geometry() {
 fn micro_states_keep_the_same_height() {
     let cfg = IslandCfg::default();
     for size in [SizeClass::MicroMusic, SizeClass::MicroNotification] {
-        assert_eq!(island_size_dip(&cfg, size), (440.0, 18.0));
+        assert_eq!(island_size_dip(&cfg, size), (480.0, 18.0));
         assert_eq!(shoulder_dip(&cfg, size), 0.0);
     }
     assert!(SizeClass::MicroNotification.is_popup());
     assert!(!SizeClass::MicroMusic.is_popup());
+}
+
+#[test]
+fn precision_intersection_clips_and_rejects_outside() {
+    let a = RectF { x: 10.0, y: 10.0, w: 20.0, h: 20.0 };
+    let b = RectF { x: 0.0, y: 15.0, w: 20.0, h: 30.0 };
+    assert_eq!(a.intersection(b), Some(RectF { x: 10.0, y: 15.0, w: 10.0, h: 15.0 }));
+    assert!(a.intersection(RectF { x: 30.0, ..a }).is_none());
 }

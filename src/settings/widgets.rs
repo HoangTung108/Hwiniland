@@ -209,10 +209,25 @@ pub fn segments_width(p: &Painter, labels: &[&str]) -> f32 {
     segment_widths(p, labels).iter().sum::<f32>() + 2.0 * SEG_PAD
 }
 
+pub fn equal_segments_width(p: &Painter, labels: &[&str]) -> f32 {
+    segment_widths(p, labels).into_iter().fold(0.0_f32, f32::max) * labels.len() as f32 + 2.0 * SEG_PAD
+}
+
 /// A segmented control from `x`, centred on `cy`, with `chosen` raised;
 /// returns where each segment is.
 pub fn segments(p: &mut Painter, ptr: &Pointer, x: f32, cy: f32, labels: &[&str], chosen: Option<usize>) -> Vec<RectF> {
     let widths = segment_widths(p, labels);
+    draw_segments(p, ptr, x, cy, labels, chosen, widths)
+}
+
+/// Equal-width options, constrained to the caller's available space.
+pub fn segments_bounded(p: &mut Painter, ptr: &Pointer, x: f32, cy: f32, labels: &[&str], chosen: Option<usize>, width: f32) -> Vec<RectF> {
+    if labels.is_empty() || width <= 2.0 * SEG_PAD { return Vec::new(); }
+    let widths = vec![(width - 2.0 * SEG_PAD) / labels.len() as f32; labels.len()];
+    draw_segments(p, ptr, x, cy, labels, chosen, widths)
+}
+
+fn draw_segments(p: &mut Painter, ptr: &Pointer, x: f32, cy: f32, labels: &[&str], chosen: Option<usize>, widths: Vec<f32>) -> Vec<RectF> {
     let bg = RectF { x, y: cy - SEG_H / 2.0, w: widths.iter().sum::<f32>() + 2.0 * SEG_PAD, h: SEG_H };
     p.round_rect(bg, R_CONTROL, faint(0x0B));
     p.round_rect_stroke(bg, R_CONTROL, 1.0, faint(0x12));
@@ -228,7 +243,9 @@ pub fn segments(p: &mut Painter, ptr: &Pointer, x: f32, cy: f32, labels: &[&str]
             p.round_rect(s, R_INNER, lit(0x00, look));
         }
         // A little above the middle, so the chosen one's bar clears its words.
-        p.text(label, RectF { y: s.y - SEG_LIFT, ..s }, &seg_style(on));
+        p.push_clip(s);
+        p.text(label, RectF { x: s.x + 3.0, y: s.y - SEG_LIFT, w: (s.w - 6.0).max(1.0), ..s }, &seg_style(on));
+        p.pop_clip();
         out.push(s);
         sx += w;
     }
