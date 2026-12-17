@@ -85,7 +85,6 @@ Colours of the island
 Connect
 Connected
 Connected, secured
-Convert
 Convert files
 Converted
 Copy
@@ -109,11 +108,9 @@ Disconnect
 Disconnected
 Display
 Down and up beside the icon, every second
-Drag all
 Drive {}
 Drives
 Drizzle
-Drop files here
 Drop pictures, videos or documents here
 Duplicate
 Dynamic Island and dock
@@ -127,7 +124,7 @@ Events from the calendars you use
 Every screen
 Extend
 Fetched from LRCLIB using only the song title and artist
-File shelf
+File Fly
 Files
 Find an app
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).
@@ -172,7 +169,6 @@ Hidden on screen and encrypted for your Windows account
 Hide in fullscreen
 Hide the dock
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.
-Hold it down and drag
 How fast the dock moves
 How large the app icons are
 How long the pointer rests before it opens
@@ -200,7 +196,6 @@ Install update
 Installed apps
 Installing…
 Into Word it needs Office or LibreOffice
-Into another format
 Island
 Island in the music's colour
 It couldn't be put in that folder: {}
@@ -211,7 +206,6 @@ It stays on your PC. Off in Settings, Tabs.
 Items to keep
 Its settings and history are gone too.
 Its settings are kept for the next time.
-Keep on the shelf
 Keep password copies
 Keep pill
 Keep room for the island
@@ -264,7 +258,6 @@ More display settings
 More files
 Mostly clear
 Mouse
-Move
 Multitasking
 Music
 Muted
@@ -310,7 +303,6 @@ Not converted: {} and {} more
 Not read yet
 Not set up
 Not supported on this Windows build
-Not there now
 Notch
 Notes
 Nothing came out of that file
@@ -486,7 +478,6 @@ The dock sits in the middle of this edge
 The link didn't answer: check the internet connection, or copy it again.
 The notch already shows the time when nothing is playing
 The one playing
-The shelf is full
 The update couldn't be put in place. Nothing has changed.
 The weather service didn't answer
 The window couldn't be opened.
@@ -495,7 +486,6 @@ Theme
 Theme, shape and size of the island
 Themes
 Themes without an accent of their own use it, and follow when it changes
-Then go to another folder or app and drag them out again
 There is no room for the pictures
 There is no room to work in
 These never pop up
@@ -511,7 +501,6 @@ This needs Microsoft Office or LibreOffice
 Thunderstorm
 Time's up
 Timer
-To drag out again anywhere
 To {}  ·  {}%
 Today
 Today {} to {}
@@ -630,7 +619,6 @@ under 1 min
 {} is taken by another app. Pick other keys in Settings, Tabs.
 {} min
 {} more, scroll here
-{} on the shelf
 {} pictures
 {} presentations
 {} sound files

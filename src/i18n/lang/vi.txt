@@ -85,7 +85,6 @@ Colours of the island	Màu sắc của island
 Connect	Kết nối
 Connected	Đã kết nối
 Connected, secured	Đã kết nối, có bảo mật
-Convert	Chuyển đổi
 Convert files	Chuyển đổi tệp
 Converted	Đã chuyển đổi
 Copy	Sao chép
@@ -109,11 +108,9 @@ Disconnect	Ngắt kết nối
 Disconnected	Đã ngắt kết nối
 Display	Hiển thị
 Down and up beside the icon, every second	Tốc độ tải xuống và tải lên cạnh biểu tượng được cập nhật mỗi giây
-Drag all	Kéo tất cả
 Drive {}	Ổ đĩa {}
 Drives	Ổ đĩa
 Drizzle	Mưa phùn
-Drop files here	Thả tệp vào đây
 Drop pictures, videos or documents here	Thả ảnh, video hoặc tài liệu vào đây
 Duplicate	Lặp lại
 Dynamic Island and dock	Dynamic Island và dock
@@ -127,7 +124,6 @@ Events from the calendars you use	Sự kiện từ các lịch bạn dùng
 Every screen	Mọi màn hình
 Extend	Mở rộng
 Fetched from LRCLIB using only the song title and artist	Lấy từ LRCLIB chỉ bằng tên bài hát và nghệ sĩ
-File shelf	Ngăn tệp
 Files	Tệp
 Find an app	Tìm ứng dụng
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Tìm “Calendar Subscription URL” (hoặc “Project calendar feed” của một dự án).
@@ -172,7 +168,6 @@ Hidden on screen and encrypted for your Windows account	Được ẩn trên màn
 Hide in fullscreen	Ẩn khi toàn màn hình
 Hide the dock	Ẩn dock
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	Ẩn thanh tác vụ của Windows khi bật. Nhấp chuột phải vào dock để chọn Hiện thanh tác vụ Windows.
-Hold it down and drag	Giữ và kéo
 How fast the dock moves	Tốc độ di chuyển của dock
 How large the app icons are	Kích thước biểu tượng ứng dụng
 How long the pointer rests before it opens	Thời gian con trỏ dừng trước khi mở
@@ -200,7 +195,6 @@ Install update	Cài đặt bản cập nhật
 Installed apps	Ứng dụng đã cài đặt
 Installing…	Đang cài đặt…
 Into Word it needs Office or LibreOffice	Để chuyển sang Word cần có Office hoặc LibreOffice
-Into another format	Sang định dạng khác
 Island	Island
 Island in the music's colour	Đổi màu island theo nhạc
 It couldn't be put in that folder: {}	Không thể đặt vào thư mục đó: {}
@@ -211,7 +205,6 @@ It stays on your PC. Off in Settings, Tabs.	Dữ liệu chỉ lưu trên máy. B
 Items to keep	Số mục lưu giữ
 Its settings and history are gone too.	Cài đặt và lịch sử của nó cũng đã bị xóa.
 Its settings are kept for the next time.	Cài đặt của nó được giữ lại cho lần sau.
-Keep on the shelf	Giữ trên ngăn tệp
 Keep password copies	Lưu các bản sao mật khẩu
 Keep pill	Giữ dạng con nhộng
 Keep room for the island	Chừa chỗ cho island
@@ -264,7 +257,6 @@ More display settings	Thêm cài đặt hiển thị
 More files	Thêm tệp
 Mostly clear	Phần lớn trời quang
 Mouse	Chuột
-Move	Di chuyển
 Multitasking	Đa nhiệm
 Music	Nhạc
 Muted	Đã tắt tiếng
@@ -310,7 +302,6 @@ Not converted: {} and {} more	Chưa chuyển đổi: {} và {} tệp khác
 Not read yet	Chưa đọc
 Not set up	Chưa thiết lập
 Not supported on this Windows build	Không được hỗ trợ trên bản dựng Windows này
-Not there now	Hiện không còn ở đó
 Notch	Notch
 Notes	Ghi chú
 Nothing came out of that file	Không lấy được gì từ tệp đó
@@ -486,7 +477,6 @@ The dock sits in the middle of this edge	Dock nằm ở giữa cạnh này
 The link didn't answer: check the internet connection, or copy it again.	Liên kết không phản hồi: hãy kiểm tra kết nối internet, hoặc sao chép lại.
 The notch already shows the time when nothing is playing	Notch đã hiện giờ khi không phát gì
 The one playing	Ứng dụng đang phát nhạc
-The shelf is full	Ngăn tệp đã đầy
 The update couldn't be put in place. Nothing has changed.	Không thể áp dụng bản cập nhật. Không có gì thay đổi.
 The weather service didn't answer	Dịch vụ thời tiết không phản hồi
 The window couldn't be opened.	Không thể mở cửa sổ.
@@ -495,7 +485,6 @@ Theme	Chủ đề
 Theme, shape and size of the island	Chủ đề, hình dạng và kích thước của island
 Themes	Chủ đề
 Themes without an accent of their own use it, and follow when it changes	Giao diện không có màu nhấn riêng sẽ dùng màu này và đổi theo khi nó thay đổi
-Then go to another folder or app and drag them out again	Sau đó chuyển sang thư mục hoặc ứng dụng khác và kéo chúng ra lại
 There is no room for the pictures	Không đủ chỗ cho các ảnh
 There is no room to work in	Không thể tạo thư mục tạm
 These never pop up	Những mục này không bao giờ hiện lên
@@ -511,7 +500,6 @@ This needs Microsoft Office or LibreOffice	Cần có Microsoft Office hoặc Lib
 Thunderstorm	Dông
 Time's up	Hết giờ
 Timer	Hẹn giờ
-To drag out again anywhere	Để kéo ra lại ở bất cứ đâu
 To {}  ·  {}%	Đến {}  ·  {}%
 Today	Hôm nay
 Today {} to {}	Hôm nay {} đến {}
@@ -630,7 +618,6 @@ under 1 min	dưới 1 phút
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} đang được ứng dụng khác sử dụng. Hãy chọn phím khác trong Cài đặt, Tab.
 {} min	{} phút
 {} more, scroll here	{} mục nữa, cuộn ở đây
-{} on the shelf	{} trên ngăn tệp
 {} pictures	{} ảnh
 {} presentations	{} bản trình chiếu
 {} sound files	{} tệp âm thanh
@@ -642,3 +629,4 @@ under 1 min	dưới 1 phút
 {}d	{}ng
 {}h	{}g
 {}m	{}p
+File Fly	File Fly

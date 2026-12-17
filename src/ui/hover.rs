@@ -143,7 +143,7 @@ mod tests {
     fn seek_bars_and_sliders_never_light_up_but_drag_out_rows_do() {
         let bar = [region(10.0, 10.0, 200.0, 12.0, Action::VolumeBar, true)];
         assert_eq!(target(&bar, &[], AREA, 20.0, 15.0), None);
-        let row = [region(10.0, 10.0, 200.0, 40.0, Action::Shelf(crate::shelf::panel::ShelfAction::All), true)];
+        let row = [region(10.0, 10.0, 200.0, 40.0, Action::FileFly(crate::filefly::panel::FlyAction::Open), false)];
         assert!(target(&row, &[], AREA, 20.0, 20.0).is_some());
     }
 

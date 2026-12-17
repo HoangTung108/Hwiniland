@@ -85,7 +85,6 @@ Colours of the island	Cores da ilha
 Connect	Conectar
 Connected	Conectado
 Connected, secured	Conectado, protegida
-Convert	Converter
 Convert files	Converter arquivos
 Converted	Convertido
 Copy	Copiar
@@ -109,11 +108,9 @@ Disconnect	Desconectar
 Disconnected	Desconectado
 Display	Tela
 Down and up beside the icon, every second	Download e upload ao lado do ícone, a cada segundo
-Drag all	Arrastar tudo
 Drive {}	Unidade {}
 Drives	Unidades
 Drizzle	Garoa
-Drop files here	Solte arquivos aqui
 Drop pictures, videos or documents here	Solte imagens, vídeos ou documentos aqui
 Duplicate	Duplicar
 Dynamic Island and dock	Dynamic Island e dock
@@ -127,7 +124,6 @@ Events from the calendars you use	Eventos dos calendários que você usa
 Every screen	Todas as telas
 Extend	Estender
 Fetched from LRCLIB using only the song title and artist	Obtida do LRCLIB usando só o título e o artista da música
-File shelf	Prateleira de arquivos
 Files	Arquivos
 Find an app	Encontrar um app
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Encontre “URL de assinatura do calendário” (ou o “Feed do calendário do projeto” de um projeto).
@@ -172,7 +168,6 @@ Hidden on screen and encrypted for your Windows account	Ocultas na tela e cripto
 Hide in fullscreen	Ocultar em tela cheia
 Hide the dock	Ocultar o dock
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	Oculta a barra de tarefas do Windows enquanto ativado. Clique com o botão direito no dock para Mostrar barra de tarefas do Windows.
-Hold it down and drag	Mantenha pressionado e arraste
 How fast the dock moves	A rapidez com que o dock se move
 How large the app icons are	O tamanho dos ícones dos aplicativos
 How long the pointer rests before it opens	Quanto tempo o ponteiro fica parado antes de abrir
@@ -200,7 +195,6 @@ Install update	Instalar atualização
 Installed apps	Aplicativos instalados
 Installing…	Instalando…
 Into Word it needs Office or LibreOffice	Para Word, precisa do Office ou LibreOffice
-Into another format	Para outro formato
 Island	Ilha
 Island in the music's colour	Ilha na cor da música
 It couldn't be put in that folder: {}	Não foi possível colocar nessa pasta: {}
@@ -211,7 +205,6 @@ It stays on your PC. Off in Settings, Tabs.	Os dados ficam no seu PC. Desative o
 Items to keep	Itens a manter
 Its settings and history are gone too.	As configurações e o histórico também foram apagados.
 Its settings are kept for the next time.	As configurações ficam guardadas para a próxima vez.
-Keep on the shelf	Manter na prateleira
 Keep password copies	Guardar cópias de senhas
 Keep pill	Manter pílula
 Keep room for the island	Reservar espaço para a ilha
@@ -264,7 +257,6 @@ More display settings	Mais configurações de tela
 More files	Mais arquivos
 Mostly clear	Céu quase limpo
 Mouse	Mouse
-Move	Mover
 Multitasking	Multitarefa
 Music	Música
 Muted	Mudo
@@ -310,7 +302,6 @@ Not converted: {} and {} more	Não convertidos: {} e mais {}
 Not read yet	Ainda não lido
 Not set up	Não configurado
 Not supported on this Windows build	Sem suporte nesta versão do Windows
-Not there now	Não está mais lá
 Notch	Notch
 Notes	Notas
 Nothing came out of that file	A conversão não gerou nenhum arquivo
@@ -486,7 +477,6 @@ The dock sits in the middle of this edge	O dock fica no meio desta borda
 The link didn't answer: check the internet connection, or copy it again.	O link não respondeu: verifique a conexão com a internet ou copie-o de novo.
 The notch already shows the time when nothing is playing	O notch já mostra a hora quando nada está tocando
 The one playing	Player ativo
-The shelf is full	A prateleira está cheia
 The update couldn't be put in place. Nothing has changed.	Não foi possível aplicar a atualização. Nada foi alterado.
 The weather service didn't answer	O serviço de clima não respondeu
 The window couldn't be opened.	Não foi possível abrir a janela.
@@ -495,7 +485,6 @@ Theme	Tema
 Theme, shape and size of the island	Tema, forma e tamanho da ilha
 Themes	Temas
 Themes without an accent of their own use it, and follow when it changes	Temas sem destaque próprio usam essa cor e a acompanham quando muda
-Then go to another folder or app and drag them out again	Depois vá a outra pasta ou aplicativo e arraste-os para fora
 There is no room for the pictures	Não há espaço para as imagens
 There is no room to work in	Não foi possível criar a pasta temporária
 These never pop up	As notificações desses apps não aparecem como pop-ups na ilha
@@ -511,7 +500,6 @@ This needs Microsoft Office or LibreOffice	Isso requer o Microsoft Office ou o L
 Thunderstorm	Tempestade
 Time's up	Tempo esgotado
 Timer	Temporizador
-To drag out again anywhere	Para arrastar de novo para qualquer lugar
 To {}  ·  {}%	Para {}  ·  {}%
 Today	Hoje
 Today {} to {}	Hoje de {} a {}
@@ -630,7 +618,6 @@ under 1 min	menos de 1 min
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} está em uso por outro aplicativo. Escolha outras teclas em Configurações, Guias.
 {} min	{} min
 {} more, scroll here	Mais {}, role aqui
-{} on the shelf	{} na prateleira
 {} pictures	{} imagens
 {} presentations	{} apresentações
 {} sound files	{} arquivos de som
@@ -642,3 +629,4 @@ under 1 min	menos de 1 min
 {}d	{}d
 {}h	{}h
 {}m	{}min
+File Fly	File Fly

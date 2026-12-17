@@ -85,7 +85,6 @@ Colours of the island	アイランドの色
 Connect	接続
 Connected	接続済み
 Connected, secured	接続済み、セキュリティ保護あり
-Convert	変換
 Convert files	ファイルを変換
 Converted	変換しました
 Copy	コピー
@@ -109,11 +108,9 @@ Disconnect	切断
 Disconnected	切断されました
 Display	ディスプレイ
 Down and up beside the icon, every second	アイコンの横に下りと上りを毎秒表示
-Drag all	すべてドラッグ
 Drive {}	ドライブ {}
 Drives	ドライブ
 Drizzle	霧雨
-Drop files here	ここにファイルをドロップ
 Drop pictures, videos or documents here	ここに画像、動画、ドキュメントをドロップ
 Duplicate	複製
 Dynamic Island and dock	Dynamic Island とドック
@@ -127,7 +124,6 @@ Events from the calendars you use	使っているカレンダーの予定
 Every screen	すべての画面
 Extend	拡張
 Fetched from LRCLIB using only the song title and artist	曲名とアーティスト名だけで LRCLIB から取得
-File shelf	ファイル シェルフ
 Files	ファイル
 Find an app	アプリを検索
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	「カレンダー購読 URL」（またはプロジェクトの「プロジェクト カレンダー フィード」）を探します。
@@ -172,7 +168,6 @@ Hidden on screen and encrypted for your Windows account	画面には表示せず
 Hide in fullscreen	全画面表示で隠す
 Hide the dock	ドックを隠す
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	オンの間は Windows のタスクバーを隠します。ドックを右クリックすると [Windows タスクバーを表示] を選べます。
-Hold it down and drag	押したままドラッグ
 How fast the dock moves	ドックが動く速さ
 How large the app icons are	アプリ アイコンの大きさ
 How long the pointer rests before it opens	開くまでポインターを置いておく時間
@@ -200,7 +195,6 @@ Install update	更新をインストール
 Installed apps	インストールされているアプリ
 Installing…	インストール中…
 Into Word it needs Office or LibreOffice	Word への変換には Office か LibreOffice が必要です
-Into another format	別の形式に
 Island	アイランド
 Island in the music's colour	アイランドを音楽の色に
 It couldn't be put in that folder: {}	そのフォルダーに配置できませんでした：{}
@@ -211,7 +205,6 @@ It stays on your PC. Off in Settings, Tabs.	データはこの PC にのみ保�
 Items to keep	保持する項目数
 Its settings and history are gone too.	設定と履歴も削除されました。
 Its settings are kept for the next time.	設定は次回のために残してあります。
-Keep on the shelf	シェルフに置く
 Keep password copies	コピーしたパスワードを保持
 Keep pill	ピルのまま
 Keep room for the island	アイランド用のスペースを確保
@@ -264,7 +257,6 @@ More display settings	その他のディスプレイ設定
 More files	その他のファイル
 Mostly clear	おおむね晴れ
 Mouse	マウス
-Move	移動
 Multitasking	マルチタスク
 Music	音楽
 Muted	ミュート
@@ -310,7 +302,6 @@ Not converted: {} and {} more	変換できませんでした：{} ほか {} 件
 Not read yet	まだ読み込まれていません
 Not set up	未設定
 Not supported on this Windows build	この Windows ビルドではサポートされていません
-Not there now	元の場所にありません
 Notch	ノッチ
 Notes	メモ
 Nothing came out of that file	変換後のファイルが生成されませんでした
@@ -486,7 +477,6 @@ The dock sits in the middle of this edge	ドックはこの端の中央に配置
 The link didn't answer: check the internet connection, or copy it again.	リンクから応答がありません。インターネット接続を確認するか、もう一度コピーしてください。
 The notch already shows the time when nothing is playing	何も再生していないときは、ノッチに時刻が表示されます
 The one playing	再生中のアプリ
-The shelf is full	シェルフがいっぱいです
 The update couldn't be put in place. Nothing has changed.	更新を適用できませんでした。何も変更されていません。
 The weather service didn't answer	天気サービスから応答がありません
 The window couldn't be opened.	ウィンドウを開けませんでした。
@@ -495,7 +485,6 @@ Theme	テーマ
 Theme, shape and size of the island	アイランドのテーマ、形状、サイズ
 Themes	テーマ
 Themes without an accent of their own use it, and follow when it changes	独自のアクセントを持たないテーマはこの色を使い、変更にも追従します
-Then go to another folder or app and drag them out again	その後、別のフォルダーやアプリにドラッグして取り出します
 There is no room for the pictures	画像を保存する空き容量がありません
 There is no room to work in	一時フォルダーを作成できませんでした
 These never pop up	これらのアプリの通知はアイランドにポップアップしません
@@ -511,7 +500,6 @@ This needs Microsoft Office or LibreOffice	Microsoft Office または LibreOffic
 Thunderstorm	雷雨
 Time's up	時間です
 Timer	タイマー
-To drag out again anywhere	どこにでもドラッグして取り出せます
 To {}  ·  {}%	{} に変換  ·  {}%
 Today	今日
 Today {} to {}	今日 {}～{}
@@ -630,7 +618,6 @@ under 1 min	1 分未満
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} は別のアプリで使われています。[設定] の [タブ] で別のキーを選んでください。
 {} min	{} 分
 {} more, scroll here	あと {} 件、ここでスクロール
-{} on the shelf	シェルフに {} 件
 {} pictures	{} 枚の画像
 {} presentations	{} 個のプレゼンテーション
 {} sound files	{} 個のサウンド ファイル
@@ -642,3 +629,4 @@ under 1 min	1 分未満
 {}d	{}日
 {}h	{}時間
 {}m	{}分
+File Fly	File Fly

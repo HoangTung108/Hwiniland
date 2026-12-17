@@ -85,7 +85,6 @@ Colours of the island	צבעי האי
 Connect	התחבר
 Connected	מחובר
 Connected, secured	מחובר, מאובטח
-Convert	המר
 Convert files	המרת קבצים
 Converted	הומר
 Copy	העתק
@@ -109,11 +108,9 @@ Disconnect	התנתק
 Disconnected	מנותק
 Display	תצוגה
 Down and up beside the icon, every second	הורדה והעלאה ליד הסמל, בכל שנייה
-Drag all	גרור הכול
 Drive {}	כונן {}
 Drives	כוננים
 Drizzle	טפטוף
-Drop files here	שחרר קבצים כאן
 Drop pictures, videos or documents here	שחרר כאן תמונות, סרטונים או מסמכים
 Duplicate	שכפל
 Dynamic Island and dock	אי דינמי ותחנת עגינה
@@ -127,7 +124,6 @@ Events from the calendars you use	אירועים מלוחות השנה שבהם 
 Every screen	כל המסכים
 Extend	הרחב
 Fetched from LRCLIB using only the song title and artist	מתקבלות מ-LRCLIB לפי שם השיר והאמן בלבד
-File shelf	מדף קבצים
 Files	קבצים
 Find an app	חפש יישום
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	מצא את "Calendar Subscription URL" (או את "Project calendar feed" של פרויקט).
@@ -172,7 +168,6 @@ Hidden on screen and encrypted for your Windows account	מוסתרים במסך 
 Hide in fullscreen	הסתר במסך מלא
 Hide the dock	הסתר את תחנת העגינה
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	מסתיר את שורת המשימות של Windows. לחיצה ימנית על תחנת העגינה מציגה אותה.
-Hold it down and drag	החזק לחוץ וגרור
 How fast the dock moves	באיזו מהירות תחנת העגינה זזה
 How large the app icons are	גודל סמלי היישומים
 How long the pointer rests before it opens	כמה זמן המצביע צריך להישאר לפני שהאי נפתח
@@ -200,7 +195,6 @@ Install update	התקן עדכון
 Installed apps	יישומים מותקנים
 Installing…	מתקין…
 Into Word it needs Office or LibreOffice	להמרה ל-Word נדרש Office או LibreOffice
-Into another format	לפורמט אחר
 Island	אי
 Island in the music's colour	האי בצבע המוזיקה
 It couldn't be put in that folder: {}	לא ניתן היה להתקין בתיקייה זו: {}
@@ -211,7 +205,6 @@ It stays on your PC. Off in Settings, Tabs.	הוא נשאר במחשב שלך. �
 Items to keep	פריטים לשמירה
 Its settings and history are gone too.	גם ההגדרות וההיסטוריה שלו נמחקו.
 Its settings are kept for the next time.	ההגדרות שלו נשמרות לפעם הבאה.
-Keep on the shelf	שמור על המדף
 Keep password copies	שמור העתקות של סיסמאות
 Keep pill	השאר גלולה
 Keep room for the island	שמור מקום לאי
@@ -264,7 +257,6 @@ More display settings	הגדרות תצוגה נוספות
 More files	קבצים נוספים
 Mostly clear	בהיר ברובו
 Mouse	עכבר
-Move	העבר
 Multitasking	ריבוי משימות
 Music	מוזיקה
 Muted	מושתק
@@ -310,7 +302,6 @@ Not converted: {} and {} more	לא הומרו: {} ועוד {}
 Not read yet	עדיין לא נקרא
 Not set up	לא הוגדר
 Not supported on this Windows build	לא נתמך בגרסת Windows זו
-Not there now	לא נמצא כרגע
 Notch	מגרעת
 Notes	פתקים
 Nothing came out of that file	לא התקבל דבר מהקובץ
@@ -486,7 +477,6 @@ The dock sits in the middle of this edge	תחנת העגינה ממוקמת בא
 The link didn't answer: check the internet connection, or copy it again.	הקישור לא הגיב: בדוק את החיבור לאינטרנט, או העתק אותו שוב.
 The notch already shows the time when nothing is playing	האי כבר מציג את השעה כששום דבר לא מתנגן
 The one playing	זה שמתנגן
-The shelf is full	המדף מלא
 The update couldn't be put in place. Nothing has changed.	לא ניתן היה להתקין את העדכון. לא שונה דבר.
 The weather service didn't answer	שירות מזג האוויר לא הגיב
 The window couldn't be opened.	לא ניתן היה לפתוח את החלון.
@@ -495,7 +485,6 @@ Theme	ערכת נושא
 Theme, shape and size of the island	ערכת הנושא, הצורה והגודל של האי
 Themes	ערכות נושא
 Themes without an accent of their own use it, and follow when it changes	ערכות נושא ללא צבע הדגשה משלהן משתמשות בו, ומשתנות כשהוא משתנה
-Then go to another folder or app and drag them out again	לאחר מכן עבור לתיקייה או ליישום אחר וגרור אותם החוצה שוב
 There is no room for the pictures	אין מקום לתמונות
 There is no room to work in	אין מספיק מקום פנוי לעבודה
 These never pop up	אלה לעולם לא קופצים
@@ -511,7 +500,6 @@ This needs Microsoft Office or LibreOffice	לשם כך נדרש Microsoft Office
 Thunderstorm	סופת רעמים
 Time's up	הזמן נגמר
 Timer	טיימר
-To drag out again anywhere	כדי לגרור החוצה שוב לכל מקום
 To {}  ·  {}%	ל-{}  ·  {}%
 Today	היום
 Today {} to {}	היום {} עד {}
@@ -630,7 +618,6 @@ under 1 min	פחות מדקה
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} תפוס על ידי יישום אחר. בחר מקשים אחרים בהגדרות, כרטיסיות.
 {} min	{} דק'
 {} more, scroll here	עוד {}, גלול כאן
-{} on the shelf	{} על המדף
 {} pictures	{} תמונות
 {} presentations	{} מצגות
 {} sound files	{} קובצי שמע
@@ -642,3 +629,4 @@ under 1 min	פחות מדקה
 {}d	{} ימ'
 {}h	{} שע'
 {}m	{} דק'
+File Fly	File Fly

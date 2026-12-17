@@ -21,7 +21,7 @@ mod music;
 mod net;
 mod panels;
 mod settings;
-mod shelf;
+mod filefly;
 mod setup;
 mod store;
 mod support;

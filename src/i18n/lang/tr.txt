@@ -85,7 +85,6 @@ Colours of the island	Adanın renkleri
 Connect	Bağlan
 Connected	Bağlı
 Connected, secured	Bağlı, güvenli
-Convert	Dönüştür
 Convert files	Dosyaları dönüştür
 Converted	Dönüştürüldü
 Copy	Kopyala
@@ -109,11 +108,9 @@ Disconnect	Bağlantıyı kes
 Disconnected	Bağlantı kesildi
 Display	Ekran
 Down and up beside the icon, every second	İndirme ve yükleme hızları simgenin yanında her saniye güncellenir
-Drag all	Tümünü sürükle
 Drive {}	Sürücü {}
 Drives	Sürücüler
 Drizzle	Çisenti
-Drop files here	Dosyaları buraya bırakın
 Drop pictures, videos or documents here	Resim, video veya belgeleri buraya bırakın
 Duplicate	Çoğalt
 Dynamic Island and dock	Dynamic Island ve dock
@@ -127,7 +124,6 @@ Events from the calendars you use	Kullandığınız takvimlerdeki etkinlikler
 Every screen	Her ekran
 Extend	Genişlet
 Fetched from LRCLIB using only the song title and artist	Yalnızca şarkı adı ve sanatçı kullanılarak LRCLIB'den alındı
-File shelf	Dosya rafı
 Files	Dosyalar
 Find an app	Uygulama bul
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” öğesini (veya bir projedeki “Project calendar feed” öğesini) bulun.
@@ -172,7 +168,6 @@ Hidden on screen and encrypted for your Windows account	Ekranda gizlenir ve Wind
 Hide in fullscreen	Tam ekranda gizle
 Hide the dock	Dock'u gizle
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	Açıkken Windows görev çubuğunu gizler. Geri getirmek için dock’a sağ tıklayıp “Windows görev çubuğunu göster”i seçin.
-Hold it down and drag	Basılı tutup sürükleyin
 How fast the dock moves	Dock'un ne kadar hızlı hareket ettiği
 How large the app icons are	Uygulama simgelerinin boyutu
 How long the pointer rests before it opens	Açılmadan önce işaretçinin ne kadar bekleyeceği
@@ -200,7 +195,6 @@ Install update	Güncellemeyi yükle
 Installed apps	Yüklü uygulamalar
 Installing…	Yükleniyor…
 Into Word it needs Office or LibreOffice	Word'e dönüştürmek için Office veya LibreOffice gerekir
-Into another format	Başka bir biçime
 Island	Ada
 Island in the music's colour	Müziğin renginde ada
 It couldn't be put in that folder: {}	O klasöre konamadı: {}
@@ -211,7 +205,6 @@ It stays on your PC. Off in Settings, Tabs.	Veriler bilgisayarınızda kalır. T
 Items to keep	Saklanacak öğe sayısı
 Its settings and history are gone too.	Ayarları ve geçmişi de silindi.
 Its settings are kept for the next time.	Ayarları bir sonraki sefer için saklandı.
-Keep on the shelf	Rafta tut
 Keep password copies	Parola kopyalarını sakla
 Keep pill	Kapsülü koru
 Keep room for the island	Ada için yer ayır
@@ -264,7 +257,6 @@ More display settings	Diğer ekran ayarları
 More files	Diğer dosyalar
 Mostly clear	Çoğunlukla açık
 Mouse	Fare
-Move	Taşı
 Multitasking	Çoklu görev
 Music	Müzik
 Muted	Sessiz
@@ -310,7 +302,6 @@ Not converted: {} and {} more	Dönüştürülmedi: {} ve {} tane daha
 Not read yet	Henüz okunmadı
 Not set up	Ayarlanmadı
 Not supported on this Windows build	Bu Windows derlemesinde desteklenmiyor
-Not there now	Artık orada değil
 Notch	Çentik
 Notes	Notlar
 Nothing came out of that file	Dönüştürme sonucunda dosya oluşturulamadı
@@ -486,7 +477,6 @@ The dock sits in the middle of this edge	Dock bu kenarın ortasında durur
 The link didn't answer: check the internet connection, or copy it again.	Bağlantı yanıt vermedi: internet bağlantısını denetleyin veya yeniden kopyalayın.
 The notch already shows the time when nothing is playing	Hiçbir şey çalmıyorken çentik zaten saati gösterir
 The one playing	Çalan
-The shelf is full	Raf dolu
 The update couldn't be put in place. Nothing has changed.	Güncelleme uygulanamadı. Hiçbir değişiklik yapılmadı.
 The weather service didn't answer	Hava durumu hizmeti yanıt vermedi
 The window couldn't be opened.	Pencere açılamadı.
@@ -495,7 +485,6 @@ Theme	Tema
 Theme, shape and size of the island	Adanın teması, şekli ve boyutu
 Themes	Temalar
 Themes without an accent of their own use it, and follow when it changes	Kendi vurgusu olmayan temalar bunu kullanır ve değişince onu izler
-Then go to another folder or app and drag them out again	Sonra başka bir klasöre veya uygulamaya gidip yeniden dışarı sürükleyin
 There is no room for the pictures	Resimler için yer yok
 There is no room to work in	Geçici çalışma klasörü oluşturulamadı
 These never pop up	Bu uygulamaların bildirimleri açılır pencerede gösterilmez
@@ -511,7 +500,6 @@ This needs Microsoft Office or LibreOffice	Bunun için Microsoft Office veya Lib
 Thunderstorm	Gök gürültülü fırtına
 Time's up	Süre doldu
 Timer	Zamanlayıcı
-To drag out again anywhere	İstediğiniz yere yeniden sürüklemek için
 To {}  ·  {}%	{} biçimine  ·  %{}
 Today	Bugün
 Today {} to {}	Bugün {} / {}
@@ -630,7 +618,6 @@ under 1 min	1 dk'dan az
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} başka bir uygulama tarafından kullanılıyor. Ayarlar, Sekmeler'den başka tuşlar seçin.
 {} min	{} dk
 {} more, scroll here	{} tane daha, buradan kaydırın
-{} on the shelf	Rafta {}
 {} pictures	{} resim
 {} presentations	{} sunu
 {} sound files	{} ses dosyası
@@ -642,3 +629,4 @@ under 1 min	1 dk'dan az
 {}d	{} g
 {}h	{} sa
 {}m	{} dk
+File Fly	File Fly

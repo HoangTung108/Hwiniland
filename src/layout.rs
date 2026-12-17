@@ -271,10 +271,14 @@ mod tests {
     #[test]
     fn slim_hugs_top_edge_even_when_floating() {
         let m = RectI { left: 0, top: 0, right: 1920, bottom: 1080 };
-        let cfg = IslandCfg::default();
-        let r = island_rect(m, 1.25, &cfg, SizeClass::Slim);
-        assert_eq!((r.width(), r.height(), r.top), (180, 23, 0));
-        assert_eq!(corner_radius(&cfg, SizeClass::Slim, 1.25), 11.25);
+        for shape in [Shape::Floating, Shape::Hanging] {
+            let cfg = IslandCfg { shape, top_offset: 12.0, ..Default::default() };
+            let r = island_rect(m, 1.25, &cfg, SizeClass::Slim);
+            assert_eq!(island_size_dip(&cfg, SizeClass::Slim), (180.0, 18.0));
+            assert_eq!((r.width(), r.height(), r.top), (225, 23, 0));
+            assert_eq!(r.left, (1920 - 225) / 2);
+            assert_eq!(corner_radius(&cfg, SizeClass::Slim, 1.25), 11.25);
+        }
     }
 
     #[test]

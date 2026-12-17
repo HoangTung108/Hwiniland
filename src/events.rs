@@ -95,7 +95,7 @@ pub enum AppEvent {
     Preview(crate::preview::News),
     /// For the Tools tab.
     Tool(crate::tools::News),
-    Shelf(crate::shelf::News),
+    FileFly(crate::filefly::News),
     /// The open tab is done (something was opened from it).
     CloseIsland,
     /// What looking for an update has found.

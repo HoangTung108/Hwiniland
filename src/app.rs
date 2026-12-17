@@ -22,7 +22,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{HSTRING, Result, w};
 
 use crate::i18n::{tr, trf};
-use crate::config::{self, Config, ConfigHolder, Dodge, FollowMode};
+use crate::config::{self, Config, ConfigHolder, FollowMode};
 use crate::events::{
     AppEvent, EventSender, WM_APP_ANIM_DONE, WM_APP_EVENT, WM_APP_FOREGROUND, WM_APP_FRAME, WM_APP_PREVIEW, WM_APP_QUIT, WM_APP_SHOW, WM_APP_TRAY,
 };
@@ -543,7 +543,7 @@ fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
         PanelId::Calendar => Box::new(crate::calendar::panel::CalendarPanel::new(tx)),
         PanelId::Todo => Box::new(crate::todo::panel::TodoPanel::new()),
         PanelId::Notes => Box::new(crate::notes::panel::NotesPanel::new()),
-        PanelId::Shelf => Box::new(crate::shelf::panel::ShelfPanel::new()),
+        PanelId::FileFly => Box::new(crate::filefly::panel::FlyPanel::new()),
         PanelId::ScreenTime => Box::new(crate::screentime::panel::TimePanel::new()),
         PanelId::Widgets => Box::new(crate::widgets::panel::WidgetsPanel::new()),
         PanelId::Search => Box::new(crate::search::panel::SearchPanel::new()),
@@ -700,7 +700,7 @@ impl App {
         app.update_sources();
         popup::osd::watch();
         app.tell_tabs();
-        crate::shelf::drop::accept(hwnd, app.tx.clone());
+        crate::filefly::drop::accept(hwnd, app.tx.clone());
         if let Err(e) = crate::clipboard::watch::listen(hwnd) {
             log::debug(&format!("clipboard listener failed: {e}"));
         }
@@ -836,11 +836,11 @@ impl App {
         }
     }
 
-    /// Files dragged over the island: the shelf shows where to drop them.
-    fn on_shelf(&mut self, n: &crate::shelf::News) {
-        use crate::shelf::News;
+    /// Files dragged over the island: File Fly handles the drop.
+    fn on_filefly(&mut self, n: &crate::filefly::News) {
+        use crate::filefly::News;
         let (News::Over { x, y, .. } | News::Dropped { x, y, .. }) = n else { return };
-        if !self.show_tab(PanelId::Shelf) {
+        if !self.show_tab(PanelId::FileFly) {
             return;
         }
         if matches!(n, News::Dropped { .. }) {
@@ -1133,7 +1133,6 @@ impl App {
         let order: Vec<PanelId> = if size == SizeClass::Expanded { self.panels.iter().map(|p| p.id()).collect() } else { Vec::new() };
         let popup_kind = self.popups.current(Self::now_ms()).cloned();
         let live = self.panels.iter().find_map(|p| p.live());
-        let glow = slim_glow(live.as_ref().map(|l| l.color), self.cfg.current.music.tint);
         // Without a picture there is no colour of its own to take.
         self.follow_music_colour(live.as_ref().filter(|l| l.art.is_some()).map(|l| l.color));
         let hwnd = self.tx.hwnd();
@@ -1816,9 +1815,9 @@ impl App {
                 self.on_tool(&n);
                 self.route_to_panels(&AppEvent::Tool(n));
             }
-            AppEvent::Shelf(n) => {
-                self.on_shelf(&n);
-                self.route_to_panels(&AppEvent::Shelf(n));
+            AppEvent::FileFly(n) => {
+                self.on_filefly(&n);
+                self.route_to_panels(&AppEvent::FileFly(n));
             }
             AppEvent::Preview(n) => {
                 if let Some(p) = &mut self.preview {
@@ -2050,7 +2049,7 @@ impl App {
     /// Dragged files go to the tabs there are.
     fn tell_tabs(&self) {
         let has = |id| self.panels.iter().any(|p| p.id() == id);
-        crate::shelf::drop::set_tabs(has(PanelId::Shelf), has(PanelId::Tools));
+        crate::filefly::drop::set_tabs(has(PanelId::FileFly), has(PanelId::Tools));
     }
 
     /// Foreground hooks run only when something depends on them.
@@ -3046,6 +3045,7 @@ fn solid_of(theme: crate::config::Theme) -> crate::config::Theme {
 
 /// The thin line's glow: the music's colour, only when the island is asked
 /// to take it (Settings, Music); otherwise it keeps its own colour (#7).
+#[cfg(test)]
 fn slim_glow(music: Option<crate::config::Rgba>, on: bool) -> Option<crate::config::Rgba> {
     music.filter(|_| on).map(|c| crate::config::Rgba(c.0, c.1, c.2, 0xCC))
 }

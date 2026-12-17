@@ -85,7 +85,6 @@ Colours of the island	Farben der Insel
 Connect	Verbinden
 Connected	Verbunden
 Connected, secured	Verbunden, gesichert
-Convert	Konvertieren
 Convert files	Dateien konvertieren
 Converted	Konvertiert
 Copy	Kopieren
@@ -109,11 +108,9 @@ Disconnect	Trennen
 Disconnected	Getrennt
 Display	Bildschirm
 Down and up beside the icon, every second	Download und Upload neben dem Symbol, jede Sekunde
-Drag all	Alle ziehen
 Drive {}	Laufwerk {}
 Drives	Laufwerke
 Drizzle	Nieselregen
-Drop files here	Dateien hier ablegen
 Drop pictures, videos or documents here	Bilder, Videos oder Dokumente hier ablegen
 Duplicate	Duplizieren
 Dynamic Island and dock	Dynamic Island und Dock
@@ -127,7 +124,6 @@ Events from the calendars you use	Termine aus Ihren Kalendern
 Every screen	Alle Bildschirme
 Extend	Erweitern
 Fetched from LRCLIB using only the song title and artist	Von LRCLIB, nur anhand von Titel und Interpret
-File shelf	Dateiablage
 Files	Dateien
 Find an app	Eine App finden
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Suchen Sie „Calendar Subscription URL“ (oder bei einem Projekt „Project calendar feed“).
@@ -172,7 +168,6 @@ Hidden on screen and encrypted for your Windows account	Ausgeblendet und für Ih
 Hide in fullscreen	Im Vollbild ausblenden
 Hide the dock	Dock ausblenden
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	Blendet die Windows-Taskleiste aus, solange aktiv. Rechtsklick auf das Dock für „Windows-Taskleiste anzeigen“.
-Hold it down and drag	Gedrückt halten und ziehen
 How fast the dock moves	Wie schnell sich das Dock bewegt
 How large the app icons are	Größe der App-Symbole
 How long the pointer rests before it opens	Verweildauer des Zeigers vor dem Öffnen
@@ -200,7 +195,6 @@ Install update	Update installieren
 Installed apps	Installierte Apps
 Installing…	Wird installiert…
 Into Word it needs Office or LibreOffice	Für Word ist Office oder LibreOffice nötig
-Into another format	In ein anderes Format
 Island	Insel
 Island in the music's colour	Insel in der Farbe der Musik
 It couldn't be put in that folder: {}	Konnte nicht in diesen Ordner gelegt werden: {}
@@ -211,7 +205,6 @@ It stays on your PC. Off in Settings, Tabs.	Daten bleiben auf Ihrem PC. Abschalt
 Items to keep	Elemente behalten
 Its settings and history are gone too.	Einstellungen und Verlauf wurden ebenfalls entfernt.
 Its settings are kept for the next time.	Die Einstellungen bleiben für das nächste Mal erhalten.
-Keep on the shelf	In der Ablage behalten
 Keep password copies	Kopierte Kennwörter behalten
 Keep pill	Pille behalten
 Keep room for the island	Platz für die Insel freihalten
@@ -264,7 +257,6 @@ More display settings	Weitere Anzeigeeinstellungen
 More files	Weitere Dateien
 Mostly clear	Überwiegend klar
 Mouse	Maus
-Move	Verschieben
 Multitasking	Multitasking
 Music	Musik
 Muted	Stumm
@@ -310,7 +302,6 @@ Not converted: {} and {} more	Nicht konvertiert: {} und {} weitere
 Not read yet	Noch nicht gelesen
 Not set up	Nicht eingerichtet
 Not supported on this Windows build	In diesem Windows-Build nicht unterstützt
-Not there now	Nicht mehr da
 Notch	Notch
 Notes	Notizen
 Nothing came out of that file	Die Konvertierung hat keine Datei erzeugt
@@ -486,7 +477,6 @@ The dock sits in the middle of this edge	Das Dock sitzt mittig an diesem Rand
 The link didn't answer: check the internet connection, or copy it again.	Der Link antwortet nicht: Prüfen Sie die Internetverbindung oder kopieren Sie ihn erneut.
 The notch already shows the time when nothing is playing	Die Notch zeigt bereits die Uhrzeit, wenn nichts läuft
 The one playing	Aktiver Player
-The shelf is full	Die Ablage ist voll
 The update couldn't be put in place. Nothing has changed.	Das Update konnte nicht eingespielt werden. Es hat sich nichts geändert.
 The weather service didn't answer	Der Wetterdienst antwortet nicht
 The window couldn't be opened.	Das Fenster konnte nicht geöffnet werden.
@@ -495,7 +485,6 @@ Theme	Design
 Theme, shape and size of the island	Design, Form und Größe der Insel
 Themes	Designs
 Themes without an accent of their own use it, and follow when it changes	Designs ohne eigene Akzentfarbe nutzen sie und folgen ihr bei Änderungen
-Then go to another folder or app and drag them out again	Dann in einen anderen Ordner oder eine App wechseln und sie wieder herausziehen
 There is no room for the pictures	Kein Platz für die Bilder
 There is no room to work in	Temporärer Ordner konnte nicht erstellt werden
 These never pop up	Für diese Apps erscheinen keine Pop-ups in der Insel
@@ -511,7 +500,6 @@ This needs Microsoft Office or LibreOffice	Dafür ist Microsoft Office oder Libr
 Thunderstorm	Gewitter
 Time's up	Zeit abgelaufen
 Timer	Timer
-To drag out again anywhere	Zum späteren Herausziehen an beliebiger Stelle
 To {}  ·  {}%	In {}  ·  {} %
 Today	Heute
 Today {} to {}	Heute {} bis {}
@@ -630,7 +618,6 @@ under 1 min	unter 1 Min.
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} wird von einer anderen App verwendet. Wählen Sie andere Tasten unter Einstellungen, Tabs.
 {} min	{} Min.
 {} more, scroll here	{} weitere, hier scrollen
-{} on the shelf	{} in der Ablage
 {} pictures	{} Bilder
 {} presentations	{} Präsentationen
 {} sound files	{} Audiodateien
@@ -642,3 +629,4 @@ under 1 min	unter 1 Min.
 {}d	{} Tg.
 {}h	{} Std.
 {}m	{} Min.
+File Fly	File Fly

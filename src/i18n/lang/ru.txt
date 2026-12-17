@@ -85,7 +85,6 @@ Colours of the island	Цвета острова
 Connect	Подключиться
 Connected	Подключено
 Connected, secured	Подключено, защищено
-Convert	Преобразовать
 Convert files	Преобразовать файлы
 Converted	Преобразовано
 Copy	Копировать
@@ -109,11 +108,9 @@ Disconnect	Отключиться
 Disconnected	Отключено
 Display	Дисплей
 Down and up beside the icon, every second	Загрузка и отдача рядом со значком, каждую секунду
-Drag all	Перетащить все
 Drive {}	Диск {}
 Drives	Диски
 Drizzle	Морось
-Drop files here	Перетащите файлы сюда
 Drop pictures, videos or documents here	Перетащите сюда изображения, видео или документы
 Duplicate	Повторяющийся
 Dynamic Island and dock	Динамический остров и док
@@ -127,7 +124,6 @@ Events from the calendars you use	События из ваших календа�
 Every screen	Все экраны
 Extend	Расширить
 Fetched from LRCLIB using only the song title and artist	Загружается из LRCLIB только по названию песни и исполнителю
-File shelf	Полка файлов
 Files	Файлы
 Find an app	Найти приложение
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Найдите «URL подписки на календарь» (или «Фид календаря проекта» у проекта).
@@ -172,7 +168,6 @@ Hidden on screen and encrypted for your Windows account	Скрыто на экр
 Hide in fullscreen	Скрывать в полноэкранном режиме
 Hide the dock	Скрывать док
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	Скрывает панель задач Windows. Вернуть: правый щелчок по доку › «Показать панель задач Windows».
-Hold it down and drag	Зажмите и перетащите
 How fast the dock moves	Как быстро движется док
 How large the app icons are	Размер значков приложений
 How long the pointer rests before it opens	Сколько держать указатель до открытия
@@ -200,7 +195,6 @@ Install update	Установить обновление
 Installed apps	Установленные приложения
 Installing…	Установка…
 Into Word it needs Office or LibreOffice	Для Word нужен Office или LibreOffice
-Into another format	В другой формат
 Island	Остров
 Island in the music's colour	Остров в цвет музыки
 It couldn't be put in that folder: {}	Не удалось поместить в эту папку: {}
@@ -211,7 +205,6 @@ It stays on your PC. Off in Settings, Tabs.	Данные хранятся на �
 Items to keep	Сколько элементов хранить
 Its settings and history are gone too.	Его параметры и журнал тоже удалены.
 Its settings are kept for the next time.	Его параметры сохранены на будущее.
-Keep on the shelf	Оставить на полке
 Keep password copies	Сохранять скопированные пароли
 Keep pill	Оставить капсулу
 Keep room for the island	Оставлять место для острова
@@ -264,7 +257,6 @@ More display settings	Другие параметры дисплея
 More files	Другие файлы
 Mostly clear	Преимущественно ясно
 Mouse	Мышь
-Move	Переместить
 Multitasking	Многозадачность
 Music	Музыка
 Muted	Без звука
@@ -310,7 +302,6 @@ Not converted: {} and {} more	Не преобразовано: {} и еще {}
 Not read yet	Еще не прочитано
 Not set up	Не настроено
 Not supported on this Windows build	Не поддерживается в этой сборке Windows
-Not there now	Больше нет на месте
 Notch	Вырез
 Notes	Заметки
 Nothing came out of that file	При преобразовании не создано ни одного файла
@@ -486,7 +477,6 @@ The dock sits in the middle of this edge	Док располагается по�
 The link didn't answer: check the internet connection, or copy it again.	Ссылка не отвечает: проверьте подключение к Интернету или скопируйте ее снова.
 The notch already shows the time when nothing is playing	Вырез и так показывает время, когда ничего не играет
 The one playing	Активный плеер
-The shelf is full	Полка заполнена
 The update couldn't be put in place. Nothing has changed.	Не удалось установить обновление. Ничего не изменилось.
 The weather service didn't answer	Сервис погоды не ответил
 The window couldn't be opened.	Не удалось открыть окно.
@@ -495,7 +485,6 @@ Theme	Тема
 Theme, shape and size of the island	Тема, форма и размер острова
 Themes	Темы
 Themes without an accent of their own use it, and follow when it changes	Темы без собственного акцента используют его и следуют за ним при смене
-Then go to another folder or app and drag them out again	Затем перейдите в другую папку или приложение и перетащите их туда
 There is no room for the pictures	Недостаточно места для изображений
 There is no room to work in	Не удалось создать временную папку
 These never pop up	Уведомления этих приложений не всплывают на острове
@@ -511,7 +500,6 @@ This needs Microsoft Office or LibreOffice	Для этого нужен Microsof
 Thunderstorm	Гроза
 Time's up	Время вышло
 Timer	Таймер
-To drag out again anywhere	Чтобы потом перетащить куда угодно
 To {}  ·  {}%	В {}  ·  {}%
 Today	Сегодня
 Today {} to {}	Сегодня от {} до {}
@@ -630,7 +618,6 @@ under 1 min	менее 1 мин
 {} is taken by another app. Pick other keys in Settings, Tabs.	Сочетание {} занято другим приложением. Выберите другие клавиши в Параметрах, раздел «Вкладки».
 {} min	{} мин
 {} more, scroll here	Еще {}, прокрутите
-{} on the shelf	На полке: {}
 {} pictures	Изображений: {}
 {} presentations	Презентаций: {}
 {} sound files	Аудиофайлов: {}
@@ -642,3 +629,4 @@ under 1 min	менее 1 мин
 {}d	{} дн.
 {}h	{} ч
 {}m	{} мин
+File Fly	File Fly

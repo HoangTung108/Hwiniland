@@ -85,7 +85,6 @@ Colours of the island	आइलैंड के रंग
 Connect	कनेक्ट करें
 Connected	कनेक्ट है
 Connected, secured	कनेक्ट है, सुरक्षित
-Convert	कन्वर्ट करें
 Convert files	फ़ाइलें कन्वर्ट करें
 Converted	कन्वर्ट हो गया
 Copy	कॉपी करें
@@ -109,11 +108,9 @@ Disconnect	डिस्कनेक्ट करें
 Disconnected	डिस्कनेक्ट हुआ
 Display	डिस्प्ले
 Down and up beside the icon, every second	आइकन के पास डाउनलोड और अपलोड, हर सेकंड
-Drag all	सभी खींचें
 Drive {}	ड्राइव {}
 Drives	ड्राइव
 Drizzle	बूँदाबाँदी
-Drop files here	फ़ाइलें यहाँ छोड़ें
 Drop pictures, videos or documents here	चित्र, वीडियो या दस्तावेज़ यहाँ छोड़ें
 Duplicate	डुप्लिकेट
 Dynamic Island and dock	डायनामिक आइलैंड और डॉक
@@ -127,7 +124,6 @@ Events from the calendars you use	आपके कैलेंडर के इ�
 Every screen	हर स्क्रीन
 Extend	विस्तारित करें
 Fetched from LRCLIB using only the song title and artist	केवल गाने के शीर्षक और कलाकार से LRCLIB से लाए गए
-File shelf	फ़ाइल शेल्फ़
 Files	फ़ाइलें
 Find an app	ऐप ढूँढें
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” (या किसी प्रोजेक्ट का “Project calendar feed”) ढूँढें।
@@ -172,7 +168,6 @@ Hidden on screen and encrypted for your Windows account	स्क्रीन �
 Hide in fullscreen	फ़ुल स्क्रीन में छिपाएँ
 Hide the dock	डॉक छिपाएँ
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	चालू होने पर Windows का टास्कबार छिपाता है। Windows टास्कबार दिखाएँ के लिए डॉक पर राइट-क्लिक करें।
-Hold it down and drag	दबाए रखें और खींचें
 How fast the dock moves	डॉक कितनी तेज़ी से चलता है
 How large the app icons are	ऐप आइकन कितने बड़े हों
 How long the pointer rests before it opens	खुलने से पहले पॉइंटर कितनी देर रुके
@@ -200,7 +195,6 @@ Install update	अपडेट इंस्टॉल करें
 Installed apps	इंस्टॉल किए गए ऐप्स
 Installing…	इंस्टॉल हो रहा है…
 Into Word it needs Office or LibreOffice	Word में बदलने के लिए Office या LibreOffice चाहिए
-Into another format	दूसरे फ़ॉर्मेट में
 Island	आइलैंड
 Island in the music's colour	संगीत के रंग में आइलैंड
 It couldn't be put in that folder: {}	उस फ़ोल्डर में नहीं रखा जा सका: {}
@@ -211,7 +205,6 @@ It stays on your PC. Off in Settings, Tabs.	डेटा आपके PC पर 
 Items to keep	रखे जाने वाले आइटम
 Its settings and history are gone too.	इसकी सेटिंग्स और इतिहास भी हटा दिए गए।
 Its settings are kept for the next time.	इसकी सेटिंग्स अगली बार के लिए रखी गई हैं।
-Keep on the shelf	शेल्फ़ पर रखें
 Keep password copies	पासवर्ड की कॉपी रखें
 Keep pill	कैप्सूल रखें
 Keep room for the island	आइलैंड के लिए जगह छोड़ें
@@ -264,7 +257,6 @@ More display settings	अधिक डिस्प्ले सेटिंग�
 More files	अधिक फ़ाइलें
 Mostly clear	अधिकतर साफ़
 Mouse	माउस
-Move	ले जाएँ
 Multitasking	मल्टीटास्किंग
 Music	संगीत
 Muted	म्यूट
@@ -310,7 +302,6 @@ Not converted: {} and {} more	कन्वर्ट नहीं हुए: {} �
 Not read yet	अभी पढ़ा नहीं गया
 Not set up	सेट अप नहीं है
 Not supported on this Windows build	इस Windows बिल्ड पर समर्थित नहीं
-Not there now	अब यहाँ नहीं है
 Notch	नॉच
 Notes	नोट्स
 Nothing came out of that file	रूपांतरण से कोई फ़ाइल नहीं बनी
@@ -486,7 +477,6 @@ The dock sits in the middle of this edge	डॉक इस किनारे क
 The link didn't answer: check the internet connection, or copy it again.	लिंक ने जवाब नहीं दिया: इंटरनेट कनेक्शन जाँचें या इसे फिर से कॉपी करें।
 The notch already shows the time when nothing is playing	कुछ न चलने पर नॉच पहले से समय दिखाता है
 The one playing	सक्रिय प्लेयर
-The shelf is full	शेल्फ़ भर गया है
 The update couldn't be put in place. Nothing has changed.	अपडेट लागू नहीं किया जा सका। कुछ नहीं बदला।
 The weather service didn't answer	मौसम सेवा ने जवाब नहीं दिया
 The window couldn't be opened.	विंडो खोली नहीं जा सकी।
@@ -495,7 +485,6 @@ Theme	थीम
 Theme, shape and size of the island	आइलैंड की थीम, आकृति और आकार
 Themes	थीम
 Themes without an accent of their own use it, and follow when it changes	जिन थीम का अपना एक्सेंट नहीं है, वे इसे इस्तेमाल करती हैं और बदलने पर इसके साथ बदलती हैं
-Then go to another folder or app and drag them out again	फिर किसी दूसरे फ़ोल्डर या ऐप में जाकर उन्हें फिर से बाहर खींचें
 There is no room for the pictures	चित्रों के लिए जगह नहीं है
 There is no room to work in	अस्थायी फ़ोल्डर नहीं बनाया जा सका
 These never pop up	इन ऐप्स की सूचनाएँ आइलैंड पर पॉप अप नहीं होंगी
@@ -511,7 +500,6 @@ This needs Microsoft Office or LibreOffice	इसके लिए Microsoft Offi
 Thunderstorm	आँधी-तूफ़ान
 Time's up	समय समाप्त
 Timer	टाइमर
-To drag out again anywhere	कहीं भी फिर से बाहर खींचने के लिए
 To {}  ·  {}%	{} में  ·  {}%
 Today	आज
 Today {} to {}	आज {} से {}
@@ -630,7 +618,6 @@ under 1 min	1 मिनट से कम
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} किसी दूसरे ऐप द्वारा उपयोग में है। सेटिंग्स, टैब में दूसरी कुंजियाँ चुनें।
 {} min	{} मिनट
 {} more, scroll here	{} और, यहाँ स्क्रॉल करें
-{} on the shelf	शेल्फ़ पर {}
 {} pictures	{} चित्र
 {} presentations	{} प्रस्तुतियाँ
 {} sound files	{} ध्वनि फ़ाइलें
@@ -642,3 +629,4 @@ under 1 min	1 मिनट से कम
 {}d	{}दि
 {}h	{}घं
 {}m	{}मि
+File Fly	File Fly
