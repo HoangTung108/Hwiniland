@@ -178,7 +178,9 @@ impl Frames {
                     break;
                 }
                 if r.swap(false, Ordering::AcqRel) {
-                    let _ = unsafe { PostMessageW(Some(HWND(hwnd as *mut _)), msg, WPARAM(0), LPARAM(0)) };
+                    if unsafe { PostMessageW(Some(HWND(hwnd as *mut _)), msg, WPARAM(0), LPARAM(0)) }.is_err() {
+                        r.store(true, Ordering::Release);
+                    }
                 }
             }
         });

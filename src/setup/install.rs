@@ -153,7 +153,7 @@ fn seed_dock(dir: &Path) -> io::Result<()> {
     std::fs::create_dir_all(&data)?;
     let path = data.join("config.toml");
     match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
-        Ok(mut file) => file.write_all(b"[taskbar]\nenabled = true\npreview = false\nautohide = false\n"),
+        Ok(mut file) => file.write_all(b"[taskbar]\nenabled = true\npreview = false\nautohide = true\nhide = \"always\"\n"),
         Err(e) if e.kind() == io::ErrorKind::AlreadyExists => Ok(()),
         Err(e) => Err(e),
     }
@@ -349,7 +349,7 @@ mod tests {
         seed_dock(&d).unwrap();
         let path = d.join("data/config.toml");
         let cfg = crate::config::parse(&std::fs::read_to_string(&path).unwrap()).unwrap();
-        assert!(cfg.taskbar.enabled && !cfg.taskbar.preview && !cfg.taskbar.autohide);
+        assert!(cfg.taskbar.enabled && !cfg.taskbar.preview && cfg.taskbar.autohide);
         let old = "[taskbar]\nenabled = false\n";
         std::fs::write(&path, old).unwrap();
         seed_dock(&d).unwrap();

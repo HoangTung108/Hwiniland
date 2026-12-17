@@ -119,6 +119,10 @@ impl PopupQueue {
         self.showing.as_ref().map(|(k, _)| k)
     }
 
+    pub fn extend_current(&mut self, now: u64, duration: u64) {
+        if let Some((_, deadline)) = &mut self.showing { *deadline = now.saturating_add(duration); }
+    }
+
     /// When the showing popup ends (for arming a one-shot timer).
     pub fn deadline(&self) -> Option<u64> {
         self.showing.as_ref().map(|(_, d)| *d)
@@ -189,7 +193,7 @@ pub fn popup_content(k: &PopupKind) -> PopupContent {
 }
 
 /// The small pill: an icon, then a bar and its number, or a name and a word.
-fn draw_small(p: &mut Painter, r: RectF, c: &PopupContent) {
+fn draw_small(p: &mut Painter, r: RectF, c: &PopupContent, volume: bool, hits: &mut Vec<crate::ui::hit::HitRegion>) {
     let theme = p.theme.clone();
     let icon = RectF { x: r.x + 12.0, y: r.y, w: 20.0, h: r.h };
     p.icon(c.glyph, icon, 15.0, theme.text);
@@ -202,17 +206,23 @@ fn draw_small(p: &mut Painter, r: RectF, c: &PopupContent) {
     match c.level {
         Some(level) => {
             let color = if c.muted { theme.subtext } else { theme.accent };
-            p.progress(RectF { y: r.y + (r.h - 5.0) / 2.0, h: 5.0, ..rest }, level, color);
+            let h = if volume { 8.0 } else { 5.0 };
+            p.progress(RectF { y: r.y + (r.h - h) / 2.0, h, ..rest }, level, color);
+            if volume {
+                use crate::ui::hit::{Action, HitRegion};
+                hits.push(HitRegion { rect: rest, action: Action::VolumeBar, drag: true });
+                hits.push(HitRegion { rect: icon, action: Action::ToggleMute, drag: false });
+            }
         }
         None => p.text(&c.title, rest, &TextStyle { align: Align::Left, ..word }),
     }
 }
 
 /// Draws a popup filling `r` (the island at the popup's size).
-pub fn draw(p: &mut Painter, r: RectF, k: &PopupKind) {
+pub fn draw(p: &mut Painter, r: RectF, k: &PopupKind, hits: &mut Vec<crate::ui::hit::HitRegion>) {
     let c = popup_content(k);
     if k.size() == SizeClass::Level {
-        return draw_small(p, r, &c);
+        return draw_small(p, r, &c, matches!(k, PopupKind::Volume { .. }), hits);
     }
     let theme = p.theme.clone();
     let accent = if matches!(k, PopupKind::Error(_)) { Rgba(0xFF, 0x6B, 0x6B, 0xFF) } else { theme.accent };

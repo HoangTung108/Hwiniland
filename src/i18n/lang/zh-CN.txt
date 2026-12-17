@@ -20,7 +20,6 @@ Allow it in Windows Settings › Privacy & security › Notifications	请在 Win
 Alt+Space	Alt+Space
 Always	始终
 Animation speed	动画速度
-Anime	动漫
 App	应用
 Appearance	外观
 Apps listed in the Task Manager tab	任务管理器标签页中显示的应用数
@@ -55,21 +54,19 @@ Cancel	取消
 Caps Lock	大写锁定
 Cast	投放
 Change	更改
-Changing…	正在更改…
 Check for updates	检查更新
 Checking the link…	正在检查链接…
 Choose files	选择文件
-City	城市
 Clear	清除
 Clear all	全部清除
 Clear all?	全部清除？
 Clear sky	晴
 Clear unpinned?	清除未固定项？
 Clear?	清除？
+Click to open Quick Controls on the island	Click to open Quick Controls on the island
 Clicking an item also pastes it where you were typing	单击项目时，也会将其粘贴到你正在输入的位置
 Clipboard	剪贴板
 Clipboard history	剪贴板历史记录
-Clipboard history, screenshots and wallpapers	剪贴板历史记录、屏幕截图和壁纸
 Clipboard settings	剪贴板设置
 Clock	时钟
 Clock on the dock	程序坞上的时钟
@@ -100,15 +97,11 @@ Copy the ICS link, then press Paste link.	复制 ICS 链接，然后按“粘贴
 Copy the link, then press Paste link.	复制链接，然后按“粘贴链接”。
 Copy “Secret address in iCal format”, then press Paste link.	复制“iCal 格式的私密地址”，然后按“粘贴链接”。
 Couldn't be opened	无法打开
-Couldn't keep a copy of your own wallpaper, so nothing was changed	无法保留你自己的壁纸副本，因此未做任何更改
-Couldn't save the picture	无法保存图片
-Couldn't save the picture: {}	无法保存图片：{}
 Counts an app's new notifications on its icon	在应用图标上显示新通知数
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	磁盘
-Daily	每日
 Data & about	数据和关于
 Data folder	数据文件夹
 Data usage	数据使用量
@@ -162,7 +155,6 @@ Forest	森林
 Found 1 event in {} ✓	在 {} 中找到 1 个日程 ✓
 Found {} events in {} ✓	在 {1} 中找到 {0} 个日程 ✓
 Frequent	常用
-From the section you switch "Daily" on for in the Wallpapers tab	来自你在“壁纸”标签页中开启了“每日”的分类
 Full over maximised windows	有最大化窗口时全宽
 Full width	全宽
 GPU	GPU
@@ -172,8 +164,6 @@ Gap from edge	与边缘的间距
 Gap from top	与顶部的间距
 General	常规
 Get LibreOffice	获取 LibreOffice
-Getting today's pictures…	正在获取今日图片…
-Ghibli	吉卜力
 GitHub couldn't be asked	无法连接 GitHub
 Glass	玻璃
 Google Calendar, Outlook or Todoist, by their secret link	通过私密链接添加 Google 日历、Outlook 或 Todoist
@@ -224,7 +214,6 @@ It is in {}	位于 {}
 It starts with Windows, for this account only.	仅对此帐户随 Windows 启动。
 It stays on your PC. Off in Settings, Tabs.	数据仅保存在本机。可在“设置 › 标签页”中关闭统计。
 Items to keep	保留项目数
-Its level; a click opens the volume, the wheel over it turns it	显示音量；单击打开音量，在其上滚动滚轮可调节
 Its settings and history are gone too.	其设置和历史记录也已删除。
 Its settings are kept for the next time.	其设置已保留，供下次使用。
 Keep on the shelf	放到文件架
@@ -268,7 +257,6 @@ Microphone in use	麦克风正在使用
 Microphone is muted	麦克风已静音
 Microphone mute	麦克风静音
 Microphone on the dock	程序坞上的麦克风
-Minimal	极简
 Mirror Windows notifications in the island	在灵动岛中同步显示 Windows 通知
 Mobile hotspot	移动热点
 Mobile hotspot isn't available on this connection	此连接无法使用移动热点
@@ -289,7 +277,6 @@ Muted	已静音
 Muted apps	已静音的应用
 NET	网络
 Narrator	讲述人
-Nature	自然
 Nearby sharing	就近共享
 Needs Office or LibreOffice (free)	需要 Office 或 LibreOffice（免费）
 Needs a password: opening Windows' Wi-Fi list	需要密码：正在打开 Windows 的 WLAN 列表
@@ -300,7 +287,6 @@ Never	从不
 New note	新建笔记
 New notifications drop down from the island	新通知会从灵动岛下拉显示
 New notifications from your apps show up here	应用的新通知会显示在这里
-New wallpaper every day	每天换新壁纸
 Next to the original, which is unchanged	保存在原文件旁边，原文件不变
 Next: {}	下一个：{}
 Night light	夜间模式
@@ -390,7 +376,6 @@ Paste on click	单击即粘贴
 Pause notch	暂停刘海
 Paused	已暂停
 Permission wasn't given	未获得许可
-Photos	照片
 Pick an area or a window, from any app	在任何应用中选择区域或窗口
 Pin to taskbar	固定到任务栏
 Pinned	已固定
@@ -442,7 +427,6 @@ Screens	多个屏幕
 Screenshot	屏幕截图
 Screenshot key	截图快捷键
 Screenshot taken	已截图
-Scroll over the dock to turn the volume	在程序坞上滚动以调节音量
 Search	搜索
 Search key	搜索快捷键
 Search on the dock	程序坞上的搜索
@@ -477,7 +461,6 @@ Song title on the closed island	收起的灵动岛上显示歌名
 Sound	声音
 Sound on the dock	程序坞上的声音
 Sound output	声音输出
-Space	太空
 Space between an island dock and the screen edge	灵动岛样式程序坞与屏幕边缘的间距
 Speakers	扬声器
 Start	开始
@@ -524,7 +507,6 @@ The last ones show here	最近的截图会显示在这里
 The link didn't answer: check the internet connection, or copy it again.	链接无响应：请检查网络连接，或重新复制。
 The notch already shows the time when nothing is playing	未播放时，刘海已会显示时间
 The one playing	正在播放的应用
-The picture service didn't answer	图片服务无响应
 The shelf is full	文件架已满
 The update couldn't be put in place. Nothing has changed.	无法应用更新。未做任何更改。
 The weather service didn't answer	天气服务无响应
@@ -537,7 +519,6 @@ Themes without an accent of their own use it, and follow when it changes	没有�
 Then go to another folder or app and drag them out again	然后切换到其他文件夹或应用，再将其拖出
 There is no room for the pictures	没有空间存放图片
 There is no room to work in	无法创建临时文件夹
-There is no wallpaper of your own to go back to	没有可恢复的你自己的壁纸
 These never pop up	这些应用的通知不会在灵动岛弹出
 Thin line	细线
 Thin line thickness	细线粗细
@@ -555,7 +536,6 @@ To drag out again anywhere	可随时拖出到任意位置
 To {}  ·  {}%	转换为 {}  ·  {}%
 Today	今天
 Today {} to {}	今天 {} 至 {}
-Today's	今日
 Todo	待办
 Tomorrow	明天
 Tools	工具
@@ -564,7 +544,6 @@ Touchpad	触摸板
 Town or city	城镇或城市
 Tray icons	托盘图标
 Troubleshoot	疑难解答
-Try again	重试
 Try another word, or another tab	换个词，或换个标签页试试
 Turn auto-hide off	关闭自动隐藏
 Turn auto-hide on	开启自动隐藏
@@ -593,11 +572,8 @@ Voice access	语音访问
 Volume	音量
 Volume mixer	音量合成器
 Volume per app	按应用调节音量
-Volume with the wheel	用滚轮调节音量
 Volume, Wi-Fi and more in one click	一键调整音量、Wi-Fi 等
 Wait for this one first	请先等待当前任务完成
-Wallpaper	壁纸
-Wallpapers	壁纸
 Weather	天气
 What drops down from the island	从灵动岛下拉显示的内容
 What the closed island shows	灵动岛收起时显示的内容
@@ -630,7 +606,6 @@ Windows couldn't list Wi-Fi networks	Windows 无法列出 WLAN 网络
 Windows couldn't switch the display mode	Windows 无法切换显示模式
 Windows didn't allow it just now	Windows 刚刚未允许此操作
 Windows didn't change the mobile hotspot	Windows 未更改移动热点
-Windows didn't take the picture	Windows 未接受该图片
 Windows didn't turn {} on	Windows 未能开启 {}
 Windows go under the dock	窗口延伸到程序坞下方
 Windows has no support for this file's format	Windows 不支持此文件的格式
@@ -656,7 +631,6 @@ You're all caught up	已全部查看
 Your calendars	你的日历
 Your info	帐户信息
 Your {} minute timer	你的 {} 分钟计时器
-Yours	你的
 admin	管理员
 min	分钟
 not on this PC yet	尚未下载到此电脑

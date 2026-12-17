@@ -654,6 +654,7 @@ impl IconCache {
         } else {
             self.waiting.remove(&k);
         }
+        self.make_room(&k);
         self.map.insert(k, (sources.to_vec(), bmp.clone()));
         bmp
     }
@@ -675,10 +676,20 @@ impl IconCache {
         }
         match zoom_pixels(first, small, large).and_then(|(w, h, px)| upload_pbgra(dev, w, h, &px)) {
             Ok(bmp) => {
+                self.make_room(&k);
                 self.map.insert(k, (sources.to_vec(), Some(bmp.clone())));
                 Some(bmp)
             }
             Err(_) => self.get(dev, key, sources, large),
+        }
+    }
+
+    fn make_room(&mut self, key: &(String, i32)) {
+        if self.map.len() >= 192 && !self.map.contains_key(key) {
+            if let Some(old) = self.map.keys().next().cloned() {
+                self.map.remove(&old);
+                self.waiting.remove(&old);
+            }
         }
     }
 

@@ -14,7 +14,7 @@ use windows::Win32::UI::Shell::PropertiesSystem::IPropertyStore;
 use windows::Win32::UI::Shell::{
     IShellItem, IShellItem2, IShellLinkW, KF_FLAG_DEFAULT, SEE_MASK_FLAG_NO_UI, SEE_MASK_INVOKEIDLIST, SHCreateItemFromIDList,
     SHCreateItemFromParsingName, SHELLEXECUTEINFOW, SHGetIDListFromObject, SHGetKnownFolderPath, SIGDN_DESKTOPABSOLUTEPARSING,
-    ShellExecuteExW, ShellLink,
+    ShellExecuteExW, ShellExecuteW, ShellLink,
 };
 use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, SW_SHOWNORMAL};
 use windows::core::{HSTRING, Interface, PWSTR, w};
@@ -350,7 +350,21 @@ pub fn invoke_item(parsing: &str) -> bool {
 /// Opens an app by its id (packaged or desktop) from the Applications
 /// folder.
 pub fn launch_app(id: &str) -> bool {
-    valid_app_id(id) && invoke_item(&format!("{APPS_FOLDER_SHELL}{id}"))
+    if !valid_app_id(id) { return false; }
+    invoke_item(&format!("{APPS_FOLDER_SHELL}{id}"))
+        || invoke_item(&format!("{APPS_FOLDER_PARSING}{id}"))
+        || program_of_app(id).is_some_and(|p| open_path(&p))
+}
+
+fn open_path(path: &str) -> bool {
+    if path.chars().any(char::is_control) || !std::path::Path::new(path).is_absolute() { return false; }
+    let file = HSTRING::from(path);
+    let dir = std::path::Path::new(path).parent().map(|p| HSTRING::from(p.to_string_lossy().as_ref()));
+    unsafe {
+        let result = ShellExecuteW(None, w!("open"), &file, None,
+            dir.as_ref().map_or(windows::core::PCWSTR::null(), |d| windows::core::PCWSTR(d.as_ptr())), SW_SHOWNORMAL);
+        result.0 as usize > 32
+    }
 }
 
 /// The version in a folder named `app-<version>`, to compare.
@@ -388,7 +402,7 @@ fn current_path(p: &str) -> String {
 pub fn launch(entry: &str) -> bool {
     let ok = match pin_target(entry) {
         PinTarget::App(id) => launch_app(&id),
-        PinTarget::Path(p) => !p.chars().any(char::is_control) && invoke_item(&current_path(&p)),
+        PinTarget::Path(p) => !p.chars().any(char::is_control) && { let path = current_path(&p); invoke_item(&path) || open_path(&path) },
     };
     if !ok {
         crate::log::debug("taskbar: an app failed to open");

@@ -15,7 +15,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, TM
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
     GetCursorPos, HWND_TOPMOST, KillTimer, PostMessageW, RegisterWindowMessageW, SW_HIDE, SW_SHOWNOACTIVATE,
-    SPI_SETDESKWALLPAPER, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetTimer, SetWindowPos, ShowWindow, WM_CAPTURECHANGED, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_SETTINGCHANGE, WM_LBUTTONDOWN,
+    SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetTimer, SetWindowPos, ShowWindow, WM_CAPTURECHANGED, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_SETTINGCHANGE, WM_LBUTTONDOWN,
     WM_LBUTTONUP,
     DefWindowProcW, WM_CHAR, WM_CLIPBOARDUPDATE, WM_IME_COMPOSITION, WM_IME_ENDCOMPOSITION, WM_IME_SETCONTEXT, WM_IME_STARTCOMPOSITION, WM_CLOSE, WM_HOTKEY, WM_KEYDOWN, WM_MOUSEMOVE, WM_SYSCHAR, WM_SYSKEYUP, WM_MOUSEWHEEL, WM_MOUSEHWHEEL, WM_RBUTTONUP, WM_TIMER,
 };
@@ -69,8 +69,6 @@ const CLIP_SETTLE_MS: u32 = 150;
 const OSD_AWAY_MS: u64 = 2500;
 /// The idle island's clock moves on.
 const TIMER_IDLE: usize = 6;
-/// Now and then, with "Change every day" on: is there a new wallpaper?
-const TIMER_DAILY: usize = 7;
 /// The file preview follows the selection.
 const TIMER_PREVIEW: usize = 8;
 /// The island closes before a screenshot asked for in it.
@@ -101,7 +99,6 @@ const AREA_AGAIN_MS: u32 = 400;
 const BAR_CLEAR_DIP: f32 = 6.0;
 /// How far below such a bar the closed island catches the pointer (DIP).
 const BAR_CATCH_DIP: f32 = 30.0;
-const DAILY_MS: u32 = 30 * 60_000;
 /// The idle island while a timer runs.
 const COUNTDOWN_MS: u32 = 1000;
 /// The idle island's text (DIP), and the gap between time and day.
@@ -223,8 +220,6 @@ pub struct App {
     picker: Option<Picker>,
     /// The screenshot waiting for the island to close is of the whole screen.
     shot_whole: bool,
-    /// The wallpaper section a new picture comes from every day.
-    daily_from: Option<crate::wallpaper::sources::Section>,
     /// The calendar was opened for want of music, not picked.
     stood_in: bool,
     tray: Tray,
@@ -361,6 +356,27 @@ fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, dot: Op
 
 /// How the closed clock fits in `w`: the text's scale, and whether the day
 /// still shows. `tw` and `dw` are the time's and day's widths at full size.
+fn activity_rest(base: SizeClass, media: bool, timer: bool) -> SizeClass {
+    if base == SizeClass::Slim && media { SizeClass::Collapsed }
+    else if timer && !media { SizeClass::Idle }
+    else { base }
+}
+
+fn draw_activity_progress(p: &mut Painter, area: RectF, value: f32, color: crate::config::Rgba) {
+    let w = (area.w - 16.0).max(0.0);
+    if w > 0.0 && area.h >= 12.0 {
+        p.progress(RectF { x: area.x + 8.0, y: area.y + area.h - 4.0, w, h: 2.0 }, value, color);
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn compact_activity_survives_slim_mode() {
+    assert_eq!(activity_rest(SizeClass::Slim, true, false), SizeClass::Collapsed);
+    assert_eq!(activity_rest(SizeClass::Slim, false, true), SizeClass::Idle);
+    assert_eq!(activity_rest(SizeClass::Slim, false, false), SizeClass::Slim);
+}
+
 fn idle_fit(w: f32, tw: f32, dw: f32, mark: f32) -> (f32, bool) {
     let room = w - 2.0 * IDLE_PAD;
     let all = tw + IDLE_GAP + dw + mark;
@@ -383,7 +399,6 @@ fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
         PanelId::Shelf => Box::new(crate::shelf::panel::ShelfPanel::new()),
         PanelId::ScreenTime => Box::new(crate::screentime::panel::TimePanel::new()),
         PanelId::Widgets => Box::new(crate::widgets::panel::WidgetsPanel::new()),
-        PanelId::Wallpapers => Box::new(crate::wallpaper::panel::WallPanel::new()),
         PanelId::Search => Box::new(crate::search::panel::SearchPanel::new()),
         PanelId::Tools => Box::new(tools::panel::ToolsPanel::new()),
         PanelId::TaskMgr => Box::new(crate::taskmgr::panel::TaskPanel::new()),
@@ -410,10 +425,9 @@ fn app_of_popup(popup: Option<&PopupKind>) -> Option<&str> {
 }
 
 fn panel_ids(cfg: &Config) -> Vec<PanelId> {
-    // The dock's battery opens Windows' quick settings instead.
-    let windows_quick = cfg.taskbar.enabled && cfg.taskbar.battery == crate::config::BatteryOpens::Windows;
-    let order: Vec<PanelId> = panel_order(&cfg.panels).into_iter().filter(|id| !(windows_quick && *id == PanelId::Controls)).collect();
-    if order.is_empty() { vec![PanelId::Music] } else { order }
+    let mut order = panel_order(&cfg.panels);
+    if order.is_empty() { order.push(PanelId::Controls); }
+    order
 }
 
 /// Whether the tray icon shows: the setting, or the dock is off. With the
@@ -518,7 +532,6 @@ impl App {
             preview: None,
             picker: None,
             shot_whole: false,
-            daily_from: None,
             stood_in: false,
             tray,
             taskbar_created,
@@ -540,7 +553,6 @@ impl App {
             log::debug(&format!("clipboard listener failed: {e}"));
         }
         app.apply_autostart();
-        app.look_at_wallpaper(false);
         match update::finish() {
             Some(Finished::New) => app.note(GLYPH_UPDATE, tr("Updated"), &trf("This is PixelPerch {}", &[&env!("CARGO_PKG_VERSION")])),
             Some(Finished::Not) => app.push_popup(PopupKind::Error(tr("The update couldn't be put in place. Nothing has changed.").into())),
@@ -603,7 +615,6 @@ impl App {
             self.volume_keys = None;
         }
         self.update_volume_keys();
-        self.update_daily();
         update::sync(self.cfg.current.general.updates, &self.tx);
         self.update_hotkeys();
         if !self.cfg.current.preview.enabled {
@@ -743,23 +754,6 @@ impl App {
         self.size == SizeClass::Expanded && self.panels[self.active].id() == id
     }
 
-    /// Looks for the picture of the day now and then while that is on.
-    fn update_daily(&mut self) {
-        let from = self.cfg.current.wallpapers.section();
-        if from == self.daily_from {
-            return;
-        }
-        self.daily_from = from;
-        unsafe {
-            if from.is_some() {
-                SetTimer(Some(self.hwnd()), TIMER_DAILY, DAILY_MS, None);
-                self.tx.send(AppEvent::DailyWallpaper);
-            } else {
-                let _ = KillTimer(Some(self.hwnd()), TIMER_DAILY);
-            }
-        }
-    }
-
     /// The volume keys are ours exactly while the notch would show their
     /// popup; otherwise Windows handles them and shows its own.
     fn update_volume_keys(&self) {
@@ -804,7 +798,7 @@ impl App {
         let current = self.popups.current(now);
         // A notification can be clicked to open its app; the rest let
         // clicks through to what is under them.
-        let clickable = app_of_popup(current).is_some();
+        let clickable = app_of_popup(current).is_some() || matches!(current, Some(PopupKind::Volume { .. }));
         let showing = current.map(PopupKind::size);
         if self.size != SizeClass::Expanded {
             overlay::set_click_through(self.hwnd(), !clickable);
@@ -865,7 +859,7 @@ impl App {
     /// The size the island takes while closed.
     fn rest_size(&self) -> SizeClass {
         let island = &self.cfg.current.island;
-        rest_size(self.presence, self.is_live(), island.idle, island.music_line, island.music_title)
+        activity_rest(rest_size(self.presence, self.is_live(), island.idle, island.music_line, island.music_title), self.is_live(), self.panels.iter().any(|p| p.countdown().is_some()))
     }
 
     /// Whether music started or ended while closed, for another size, or to
@@ -1004,6 +998,7 @@ impl App {
         // Without a picture there is no colour of its own to take.
         self.follow_music_colour(live.as_ref().filter(|l| l.art.is_some()).map(|l| l.color));
         let clock_on = self.cfg.current.music.clock;
+        let progress = self.panels.iter().find(|p| p.live().is_some()).and_then(|p| p.activity_progress()).or_else(|| if live.is_none() { self.panels.iter().find(|p| p.countdown().is_some()).and_then(|p| p.activity_progress()) } else { None });
         let panels = &mut self.panels;
         let mut hits = Vec::new();
         let mut shapes = Vec::new();
@@ -1027,10 +1022,11 @@ impl App {
                 SizeClass::Idle => {
                     let dot = panels.iter().find_map(|p| p.strip_indicator());
                     draw_idle(p, full, &theme, dot, panels.iter().find_map(|p| p.countdown()));
+                    if let Some(v) = progress { draw_activity_progress(p, full, v, theme.accent); }
                 }
                 SizeClass::Level | SizeClass::Popup if popup_kind.is_some() => {
                     if let Some(k) = &popup_kind {
-                        popup::draw(p, full, k);
+                        popup::draw(p, full, k, &mut hits);
                     }
                 }
                 SizeClass::Collapsed | SizeClass::Music if live.is_some() => {
@@ -1040,6 +1036,7 @@ impl App {
                             Some(bmp) => p.image(bmp, r, 7.0),
                             None => p.icon('\u{E8D6}', r, 13.0, l.color),
                         }
+                        if let Some(v) = progress { draw_activity_progress(p, live_title_area(full), v, theme.accent); }
                         match live_middle(size, clock_on) {
                             LiveMiddle::Title => draw_live_title(p, live_title_area(full), l, &theme),
                             LiveMiddle::Clock => {
@@ -1212,8 +1209,9 @@ impl App {
             } else {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_TICK);
             }
-            if self.shows_clock() {
-                let counting = self.panels.iter().any(|p| p.countdown().is_some());
+            let activity = matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music) && (self.is_live() || self.panels.iter().any(|p| p.countdown().is_some()));
+            if !self.paused && self.presence != Presence::Hidden && (self.shows_clock() || activity) {
+                let counting = activity || self.panels.iter().any(|p| p.countdown().is_some());
                 SetTimer(Some(self.hwnd()), TIMER_IDLE, if counting { COUNTDOWN_MS } else { clock::delay_now() }, None);
             } else {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_IDLE);
@@ -1282,7 +1280,6 @@ impl App {
         }
         self.with_active(|p, ctx| p.on_open(ctx));
         self.redraw();
-        self.look_at_wallpaper(false);
         let _ = self.visual.fade_content(1.0, FADE_IN_MS, FADE_IN_DELAY_MS);
     }
 
@@ -1436,7 +1433,28 @@ impl App {
         let Some((r, base)) = &self.dragging else { return };
         let f = ((x - r.x) / r.w).clamp(0.0, 1.0);
         let a = drag_action(base, f, done);
-        self.panel_action(&a);
+        if self.size.is_popup() && matches!(a, Action::SetVolume(_)) {
+            self.popup_audio_action(&a);
+        } else {
+            self.panel_action(&a);
+        }
+    }
+
+    fn popup_audio_action(&mut self, action: &Action) {
+        let result = (|| -> windows::core::Result<Option<(f32, bool)>> {
+            let audio = crate::controls::audio::Audio::new()?;
+            match action {
+                Action::SetVolume(f) => audio.set_volume(*f)?,
+                Action::ToggleMute => if let Some((_, muted)) = audio.volume() { audio.set_speaker_mute(!muted)?; },
+                _ => return Ok(None),
+            }
+            Ok(audio.volume())
+        })();
+        match result {
+            Ok(Some((level, muted))) => self.push_popup(PopupKind::Volume { level, muted }),
+            Ok(None) => {},
+            Err(e) => log::debug(&format!("popup volume: {e}")),
+        }
     }
 
     fn panel_action(&mut self, a: &Action) {
@@ -1527,7 +1545,6 @@ impl App {
                     p.on_news(n, &self.dev, self.cfg.current.active_theme());
                 }
             }
-            AppEvent::WallpaperColours => self.on_wallpaper_colours(),
             AppEvent::AppIcon { aumid, size, pixels } => {
                 crate::ui::app_icons::add(&self.dev, aumid, size, &pixels);
                 self.redraw();
@@ -1571,8 +1588,6 @@ impl App {
             | AppEvent::ReminderDue
             | AppEvent::CalendarsChanged
             | AppEvent::EventSoon { .. }
-            | AppEvent::Wallpaper(_)
-            | AppEvent::DailyWallpaper
             | AppEvent::Search(_)
             | AppEvent::TaskSample(_)
             | AppEvent::ClipboardChanged
@@ -1603,16 +1618,9 @@ impl App {
         }
         self.apply_config();
         self.apply_autostart();
-        self.look_at_wallpaper(false);
     }
 
-    /// The desktop's picture has other colours: the config means them now.
-    fn on_wallpaper_colours(&mut self) {
-        if self.cfg.reload(&self.config_text).is_ok() && self.cfg.current.theme == config::WALLPAPER_THEME {
-            self.apply_config();
-        }
-        crate::settings::window::reread();
-    }
+
 
     /// Windows' accent colour may have changed: the themes that follow it get
     /// the new one, with no restart.
@@ -1627,12 +1635,7 @@ impl App {
         crate::settings::window::reread();
     }
 
-    /// Looks whether the island's colours still are the desktop's.
-    fn look_at_wallpaper(&self, changed: bool) {
-        if self.cfg.current.theme == config::WALLPAPER_THEME {
-            crate::wallpaper::colours::look(changed, self.tx.clone());
-        }
-    }
+
 
     fn apply_autostart(&self) {
         if let Err(e) = crate::autostart::apply(self.cfg.current.general.start_with_windows) {
@@ -1827,6 +1830,9 @@ impl App {
             }
             return;
         }
+        if inside && matches!(self.popups.current(Self::now_ms()), Some(PopupKind::Volume { .. })) {
+            return;
+        }
         if self.dwell.update(inside, now, delay) {
             self.pick_first_tab();
             let ids: Vec<PanelId> = self.panels.iter().map(|p| p.id()).collect();
@@ -1865,8 +1871,6 @@ impl App {
 
     fn open_settings(&self) {
         crate::settings::window::open(&self.dev);
-        // For the card of the theme made from it.
-        crate::wallpaper::colours::look(false, self.tx.clone());
     }
 
     fn run_tray(&mut self, cmd: TrayCommand) {
@@ -2008,9 +2012,6 @@ impl App {
                         config::accent::set(None);
                     }
                 }
-                if wparam.0 == SPI_SETDESKWALLPAPER.0 as usize {
-                    self.look_at_wallpaper(true);
-                }
                 // A bar along the top came, went or moved: the island goes below it.
                 if wparam.0 == windows::Win32::UI::WindowsAndMessaging::SPI_SETWORKAREA.0 as usize {
                     self.follow_work_area();
@@ -2120,8 +2121,8 @@ impl App {
                 None
             }
             WM_TIMER if wparam.0 == TIMER_IDLE => {
-                // The next minute (redrawing sets the timer again).
-                self.redraw();
+                // Refresh the compact activity once per second.
+                if !self.paused && self.presence != Presence::Hidden { self.redraw(); }
                 Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == TIMER_RECHECK => {
@@ -2140,10 +2141,6 @@ impl App {
                 }
                 self.on_foreground();
                 taskbar::on_foreground();
-                Some(LRESULT(0))
-            }
-            WM_TIMER if wparam.0 == TIMER_DAILY => {
-                self.route_to_panels(&AppEvent::DailyWallpaper);
                 Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == TIMER_CLIP => {
@@ -2373,7 +2370,12 @@ impl App {
                 Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == TIMER_POPUP => {
-                self.show_current_popup();
+                if self.size.is_popup() && self.dragging.is_some() {
+                    self.popups.extend_current(Self::now_ms(), 1500);
+                    unsafe { SetTimer(Some(self.hwnd()), TIMER_POPUP, 1500, None); }
+                } else {
+                    self.show_current_popup();
+                }
                 Some(LRESULT(0))
             }
             WM_INPUT => {
@@ -2393,6 +2395,18 @@ impl App {
                 Some(LRESULT(1))
             }
             WM_LBUTTONUP if self.size.is_popup() => {
+                if self.dragging.is_some() {
+                    let (x, _) = self.dip_from_lparam(lparam);
+                    self.drag_to(x, true);
+                    self.dragging = None;
+                    unsafe { let _ = ReleaseCapture(); }
+                    return Some(LRESULT(0));
+                }
+                let (x, y) = self.dip_from_lparam(lparam);
+                if matches!(hit_test(&self.hits, x, y).map(|h| &h.action), Some(Action::ToggleMute)) {
+                    self.popup_audio_action(&Action::ToggleMute);
+                    return Some(LRESULT(0));
+                }
                 if let Some(id) = app_of_popup(self.popups.current(Self::now_ms())).map(str::to_owned) {
                     // Checked and opened as a shell item, never as a command line.
                     crate::taskbar::pins::launch_app(&id);
@@ -2787,7 +2801,7 @@ mod tests {
     }
 
     #[test]
-    fn windows_quick_settings_on_the_battery_takes_the_controls_tab_off_the_island() {
+    fn windows_quick_settings_on_the_battery_keeps_island_audio() {
         use crate::config::BatteryOpens;
         let mut cfg = Config::default();
         assert!(panel_ids(&cfg).contains(&PanelId::Controls));
@@ -2796,8 +2810,8 @@ mod tests {
         assert!(panel_ids(&cfg).contains(&PanelId::Controls));
         cfg.taskbar.enabled = true;
         let ids = panel_ids(&cfg);
-        assert!(!ids.contains(&PanelId::Controls));
-        assert_eq!(ids.len(), panel_ids(&Config::default()).len() - 1);
+        assert!(ids.contains(&PanelId::Controls));
+        assert_eq!(ids.len(), panel_ids(&Config::default()).len());
     }
 
     #[test]

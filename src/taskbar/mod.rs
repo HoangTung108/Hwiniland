@@ -858,7 +858,7 @@ impl Host {
         };
         if now != self.sound {
             self.sound = now;
-            self.redraw_all();
+            if self.cfg.sound { self.redraw_all(); }
         }
     }
 
@@ -1053,41 +1053,57 @@ impl Host {
             return;
         }
         let next = match at {
-            Some(px) if self.cfg.zoom => lens::Lens { at: px as f32 / b.monitor.scale, on: true, ..b.lens },
+            Some(px) if self.cfg.zoom => {
+                b.lens_target = px as f32 / b.monitor.scale;
+                lens::Lens { at: if b.lens.at_rest() { b.lens_target } else { b.lens.at }, on: true, ..b.lens }
+            },
             _ => lens::Lens { on: false, ..b.lens },
         };
-        if next == b.lens {
+        if next == b.lens && (!next.on || (b.lens_target - next.at).abs() < 0.25) {
             return;
         }
         let turned = next.on != b.lens.on;
         b.lens = next;
-        if turned {
-            unsafe {
-                SetTimer(Some(b.hwnd), TIMER_LENS, lens::FRAME_MS, None);
-            }
-            // Come in over a gap between buttons, no part armed the leave
-            // message: without it the dock stayed swollen against the
-            // windows above it (#37) and kept a stale highlight.
-            if next.on {
-                track_leave(b.hwnd, TME_LEAVE);
-            }
-        } else if next.step(self.cfg.speed.pace()).is_none() {
-            // Still coming in, the timer paints it.
-            self.bars[i].repaint(&self.dev, &self.text, &self.theme);
+        b.lens_dirty = true;
+        if b.lens_frame.is_none() {
+            b.lens_frame = Some(std::time::Instant::now());
+            if unsafe { SetTimer(Some(b.hwnd), TIMER_LENS, lens::FRAME_MS, None) } == 0 { b.lens_frame = None; }
+        }
+        if turned && next.on { track_leave(b.hwnd, TME_LEAVE); }
+    }
+
+    pub(super) fn pulse_launch(&mut self, i: usize, g: usize) {
+        let b = &mut self.bars[i];
+        b.launch_pulse = Some((g, std::time::Instant::now()));
+        b.lens_dirty = true;
+        if b.lens_frame.is_none() {
+            b.lens_frame = Some(std::time::Instant::now());
+            if unsafe { SetTimer(Some(b.hwnd), TIMER_LENS, lens::FRAME_MS, None) } == 0 { b.lens_frame = None; }
         }
     }
 
     fn on_lens_timer(&mut self, i: usize) {
-        let out = self.bars[i].hiding.place() == Place::Out;
-        match self.bars[i].lens.step(self.cfg.speed.pace()).filter(|_| out) {
-            Some(l) => {
-                self.bars[i].lens = l;
-                self.bars[i].draw_lens(&self.dev, &self.text, &self.theme);
+        let b = &mut self.bars[i];
+        let now = std::time::Instant::now();
+        let dt = b.lens_frame.replace(now).map_or(lens::FRAME_MS as f32, |t| now.duration_since(t).as_secs_f32() * 1000.0);
+        if b.hiding.place() == Place::Out {
+            let moving = b.lens.on && (b.lens_target - b.lens.at).abs() >= 0.25;
+            if moving {
+                b.lens.at += (b.lens_target - b.lens.at) * (1.0 - (-dt.clamp(0.0, 50.0) / 28.0).exp());
             }
-            None => unsafe {
-                let _ = KillTimer(Some(self.bars[i].hwnd), TIMER_LENS);
-            },
+            let next = b.lens.step_elapsed(self.cfg.speed.pace(), dt);
+            if let Some(l) = next { b.lens = l; }
+            let pulsing = b.launch_pulse.is_some();
+            if b.launch_pulse.is_some_and(|(_, t)| t.elapsed().as_millis() >= 320) { b.launch_pulse = None; }
+            if next.is_some() || b.lens_dirty || moving || pulsing {
+                b.lens_dirty = false;
+                b.draw_lens(&self.dev, &self.text, &self.theme);
+            }
+            if next.is_some() || moving || b.launch_pulse.is_some() { return; }
         }
+        b.lens_frame = None;
+        b.lens_dirty = false;
+        unsafe { let _ = KillTimer(Some(b.hwnd), TIMER_LENS); }
     }
 
     /// Runs `f` on the task list and redraws when a button changed (a title
@@ -1300,8 +1316,7 @@ impl Host {
                     self.launch_group(&group);
                 }
             }
-            // Over the speaker the wheel always turns the volume, as on Windows' bar.
-            WM_MOUSEWHEEL if self.cfg.wheel_volume || self.hover.is_some_and(|(_, p)| p == BarHit::Sound) => turn_volume((wp.0 >> 16) as u16 as i16),
+            WM_MOUSEWHEEL => {},
             WM_RBUTTONUP => {
                 self.tip.hide();
                 let (x, y) = point(lp);
@@ -1350,24 +1365,6 @@ fn track_leave(hwnd: HWND, flags: TRACKMOUSEEVENT_FLAGS) {
     }
 }
 
-/// How much one notch of the wheel turns the volume, as on Windows' own icon.
-const VOLUME_PER_NOTCH: f32 = 0.02;
-const WHEEL_NOTCH: f32 = 120.0;
-
-/// The speaker level after the wheel turned by `delta`.
-fn volume_after_wheel(level: f32, delta: i16) -> f32 {
-    (level + f32::from(delta) / WHEEL_NOTCH * VOLUME_PER_NOTCH).clamp(0.0, 1.0)
-}
-
-/// The wheel turned over the dock; the island shows the new level.
-fn turn_volume(delta: i16) {
-    let Ok(audio) = crate::controls::audio::Audio::new() else { return };
-    let Some((level, _)) = audio.volume() else { return };
-    if let Err(e) = audio.set_volume(volume_after_wheel(level, delta)) {
-        log::debug(&format!("taskbar: volume from the wheel failed: {e}"));
-    }
-}
-
 /// The speaker's level and mute; `None` without one.
 fn speaker() -> Option<Sound> {
     let (level, muted) = crate::controls::audio::Audio::new().ok()?.volume()?;
@@ -1391,7 +1388,8 @@ fn click(h: BarHit, tx: &EventSender, battery: BatteryOpens, quick_was_open: boo
         BarHit::Clock => send_keys(&[win, u16::from(b'N')]),
         BarHit::Desktop => send_keys(&[win, u16::from(b'D')]),
         BarHit::Mic => crate::controls::system::open(tray::MIC_SETTINGS),
-        BarHit::Battery | BarHit::Quick | BarHit::Sound => match battery {
+        BarHit::Sound => tx.send(AppEvent::OpenControls),
+        BarHit::Battery | BarHit::Quick => match battery {
             BatteryOpens::Island => tx.send(AppEvent::OpenControls),
             BatteryOpens::Windows => quick::toggle(quick_was_open),
         },
@@ -1496,17 +1494,6 @@ mod tests {
         assert_eq!(right_menu(None), RightMenu::Dock, "an empty part keeps the dock's menu");
         assert_eq!(right_menu(Some(BarHit::Clock)), RightMenu::Dock);
         assert_eq!(WIN_X, [VK_LWIN.0, b'X' as u16]);
-    }
-
-    #[test]
-    fn the_wheel_turns_the_volume_two_percent_a_notch() {
-        let near = |a: f32, b: f32| (a - b).abs() < 1e-4;
-        assert!(near(volume_after_wheel(0.5, 120), 0.52));
-        assert!(near(volume_after_wheel(0.5, -240), 0.46));
-        // A touchpad's small steps move it as far as the fingers go.
-        assert!(near(volume_after_wheel(0.5, 30), 0.505));
-        assert_eq!(volume_after_wheel(0.99, 120), 1.0);
-        assert_eq!(volume_after_wheel(0.01, -120), 0.0);
     }
 
     #[test]

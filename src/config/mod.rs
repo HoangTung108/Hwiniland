@@ -10,11 +10,9 @@ pub mod watch;
 use std::collections::BTreeMap;
 use std::fmt;
 use std::path::PathBuf;
-use std::sync::Mutex;
 
 use serde::{Deserialize, Deserializer};
 
-use crate::wallpaper::sources::Section;
 use crate::window::hotkeys::Hotkey;
 
 /// An RGBA colour, written in the config as `"#RRGGBB"` or `"#RRGGBBAA"`.
@@ -248,8 +246,8 @@ impl Theme {
 }
 
 /// Every tab, in the usual order.
-pub const PANELS: [&str; 14] = [
-    "music", "search", "calendar", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
+pub const PANELS: [&str; 13] = [
+    "music", "search", "calendar", "todo", "notes", "widgets", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
 ];
 
 /// Which tabs there were when `panels` was written.
@@ -268,30 +266,11 @@ pub fn with_panel(list: &[String], name: &str) -> Vec<String> {
     out
 }
 
-/// The theme whose colours come from the desktop's picture.
-pub const WALLPAPER_THEME: &str = "wallpaper";
-
-/// Those colours, once the picture has been looked at.
-static FROM_WALLPAPER: Mutex<Option<Theme>> = Mutex::new(None);
-
-/// Keeps them for every config read from now on; whether they are new.
-pub fn set_wallpaper_theme(t: Theme) -> bool {
-    let mut kept = FROM_WALLPAPER.lock().unwrap_or_else(|e| e.into_inner());
-    let new = kept.as_ref() != Some(&t);
-    *kept = Some(t);
-    new
-}
-
-fn wallpaper_theme() -> Theme {
-    FROM_WALLPAPER.lock().unwrap_or_else(|e| e.into_inner()).clone().unwrap_or_default()
-}
-
 /// In the order Settings shows them.
-fn builtin_themes() -> [(&'static str, Theme); 11] {
+fn builtin_themes() -> [(&'static str, Theme); 10] {
     let solid = |tint| Theme { backdrop: Backdrop::Solid, tint, ..Theme::default() };
     let glass = |(r, g, b), accent| Theme { tint: Rgba(r, g, b, 0xB8), accent, ..Theme::default() };
     [
-        (WALLPAPER_THEME, wallpaper_theme()),
         ("glass", Theme::default()),
         // Glass in greys only: no colour at all.
         ("mono", Theme { tint: Rgba(0x1C, 0x1C, 0x1E, 0xB8), accent: Rgba(0xE5, 0xE5, 0xEA, 0xFF), ..Theme::default() }),
@@ -640,7 +619,7 @@ impl Default for TaskbarCfg {
             edge: BarEdge::Bottom,
             autohide: true,
             under: false,
-            hide: BarHide::Maximized,
+            hide: BarHide::Always,
             apps: BarApps::All,
             tray: BarMonitors::Primary,
             badges: true,
@@ -652,7 +631,7 @@ impl Default for TaskbarCfg {
             mic: true,
             network: true,
             net_speed: false,
-            sound: true,
+            sound: false,
             quick: QuickButton::Auto,
             battery: BatteryOpens::Island,
             language: true,
@@ -741,22 +720,6 @@ pub struct WidgetsCfg {
     pub units: TempUnit,
 }
 
-#[derive(Clone, Debug, PartialEq, Deserialize, Default)]
-#[serde(default, deny_unknown_fields)]
-pub struct WallpapersCfg {
-    /// Put a new picture on the desktop every day by itself.
-    pub daily: bool,
-    /// The section of the Wallpapers tab it comes from.
-    pub from: Section,
-}
-
-impl WallpapersCfg {
-    /// Where a new picture comes from every day, if that is on.
-    pub fn section(&self) -> Option<Section> {
-        self.daily.then_some(self.from)
-    }
-}
-
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct PreviewCfg {
@@ -817,7 +780,7 @@ pub struct Config {
     pub taskmgr: TaskMgrCfg,
     pub taskbar: TaskbarCfg,
     pub widgets: WidgetsCfg,
-    pub wallpapers: WallpapersCfg,
+    pub wallpapers: Option<toml::Table>,
     pub search: SearchCfg,
     pub preview: PreviewCfg,
     pub screenshots: ScreenshotsCfg,
@@ -841,7 +804,7 @@ impl Default for Config {
             taskmgr: TaskMgrCfg::default(),
             taskbar: TaskbarCfg::default(),
             widgets: WidgetsCfg::default(),
-            wallpapers: WallpapersCfg::default(),
+            wallpapers: None,
             search: SearchCfg::default(),
             preview: PreviewCfg::default(),
             screenshots: ScreenshotsCfg::default(),
@@ -916,10 +879,13 @@ pub fn parse(text: &str) -> Result<Config, ConfigError> {
         cfg.themes = cfg.themes.iter().map(|(name, t)| (name.clone(), t.with_opacity(percent))).collect();
     }
     let had_panels = !cfg.panels.is_empty();
-    cfg.panels.retain(|name| !name.eq_ignore_ascii_case("ai"));
+    cfg.panels.retain(|name| !name.eq_ignore_ascii_case("ai") && !name.eq_ignore_ascii_case("wallpapers"));
     if had_panels && cfg.panels.is_empty() {
         cfg.panels.push("controls".into());
     }
+    cfg.wallpapers = None;
+    if cfg.theme == "wallpaper" { cfg.theme = "glass".into(); }
+    cfg.themes.remove("wallpaper");
     cfg.add_later_panels();
     Ok(cfg)
 }
@@ -993,8 +959,8 @@ mod tests {
     }
 
     #[test]
-    fn the_dock_hides_over_maximised_windows_by_default() {
-        assert_eq!(TaskbarCfg::default().hiding(), BarHide::Maximized);
+    fn the_dock_hides_automatically_by_default() {
+        assert_eq!(TaskbarCfg::default().hiding(), BarHide::Always);
         let hiding = |text: &str| parse(text).unwrap().taskbar.hiding();
         assert_eq!(hiding("[taskbar]\nhide = \"always\"\n"), BarHide::Always);
         assert_eq!(hiding("[taskbar]\nautohide = false\nhide = \"always\"\n"), BarHide::Off);
@@ -1163,7 +1129,7 @@ speed = \"quick\"
     fn themes_are_listed_built_in_ones_first() {
         let c = parse("[themes.aqua]\ntint=\"#101010\"").unwrap();
         let names = c.theme_names();
-        assert_eq!((names[0], names[1], *names.last().unwrap()), ("wallpaper", "glass", "aqua"));
+        assert_eq!((names[0], names[1], *names.last().unwrap()), ("glass", "mono", "aqua"));
         assert_eq!(names.len(), c.themes.len());
         assert_eq!(parse("theme = \"ocean\"").unwrap().active_theme().accent, Rgba(0x66, 0xCC, 0xFF, 0xFF));
     }

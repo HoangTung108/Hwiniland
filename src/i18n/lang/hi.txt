@@ -20,7 +20,6 @@ Allow it in Windows Settings › Privacy & security › Notifications	इसे 
 Alt+Space	Alt+Space
 Always	हमेशा
 Animation speed	एनिमेशन गति
-Anime	एनीमे
 App	ऐप
 Appearance	रूप
 Apps listed in the Task Manager tab	कार्य प्रबंधक टैब में दिखने वाले ऐप्स
@@ -55,21 +54,19 @@ Cancel	रद्द करें
 Caps Lock	Caps Lock
 Cast	कास्ट करें
 Change	बदलें
-Changing…	बदला जा रहा है…
 Check for updates	अपडेट की जाँच करें
 Checking the link…	लिंक जाँचा जा रहा है…
 Choose files	फ़ाइलें चुनें
-City	शहर
 Clear	साफ़ करें
 Clear all	सभी साफ़ करें
 Clear all?	सभी साफ़ करें?
 Clear sky	साफ़ आसमान
 Clear unpinned?	अनपिन किए गए साफ़ करें?
 Clear?	साफ़ करें?
+Click to open Quick Controls on the island	Click to open Quick Controls on the island
 Clicking an item also pastes it where you were typing	आइटम पर क्लिक करने से वह वहीं पेस्ट भी हो जाता है जहाँ आप टाइप कर रहे थे
 Clipboard	क्लिपबोर्ड
 Clipboard history	क्लिपबोर्ड इतिहास
-Clipboard history, screenshots and wallpapers	क्लिपबोर्ड इतिहास, स्क्रीनशॉट और वॉलपेपर
 Clipboard settings	क्लिपबोर्ड सेटिंग्स
 Clock	घड़ी
 Clock on the dock	डॉक पर घड़ी
@@ -100,15 +97,11 @@ Copy the ICS link, then press Paste link.	ICS लिंक कॉपी कर�
 Copy the link, then press Paste link.	लिंक कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 Copy “Secret address in iCal format”, then press Paste link.	“Secret address in iCal format” कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 Couldn't be opened	खोला नहीं जा सका
-Couldn't keep a copy of your own wallpaper, so nothing was changed	आपके अपने वॉलपेपर की कॉपी नहीं रखी जा सकी, इसलिए कुछ नहीं बदला गया
-Couldn't save the picture	चित्र सहेजा नहीं जा सका
-Couldn't save the picture: {}	चित्र सहेजा नहीं जा सका: {}
 Counts an app's new notifications on its icon	ऐप के आइकन पर उसकी नई सूचनाओं की गिनती दिखाता है
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	डिस्क
-Daily	रोज़ाना
 Data & about	डेटा और परिचय
 Data folder	डेटा फ़ोल्डर
 Data usage	डेटा उपयोग
@@ -162,7 +155,6 @@ Forest	वन
 Found 1 event in {} ✓	{} में 1 इवेंट मिला ✓
 Found {} events in {} ✓	{1} में {0} इवेंट मिले ✓
 Frequent	बार-बार
-From the section you switch "Daily" on for in the Wallpapers tab	वॉलपेपर टैब में जिस अनुभाग के लिए आप "रोज़ाना" चालू करते हैं, उससे
 Full over maximised windows	बड़ी विंडो पर पूरी चौड़ाई
 Full width	पूरी चौड़ाई
 GPU	GPU
@@ -172,8 +164,6 @@ Gap from edge	किनारे से दूरी
 Gap from top	ऊपर से दूरी
 General	सामान्य
 Get LibreOffice	LibreOffice पाएँ
-Getting today's pictures…	आज के चित्र लाए जा रहे हैं…
-Ghibli	Ghibli
 GitHub couldn't be asked	GitHub से पूछा नहीं जा सका
 Glass	ग्लास
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook या Todoist, उनके गुप्त लिंक से
@@ -224,7 +214,6 @@ It is in {}	यह {} में है
 It starts with Windows, for this account only.	यह केवल इस खाते के लिए Windows के साथ शुरू होता है।
 It stays on your PC. Off in Settings, Tabs.	डेटा आपके PC पर ही रहता है। ट्रैकिंग बंद करने के लिए सेटिंग्स › टैब पर जाएँ।
 Items to keep	रखे जाने वाले आइटम
-Its level; a click opens the volume, the wheel over it turns it	आवाज़ का स्तर दिखाता है; क्लिक से वॉल्यूम खुलता है, ऊपर व्हील घुमाने से बदलता है
 Its settings and history are gone too.	इसकी सेटिंग्स और इतिहास भी हटा दिए गए।
 Its settings are kept for the next time.	इसकी सेटिंग्स अगली बार के लिए रखी गई हैं।
 Keep on the shelf	शेल्फ़ पर रखें
@@ -268,7 +257,6 @@ Microphone in use	माइक्रोफ़ोन उपयोग में �
 Microphone is muted	माइक्रोफ़ोन म्यूट है
 Microphone mute	माइक्रोफ़ोन म्यूट
 Microphone on the dock	डॉक पर माइक्रोफ़ोन
-Minimal	न्यूनतम
 Mirror Windows notifications in the island	आइलैंड में Windows सूचनाएँ दिखाएँ
 Mobile hotspot	मोबाइल हॉटस्पॉट
 Mobile hotspot isn't available on this connection	इस कनेक्शन पर मोबाइल हॉटस्पॉट उपलब्ध नहीं है
@@ -289,7 +277,6 @@ Muted	म्यूट
 Muted apps	म्यूट किए गए ऐप्स
 NET	नेटवर्क
 Narrator	कथावाचक
-Nature	प्रकृति
 Nearby sharing	आस-पास साझाकरण
 Needs Office or LibreOffice (free)	Office या LibreOffice (निःशुल्क) चाहिए
 Needs a password: opening Windows' Wi-Fi list	पासवर्ड चाहिए: Windows की Wi-Fi सूची खोली जा रही है
@@ -300,7 +287,6 @@ Never	कभी नहीं
 New note	नया नोट
 New notifications drop down from the island	नई सूचनाएँ आइलैंड से नीचे आती हैं
 New notifications from your apps show up here	आपके ऐप्स की नई सूचनाएँ यहाँ दिखती हैं
-New wallpaper every day	हर दिन नया वॉलपेपर
 Next to the original, which is unchanged	मूल फ़ाइल के बगल में, जो अपरिवर्तित रहती है
 Next: {}	अगला: {}
 Night light	रात्रि प्रकाश
@@ -390,7 +376,6 @@ Paste on click	क्लिक पर पेस्ट करें
 Pause notch	नॉच रोकें
 Paused	रुका हुआ
 Permission wasn't given	अनुमति नहीं दी गई
-Photos	फ़ोटो
 Pick an area or a window, from any app	किसी भी ऐप से क्षेत्र या विंडो चुनें
 Pin to taskbar	टास्कबार पर पिन करें
 Pinned	पिन किए गए
@@ -442,7 +427,6 @@ Screens	स्क्रीन
 Screenshot	स्क्रीनशॉट
 Screenshot key	स्क्रीनशॉट कुंजी
 Screenshot taken	स्क्रीनशॉट लिया गया
-Scroll over the dock to turn the volume	वॉल्यूम बदलने के लिए डॉक पर स्क्रॉल करें
 Search	खोज
 Search key	खोज कुंजी
 Search on the dock	डॉक पर खोज
@@ -477,7 +461,6 @@ Song title on the closed island	बंद आइलैंड पर गाने
 Sound	ध्वनि
 Sound on the dock	डॉक पर ध्वनि
 Sound output	ध्वनि आउटपुट
-Space	अंतरिक्ष
 Space between an island dock and the screen edge	आइलैंड डॉक और स्क्रीन के किनारे के बीच की दूरी
 Speakers	स्पीकर
 Start	प्रारंभ
@@ -524,7 +507,6 @@ The last ones show here	हाल के स्क्रीनशॉट यह�
 The link didn't answer: check the internet connection, or copy it again.	लिंक ने जवाब नहीं दिया: इंटरनेट कनेक्शन जाँचें या इसे फिर से कॉपी करें।
 The notch already shows the time when nothing is playing	कुछ न चलने पर नॉच पहले से समय दिखाता है
 The one playing	सक्रिय प्लेयर
-The picture service didn't answer	चित्र सेवा ने जवाब नहीं दिया
 The shelf is full	शेल्फ़ भर गया है
 The update couldn't be put in place. Nothing has changed.	अपडेट लागू नहीं किया जा सका। कुछ नहीं बदला।
 The weather service didn't answer	मौसम सेवा ने जवाब नहीं दिया
@@ -537,7 +519,6 @@ Themes without an accent of their own use it, and follow when it changes	जि�
 Then go to another folder or app and drag them out again	फिर किसी दूसरे फ़ोल्डर या ऐप में जाकर उन्हें फिर से बाहर खींचें
 There is no room for the pictures	चित्रों के लिए जगह नहीं है
 There is no room to work in	अस्थायी फ़ोल्डर नहीं बनाया जा सका
-There is no wallpaper of your own to go back to	वापस जाने के लिए आपका अपना कोई वॉलपेपर नहीं है
 These never pop up	इन ऐप्स की सूचनाएँ आइलैंड पर पॉप अप नहीं होंगी
 Thin line	पतली लाइन
 Thin line thickness	पतली लाइन की मोटाई
@@ -555,7 +536,6 @@ To drag out again anywhere	कहीं भी फिर से बाहर ख
 To {}  ·  {}%	{} में  ·  {}%
 Today	आज
 Today {} to {}	आज {} से {}
-Today's	आज का
 Todo	कार्य सूची
 Tomorrow	कल
 Tools	टूल्स
@@ -564,7 +544,6 @@ Touchpad	टचपैड
 Town or city	कस्बा या शहर
 Tray icons	ट्रे आइकन
 Troubleshoot	समस्या निवारण
-Try again	फिर से प्रयास करें
 Try another word, or another tab	कोई दूसरा शब्द या दूसरा टैब आज़माएँ
 Turn auto-hide off	स्वतः छिपाना बंद करें
 Turn auto-hide on	स्वतः छिपाना चालू करें
@@ -593,11 +572,8 @@ Voice access	वॉइस एक्सेस
 Volume	वॉल्यूम
 Volume mixer	वॉल्यूम मिक्सर
 Volume per app	हर ऐप का वॉल्यूम
-Volume with the wheel	व्हील से वॉल्यूम
 Volume, Wi-Fi and more in one click	वॉल्यूम, Wi-Fi और बहुत कुछ एक क्लिक में
 Wait for this one first	पहले इसके पूरा होने की प्रतीक्षा करें
-Wallpaper	वॉलपेपर
-Wallpapers	वॉलपेपर
 Weather	मौसम
 What drops down from the island	आइलैंड से क्या नीचे आता है
 What the closed island shows	बंद आइलैंड क्या दिखाता है
@@ -630,7 +606,6 @@ Windows couldn't list Wi-Fi networks	Windows Wi-Fi नेटवर्क की 
 Windows couldn't switch the display mode	Windows डिस्प्ले मोड नहीं बदल सका
 Windows didn't allow it just now	Windows ने अभी इसकी अनुमति नहीं दी
 Windows didn't change the mobile hotspot	Windows ने मोबाइल हॉटस्पॉट नहीं बदला
-Windows didn't take the picture	Windows ने चित्र स्वीकार नहीं किया
 Windows didn't turn {} on	Windows ने {} चालू नहीं किया
 Windows go under the dock	विंडो डॉक के नीचे तक जाएँ
 Windows has no support for this file's format	Windows इस फ़ाइल के फ़ॉर्मेट का समर्थन नहीं करता
@@ -656,7 +631,6 @@ You're all caught up	आपने सब देख लिया
 Your calendars	आपके कैलेंडर
 Your info	आपकी जानकारी
 Your {} minute timer	आपका {} मिनट का टाइमर
-Yours	आपका
 admin	व्यवस्थापक
 min	मिनट
 not on this PC yet	अभी इस PC पर नहीं

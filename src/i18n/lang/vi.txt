@@ -20,7 +20,6 @@ Allow it in Windows Settings › Privacy & security › Notifications	Cho phép 
 Alt+Space	Alt+Space
 Always	Luôn luôn
 Animation speed	Tốc độ hoạt ảnh
-Anime	Anime
 App	Ứng dụng
 Appearance	Giao diện
 Apps listed in the Task Manager tab	Ứng dụng hiển thị trong tab Trình quản lý tác vụ
@@ -55,21 +54,19 @@ Cancel	Hủy
 Caps Lock	Caps Lock
 Cast	Truyền
 Change	Đổi
-Changing…	Đang đổi…
 Check for updates	Kiểm tra cập nhật
 Checking the link…	Đang kiểm tra liên kết…
 Choose files	Chọn tệp
-City	Thành phố
 Clear	Xóa
 Clear all	Xóa tất cả
 Clear all?	Xóa tất cả?
 Clear sky	Trời quang
 Clear unpinned?	Xóa các mục chưa ghim?
 Clear?	Xóa?
+Click to open Quick Controls on the island	Nhấn để mở Điều khiển nhanh trên Island
 Clicking an item also pastes it where you were typing	Nhấp vào một mục cũng sẽ dán nó vào nơi bạn đang gõ
 Clipboard	Bảng nhớ tạm
 Clipboard history	Lịch sử bảng nhớ tạm
-Clipboard history, screenshots and wallpapers	Lịch sử bảng nhớ tạm, ảnh chụp màn hình và hình nền
 Clipboard settings	Cài đặt bảng nhớ tạm
 Clock	Đồng hồ
 Clock on the dock	Đồng hồ trên dock
@@ -100,15 +97,11 @@ Copy the ICS link, then press Paste link.	Sao chép liên kết ICS, rồi nhấ
 Copy the link, then press Paste link.	Sao chép liên kết, rồi nhấn Dán liên kết.
 Copy “Secret address in iCal format”, then press Paste link.	Sao chép “Địa chỉ bí mật ở định dạng iCal” (“Secret address in iCal format”), rồi nhấn Dán liên kết.
 Couldn't be opened	Không thể mở
-Couldn't keep a copy of your own wallpaper, so nothing was changed	Không thể lưu bản sao hình nền của bạn nên chưa có gì thay đổi
-Couldn't save the picture	Không thể lưu ảnh
-Couldn't save the picture: {}	Không thể lưu ảnh: {}
 Counts an app's new notifications on its icon	Hiện số thông báo mới của ứng dụng trên biểu tượng của nó
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	ĐĨA
-Daily	Hằng ngày
 Data & about	Dữ liệu và thông tin ứng dụng
 Data folder	Thư mục dữ liệu
 Data usage	Mức sử dụng dữ liệu
@@ -162,7 +155,6 @@ Forest	Rừng
 Found 1 event in {} ✓	Tìm thấy 1 sự kiện trong {} ✓
 Found {} events in {} ✓	Tìm thấy {} sự kiện trong {} ✓
 Frequent	Thường dùng
-From the section you switch "Daily" on for in the Wallpapers tab	Từ mục bạn bật “Hằng ngày” trong tab Hình nền
 Full over maximised windows	Toàn bộ khi có cửa sổ phóng to
 Full width	Toàn chiều rộng
 GPU	GPU
@@ -172,8 +164,6 @@ Gap from edge	Khoảng cách từ cạnh
 Gap from top	Khoảng cách từ trên
 General	Chung
 Get LibreOffice	Tải LibreOffice
-Getting today's pictures…	Đang lấy ảnh hôm nay…
-Ghibli	Ghibli
 GitHub couldn't be asked	Không thể kết nối với GitHub
 Glass	Kính
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook hoặc Todoist, qua liên kết bí mật của chúng
@@ -224,7 +214,6 @@ It is in {}	Nó ở trong {}
 It starts with Windows, for this account only.	Chạy cùng Windows, chỉ cho tài khoản này.
 It stays on your PC. Off in Settings, Tabs.	Dữ liệu chỉ lưu trên máy. Bạn có thể tắt tính năng này trong Cài đặt › Tab.
 Items to keep	Số mục lưu giữ
-Its level; a click opens the volume, the wheel over it turns it	Hiện mức âm lượng; nhấp để mở, lăn chuột trên biểu tượng để chỉnh
 Its settings and history are gone too.	Cài đặt và lịch sử của nó cũng đã bị xóa.
 Its settings are kept for the next time.	Cài đặt của nó được giữ lại cho lần sau.
 Keep on the shelf	Giữ trên ngăn tệp
@@ -268,7 +257,6 @@ Microphone in use	Micrô đang được dùng
 Microphone is muted	Micrô đang tắt tiếng
 Microphone mute	Tắt tiếng micrô
 Microphone on the dock	Micrô trên dock
-Minimal	Tối giản
 Mirror Windows notifications in the island	Phản chiếu thông báo Windows trong island
 Mobile hotspot	Điểm phát sóng di động
 Mobile hotspot isn't available on this connection	Điểm phát sóng di động không khả dụng trên kết nối này
@@ -289,7 +277,6 @@ Muted	Đã tắt tiếng
 Muted apps	Ứng dụng bị tắt tiếng
 NET	MẠNG
 Narrator	Trình tường thuật
-Nature	Thiên nhiên
 Nearby sharing	Chia sẻ lân cận
 Needs Office or LibreOffice (free)	Cần Office hoặc LibreOffice (miễn phí)
 Needs a password: opening Windows' Wi-Fi list	Cần mật khẩu: đang mở danh sách Wi-Fi của Windows
@@ -300,7 +287,6 @@ Never	Không bao giờ
 New note	Ghi chú mới
 New notifications drop down from the island	Thông báo mới trượt xuống từ island
 New notifications from your apps show up here	Thông báo mới từ ứng dụng của bạn sẽ hiện ở đây
-New wallpaper every day	Hình nền mới mỗi ngày
 Next to the original, which is unchanged	Lưu cạnh tệp gốc và giữ nguyên tệp gốc
 Next: {}	Tiếp theo: {}
 Night light	Ánh sáng ban đêm
@@ -390,7 +376,6 @@ Paste on click	Dán khi nhấp
 Pause notch	Tạm dừng notch
 Paused	Đã tạm dừng
 Permission wasn't given	Chưa được cấp quyền
-Photos	Ảnh
 Pick an area or a window, from any app	Chọn một vùng hoặc cửa sổ, từ bất kỳ ứng dụng nào
 Pin to taskbar	Ghim vào thanh tác vụ
 Pinned	Đã ghim
@@ -442,7 +427,6 @@ Screens	Màn hình
 Screenshot	Ảnh chụp màn hình
 Screenshot key	Phím chụp màn hình
 Screenshot taken	Đã chụp màn hình
-Scroll over the dock to turn the volume	Cuộn trên dock để chỉnh âm lượng
 Search	Tìm kiếm
 Search key	Phím tìm kiếm
 Search on the dock	Tìm kiếm trên thanh dock
@@ -477,7 +461,6 @@ Song title on the closed island	Tên bài hát trên đảo khi đóng
 Sound	Âm thanh
 Sound on the dock	Âm thanh trên thanh dock
 Sound output	Đầu ra âm thanh
-Space	Vũ trụ
 Space between an island dock and the screen edge	Khoảng cách giữa dock dạng island và cạnh màn hình
 Speakers	Loa
 Start	Bắt đầu
@@ -524,7 +507,6 @@ The last ones show here	Ảnh chụp màn hình gần đây sẽ hiện ở đâ
 The link didn't answer: check the internet connection, or copy it again.	Liên kết không phản hồi: hãy kiểm tra kết nối internet, hoặc sao chép lại.
 The notch already shows the time when nothing is playing	Notch đã hiện giờ khi không phát gì
 The one playing	Ứng dụng đang phát nhạc
-The picture service didn't answer	Dịch vụ ảnh không phản hồi
 The shelf is full	Ngăn tệp đã đầy
 The update couldn't be put in place. Nothing has changed.	Không thể áp dụng bản cập nhật. Không có gì thay đổi.
 The weather service didn't answer	Dịch vụ thời tiết không phản hồi
@@ -537,7 +519,6 @@ Themes without an accent of their own use it, and follow when it changes	Giao di
 Then go to another folder or app and drag them out again	Sau đó chuyển sang thư mục hoặc ứng dụng khác và kéo chúng ra lại
 There is no room for the pictures	Không đủ chỗ cho các ảnh
 There is no room to work in	Không thể tạo thư mục tạm
-There is no wallpaper of your own to go back to	Không có hình nền riêng của bạn để quay lại
 These never pop up	Những mục này không bao giờ hiện lên
 Thin line	Đường mỏng
 Thin line thickness	Độ dày đường mỏng
@@ -555,7 +536,6 @@ To drag out again anywhere	Để kéo ra lại ở bất cứ đâu
 To {}  ·  {}%	Đến {}  ·  {}%
 Today	Hôm nay
 Today {} to {}	Hôm nay {} đến {}
-Today's	Của hôm nay
 Todo	Việc cần làm
 Tomorrow	Ngày mai
 Tools	Công cụ
@@ -564,7 +544,6 @@ Touchpad	Bàn di chuột
 Town or city	Thị trấn hoặc thành phố
 Tray icons	Biểu tượng khay hệ thống
 Troubleshoot	Khắc phục sự cố
-Try again	Thử lại
 Try another word, or another tab	Thử từ khác, hoặc tab khác
 Turn auto-hide off	Tắt tự động ẩn
 Turn auto-hide on	Bật tự động ẩn
@@ -593,11 +572,8 @@ Voice access	Truy nhập bằng giọng nói
 Volume	Âm lượng
 Volume mixer	Bộ trộn âm lượng
 Volume per app	Âm lượng theo ứng dụng
-Volume with the wheel	Chỉnh âm lượng bằng con lăn
 Volume, Wi-Fi and more in one click	Âm lượng, Wi-Fi và hơn thế trong một cú nhấp
 Wait for this one first	Hãy đợi mục này xong trước
-Wallpaper	Hình nền
-Wallpapers	Hình nền
 Weather	Thời tiết
 What drops down from the island	Những gì trượt xuống từ island
 What the closed island shows	Những gì island hiển thị khi đóng
@@ -630,7 +606,6 @@ Windows couldn't list Wi-Fi networks	Windows không thể liệt kê các mạng
 Windows couldn't switch the display mode	Windows không thể chuyển chế độ hiển thị
 Windows didn't allow it just now	Windows vừa không cho phép điều đó
 Windows didn't change the mobile hotspot	Windows không thay đổi điểm phát sóng di động
-Windows didn't take the picture	Windows không nhận ảnh
 Windows didn't turn {} on	Windows không bật {}
 Windows go under the dock	Cửa sổ nằm dưới dock
 Windows has no support for this file's format	Windows không hỗ trợ định dạng của tệp này
@@ -656,7 +631,6 @@ You're all caught up	Bạn đã xem hết rồi
 Your calendars	Lịch của bạn
 Your info	Thông tin của bạn
 Your {} minute timer	Hẹn giờ {} phút của bạn
-Yours	Của bạn
 admin	quản trị
 min	phút
 not on this PC yet	chưa có trên máy này

@@ -12,43 +12,67 @@ use crate::music::MediaSnapshot;
 struct Preview { hwnd: HWND, source: HWND, thumb: isize, pid: u32, button: HWND, detached: bool }
 thread_local! {
     static ACTIVE: Cell<Option<Preview>> = const { Cell::new(None) };
-    static VIDEO: RefCell<Option<String>> = const { RefCell::new(None) };
+    static VIDEO: RefCell<Option<(String, String, bool)>> = const { RefCell::new(None) };
 }
 const BUTTON: usize = 1;
 const HEADER: i32 = 32;
 
 pub fn media(s: Option<&MediaSnapshot>) {
-    let next = s.filter(|s| s.video && s.playing && !s.app_id.is_empty()).map(|s| s.app_id.clone());
-    let changed = VIDEO.with(|v| { let mut v = v.borrow_mut(); let changed = *v != next; *v = next; changed });
+    let next = s.filter(|s| s.playing && !s.app_id.is_empty() && (s.video || browser(&s.app_id))).map(|s| (s.app_id.clone(), s.title.clone(), s.video));
+    let changed = VIDEO.with(|v| { let mut v = v.borrow_mut(); let changed = v.as_ref().map(|x| &x.0) != next.as_ref().map(|x| &x.0) || v.as_ref().map(|x| &x.1) != next.as_ref().map(|x| &x.1); *v = next; changed });
     if changed { close(); }
 }
 pub fn close() {
     if let Some(p) = ACTIVE.with(|s| s.get()) { unsafe { let _ = DestroyWindow(p.hwnd); } }
 }
+fn browser(id: &str) -> bool {
+    let id = id.to_ascii_lowercase();
+    ["chrome", "msedge", "firefox", "brave", "opera", "vivaldi"].iter().any(|name| {
+        id == *name || id == format!("{name}.exe") || id.starts_with(&format!("{name}.")) || id.starts_with(&format!("{name}-"))
+    })
+}
 fn matches_app(id: &str, aumid: Option<&str>, exe: &str) -> bool {
     if aumid.is_some_and(|a| a.eq_ignore_ascii_case(id)) { return true; }
+    if !exe.is_empty() && id.eq_ignore_ascii_case(exe) { return true; }
     let stem = std::path::Path::new(exe).file_stem().and_then(|s| s.to_str()).unwrap_or("");
-    !stem.is_empty() && (id.eq_ignore_ascii_case(stem) || id.eq_ignore_ascii_case(&format!("{stem}.exe")))
+    if stem.is_empty() { return false; }
+    let id = id.to_ascii_lowercase();
+    let stem = stem.to_ascii_lowercase();
+    id == stem || id == format!("{stem}.exe") || (browser(&id) && (id.starts_with(&format!("{stem}.")) || id.starts_with(&format!("{stem}-"))))
 }
-fn source_for(id: &str) -> Option<HWND> {
-    let mut candidates = crate::taskbar::winwatch::enum_tasks().into_iter().filter(|t| matches_app(id, t.aumid.as_deref(), &t.exe)).filter(|t| unsafe {
+fn title_matches(media: &str, window: &str) -> bool {
+    let media = media.trim().to_lowercase();
+    media.chars().count() >= 4 && window.to_lowercase().contains(&media)
+}
+fn source_for(id: &str, title: &str, video: bool) -> Option<HWND> {
+    let candidates: Vec<_> = crate::taskbar::winwatch::enum_tasks().into_iter().filter(|t| matches_app(id, t.aumid.as_deref(), &t.exe)).filter(|t| unsafe {
         let h = HWND(t.hwnd as *mut _); IsWindow(Some(h)).as_bool() && IsWindowVisible(h).as_bool() && !IsIconic(h).as_bool()
-    });
-    let first = candidates.next()?;
-    // Do not guess which browser window contains the video.
-    if candidates.next().is_some() { return None; }
-    Some(HWND(first.hwnd as *mut _))
+    }).collect();
+    let mut matching = candidates.iter().filter(|t| title_matches(title, &t.title));
+    if let Some(first) = matching.next() {
+        if matching.next().is_none() { return Some(HWND(first.hwnd as *mut _)); }
+        return None;
+    }
+    if video && candidates.len() == 1 { return Some(HWND(candidates[0].hwnd as *mut _)); }
+    None
 }
 pub fn refresh(owner: HWND, visible: bool) -> bool {
     let id = VIDEO.with(|v| v.borrow().clone());
-    let Some(id) = id else { close(); return false; };
-    if !visible { close(); return true; }
+    let Some((id, title, video)) = id else { close(); return false; };
+    if !visible {
+        if let Some(p) = ACTIVE.with(|s| s.get()) {
+            if !p.detached { let _ = unsafe { ShowWindow(p.hwnd, SW_HIDE) }; }
+        }
+        return true;
+    }
     if let Some(p) = ACTIVE.with(|s| s.get()) {
         let valid = unsafe { let mut pid = 0; GetWindowThreadProcessId(p.source, Some(&mut pid)); IsWindow(Some(p.source)).as_bool() && pid == p.pid && IsWindowVisible(p.source).as_bool() && !IsIconic(p.source).as_bool() };
-        if valid { if !p.detached { dock(owner, p.hwnd); } return true; }
+        if valid { if !p.detached { dock(owner, p.hwnd); } if !unsafe { IsWindowVisible(p.hwnd) }.as_bool() { let _ = unsafe { ShowWindow(p.hwnd, SW_SHOWNOACTIVATE) }; } return true; }
         close();
     }
-    if let Some(source) = source_for(&id) { let _ = open(owner, source); }
+    if let Some(source) = source_for(&id, &title, video) {
+        if let Err(e) = open(owner, source) { crate::log::debug(&format!("PiP: DWM preview failed: {e}")); }
+    }
     true
 }
 fn dock(owner: HWND, hwnd: HWND) {
@@ -122,12 +146,15 @@ unsafe extern "system" fn proc(hwnd: HWND,msg:u32,wp:WPARAM,lp:LPARAM)->LRESULT 
 
 #[cfg(test)]
 mod tests {
-    use super::matches_app;
+    use super::{matches_app, title_matches};
     #[test]
     fn source_matching_is_exact() {
         assert!(matches_app("Chrome", None, "chrome.exe"));
         assert!(matches_app("Player!App", Some("player!app"), ""));
         assert!(!matches_app("Chrome", None, "otherchrome.exe"));
         assert!(!matches_app("", None, ""));
+        assert!(matches_app("Chrome.123", None, "chrome.exe"));
+        assert!(title_matches("Example video", "Example Video - Chrome"));
+        assert!(!title_matches("a", "Example Video"));
     }
 }

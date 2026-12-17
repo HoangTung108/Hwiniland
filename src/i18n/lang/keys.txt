@@ -20,7 +20,6 @@ Allow it in Windows Settings › Privacy & security › Notifications
 Alt+Space
 Always
 Animation speed
-Anime
 App
 Appearance
 Apps listed in the Task Manager tab
@@ -55,21 +54,19 @@ Cancel
 Caps Lock
 Cast
 Change
-Changing…
 Check for updates
 Checking the link…
 Choose files
-City
 Clear
 Clear all
 Clear all?
 Clear sky
 Clear unpinned?
 Clear?
+Click to open Quick Controls on the island
 Clicking an item also pastes it where you were typing
 Clipboard
 Clipboard history
-Clipboard history, screenshots and wallpapers
 Clipboard settings
 Clock
 Clock on the dock
@@ -100,15 +97,11 @@ Copy the ICS link, then press Paste link.
 Copy the link, then press Paste link.
 Copy “Secret address in iCal format”, then press Paste link.
 Couldn't be opened
-Couldn't keep a copy of your own wallpaper, so nothing was changed
-Couldn't save the picture
-Couldn't save the picture: {}
 Counts an app's new notifications on its icon
 Ctrl+Print Screen
 Ctrl+Shift+S
 Ctrl+Space
 DISK
-Daily
 Data & about
 Data folder
 Data usage
@@ -162,7 +155,6 @@ Forest
 Found 1 event in {} ✓
 Found {} events in {} ✓
 Frequent
-From the section you switch "Daily" on for in the Wallpapers tab
 Full over maximised windows
 Full width
 GPU
@@ -172,8 +164,6 @@ Gap from edge
 Gap from top
 General
 Get LibreOffice
-Getting today's pictures…
-Ghibli
 GitHub couldn't be asked
 Glass
 Google Calendar, Outlook or Todoist, by their secret link
@@ -224,7 +214,6 @@ It is in {}
 It starts with Windows, for this account only.
 It stays on your PC. Off in Settings, Tabs.
 Items to keep
-Its level; a click opens the volume, the wheel over it turns it
 Its settings and history are gone too.
 Its settings are kept for the next time.
 Keep on the shelf
@@ -268,7 +257,6 @@ Microphone in use
 Microphone is muted
 Microphone mute
 Microphone on the dock
-Minimal
 Mirror Windows notifications in the island
 Mobile hotspot
 Mobile hotspot isn't available on this connection
@@ -289,7 +277,6 @@ Muted
 Muted apps
 NET
 Narrator
-Nature
 Nearby sharing
 Needs Office or LibreOffice (free)
 Needs a password: opening Windows' Wi-Fi list
@@ -300,7 +287,6 @@ Never
 New note
 New notifications drop down from the island
 New notifications from your apps show up here
-New wallpaper every day
 Next to the original, which is unchanged
 Next: {}
 Night light
@@ -390,7 +376,6 @@ Paste on click
 Pause notch
 Paused
 Permission wasn't given
-Photos
 Pick an area or a window, from any app
 Pin to taskbar
 Pinned
@@ -442,7 +427,6 @@ Screens
 Screenshot
 Screenshot key
 Screenshot taken
-Scroll over the dock to turn the volume
 Search
 Search key
 Search on the dock
@@ -477,7 +461,6 @@ Song title on the closed island
 Sound
 Sound on the dock
 Sound output
-Space
 Space between an island dock and the screen edge
 Speakers
 Start
@@ -524,7 +507,6 @@ The last ones show here
 The link didn't answer: check the internet connection, or copy it again.
 The notch already shows the time when nothing is playing
 The one playing
-The picture service didn't answer
 The shelf is full
 The update couldn't be put in place. Nothing has changed.
 The weather service didn't answer
@@ -537,7 +519,6 @@ Themes without an accent of their own use it, and follow when it changes
 Then go to another folder or app and drag them out again
 There is no room for the pictures
 There is no room to work in
-There is no wallpaper of your own to go back to
 These never pop up
 Thin line
 Thin line thickness
@@ -555,7 +536,6 @@ To drag out again anywhere
 To {}  ·  {}%
 Today
 Today {} to {}
-Today's
 Todo
 Tomorrow
 Tools
@@ -564,7 +544,6 @@ Touchpad
 Town or city
 Tray icons
 Troubleshoot
-Try again
 Try another word, or another tab
 Turn auto-hide off
 Turn auto-hide on
@@ -593,11 +572,8 @@ Voice access
 Volume
 Volume mixer
 Volume per app
-Volume with the wheel
 Volume, Wi-Fi and more in one click
 Wait for this one first
-Wallpaper
-Wallpapers
 Weather
 What drops down from the island
 What the closed island shows
@@ -630,7 +606,6 @@ Windows couldn't list Wi-Fi networks
 Windows couldn't switch the display mode
 Windows didn't allow it just now
 Windows didn't change the mobile hotspot
-Windows didn't take the picture
 Windows didn't turn {} on
 Windows go under the dock
 Windows has no support for this file's format
@@ -656,7 +631,6 @@ You're all caught up
 Your calendars
 Your info
 Your {} minute timer
-Yours
 admin
 min
 not on this PC yet

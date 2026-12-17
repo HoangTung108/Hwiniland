@@ -1128,7 +1128,6 @@ fn draw_updates(p: &mut Painter, _ptr: &Pointer, r: RectF, _status: &Status, _hi
 /// one of the user's own as it is named.
 fn theme_name(name: &str) -> String {
     let builtin = match name {
-        config::WALLPAPER_THEME => k!("Wallpaper"),
         "glass" => k!("Glass"),
         "mono" => k!("Mono"),
         "black" => k!("Black"),

@@ -466,6 +466,10 @@ impl Panel for WidgetsPanel {
         std::mem::take(&mut self.popups)
     }
 
+    fn activity_progress(&self) -> Option<f32> {
+        matches!(self.timer.state, State::Running { .. }).then(|| self.timer.fraction(now_ms()))
+    }
+
     fn countdown(&self) -> Option<String> {
         matches!(self.timer.state, State::Running { .. }).then(|| left_text(self.timer.left(now_ms()).unwrap_or(0)))
     }

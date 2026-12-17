@@ -401,7 +401,7 @@ fn draw(p: &mut Painter, page: &Page, hits: &mut Vec<(RectF, Hit)>) {
         Page::Remove { dir, data } => {
             draw_text(p, body, tr("Remove PixelPerch from this PC?"), &trf("It is in {}", &[&dir.display()]));
             let r = RectF { y: body.y + 84.0, h: 64.0, ..body };
-            draw_switch(p, r, tr("Delete settings and history too"), tr("Clipboard history, screenshots and wallpapers"), *data, hits);
+            draw_switch(p, r, tr("Delete settings and history too"), tr("Clipboard history"), *data, hits);
         }
         Page::Busy(what) => draw_text(p, body, tr("One moment"), what),
         Page::Done(title, text) => draw_text(p, body, title, text),

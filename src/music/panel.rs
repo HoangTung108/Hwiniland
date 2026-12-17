@@ -689,6 +689,11 @@ impl Panel for MusicPanel {
         frame_interval(moving, age)
     }
 
+    fn activity_progress(&self) -> Option<f32> {
+        let s = self.snap.as_ref()?;
+        (s.playing && s.duration_ms > 0).then(|| (estimate_position(s, now_ms()) as f64 / s.duration_ms as f64).clamp(0.0, 1.0) as f32)
+    }
+
     fn live(&self) -> Option<Live> {
         let s = self.snap.as_ref()?;
         if !s.playing {

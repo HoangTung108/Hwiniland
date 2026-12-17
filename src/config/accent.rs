@@ -11,7 +11,7 @@
 use std::collections::BTreeSet;
 use std::sync::Mutex;
 
-use super::{ACCENT, Config, Rgba, WALLPAPER_THEME};
+use super::{ACCENT, Config, Rgba};
 
 /// What Windows' accent was when we last looked.
 static WINDOWS: Mutex<Option<Rgba>> = Mutex::new(None);
@@ -60,7 +60,7 @@ pub fn apply(cfg: &mut Config, text: &str) {
     for (name, theme) in cfg.themes.iter_mut() {
         // The wallpaper's accent comes from the picture. A built-in theme that
         // has its own accent isn't the default cyan, so it is left alone too.
-        let chooses = own_accent.contains(name) || name == WALLPAPER_THEME || (!own.contains(name) && theme.accent != ACCENT);
+        let chooses = own_accent.contains(name) || (!own.contains(name) && theme.accent != ACCENT);
         if !chooses {
             theme.accent = readable_on(windows, theme.tint);
         }
@@ -196,13 +196,6 @@ mod tests {
         assert_eq!(cfg.themes["glass"].accent, readable_on(Rgba(0, 0x78, 0xD4, 0xFF), cfg.themes["glass"].tint));
     }
 
-    #[test]
-    fn the_wallpaper_theme_keeps_the_pictures_colour() {
-        let _held = LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        set(Some(Rgba(0xD8, 0x3B, 0x01, 0xFF)));
-        let cfg = parse("[general]\nwindows_accent = true\n").unwrap();
-        assert_ne!(cfg.themes[WALLPAPER_THEME].accent, readable_on(Rgba(0xD8, 0x3B, 0x01, 0xFF), cfg.themes[WALLPAPER_THEME].tint));
-    }
 
     /// Reads this PC's accent: it must be an opaque colour.
     #[test]

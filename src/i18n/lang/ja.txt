@@ -20,7 +20,6 @@ Allow it in Windows Settings › Privacy & security › Notifications	Windows �
 Alt+Space	Alt+Space
 Always	常に
 Animation speed	アニメーションの速度
-Anime	アニメ
 App	アプリ
 Appearance	外観
 Apps listed in the Task Manager tab	タスク マネージャー タブに表示するアプリの数
@@ -55,21 +54,19 @@ Cancel	キャンセル
 Caps Lock	Caps Lock
 Cast	キャスト
 Change	変更
-Changing…	変更中…
 Check for updates	更新の確認
 Checking the link…	リンクを確認中…
 Choose files	ファイルを選択
-City	都市
 Clear	クリア
 Clear all	すべてクリア
 Clear all?	すべてクリア？
 Clear sky	快晴
 Clear unpinned?	固定以外をクリア？
 Clear?	クリア？
+Click to open Quick Controls on the island	Click to open Quick Controls on the island
 Clicking an item also pastes it where you were typing	項目をクリックすると、入力中の場所にも貼り付けます
 Clipboard	クリップボード
 Clipboard history	クリップボードの履歴
-Clipboard history, screenshots and wallpapers	クリップボードの履歴、スクリーンショット、壁紙
 Clipboard settings	クリップボードの設定
 Clock	時計
 Clock on the dock	ドックの時計
@@ -100,15 +97,11 @@ Copy the ICS link, then press Paste link.	ICS リンクをコピーして、[リ
 Copy the link, then press Paste link.	リンクをコピーして、[リンクを貼り付け] を押します。
 Copy “Secret address in iCal format”, then press Paste link.	「iCal 形式の非公開 URL」をコピーして、[リンクを貼り付け] を押します。
 Couldn't be opened	開けませんでした
-Couldn't keep a copy of your own wallpaper, so nothing was changed	元の壁紙のコピーを保存できなかったため、何も変更していません
-Couldn't save the picture	画像を保存できませんでした
-Couldn't save the picture: {}	画像を保存できませんでした：{}
 Counts an app's new notifications on its icon	アプリのアイコンに新しい通知の数を表示
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	ディスク
-Daily	毎日
 Data & about	データと情報
 Data folder	データ フォルダー
 Data usage	データ使用状況
@@ -162,7 +155,6 @@ Forest	フォレスト
 Found 1 event in {} ✓	{} で 1 件の予定が見つかりました ✓
 Found {} events in {} ✓	{1} で {0} 件の予定が見つかりました ✓
 Frequent	よく使う
-From the section you switch "Daily" on for in the Wallpapers tab	壁紙タブで「毎日」をオンにしたカテゴリから
 Full over maximised windows	最大化ウィンドウ上で全幅
 Full width	全幅
 GPU	GPU
@@ -172,8 +164,6 @@ Gap from edge	端からの間隔
 Gap from top	上端からの間隔
 General	全般
 Get LibreOffice	LibreOffice を入手
-Getting today's pictures…	今日の画像を取得中…
-Ghibli	ジブリ
 GitHub couldn't be asked	GitHub に問い合わせできませんでした
 Glass	ガラス
 Google Calendar, Outlook or Todoist, by their secret link	Google カレンダー、Outlook、Todoist を非公開リンクで追加
@@ -224,7 +214,6 @@ It is in {}	場所：{}
 It starts with Windows, for this account only.	このアカウントでのみ、Windows と一緒に起動します。
 It stays on your PC. Off in Settings, Tabs.	データはこの PC にのみ保存されます。記録は [設定] › [タブ] でオフにできます。
 Items to keep	保持する項目数
-Its level; a click opens the volume, the wheel over it turns it	音量を表示。クリックで音量を開き、上でホイールを回すと変わります
 Its settings and history are gone too.	設定と履歴も削除されました。
 Its settings are kept for the next time.	設定は次回のために残してあります。
 Keep on the shelf	シェルフに置く
@@ -268,7 +257,6 @@ Microphone in use	マイク使用中
 Microphone is muted	マイクはミュート中
 Microphone mute	マイクのミュート
 Microphone on the dock	ドックのマイク
-Minimal	ミニマル
 Mirror Windows notifications in the island	Windows の通知をアイランドにも表示
 Mobile hotspot	モバイル ホットスポット
 Mobile hotspot isn't available on this connection	この接続ではモバイル ホットスポットを使用できません
@@ -289,7 +277,6 @@ Muted	ミュート
 Muted apps	ミュートしたアプリ
 NET	ネット
 Narrator	ナレーター
-Nature	自然
 Nearby sharing	近距離共有
 Needs Office or LibreOffice (free)	Office または LibreOffice（無料）が必要です
 Needs a password: opening Windows' Wi-Fi list	パスワードが必要です：Windows の Wi-Fi 一覧を開きます
@@ -300,7 +287,6 @@ Never	表示しない
 New note	新しいメモ
 New notifications drop down from the island	新しい通知がアイランドから表示されます
 New notifications from your apps show up here	アプリからの新しい通知がここに表示されます
-New wallpaper every day	毎日新しい壁紙
 Next to the original, which is unchanged	元のファイルの隣に保存（元のファイルはそのまま）
 Next: {}	次：{}
 Night light	夜間モード
@@ -390,7 +376,6 @@ Paste on click	クリックで貼り付け
 Pause notch	ノッチを一時停止
 Paused	一時停止中
 Permission wasn't given	許可されませんでした
-Photos	写真
 Pick an area or a window, from any app	どのアプリからでも範囲やウィンドウを選択
 Pin to taskbar	タスクバーにピン留めする
 Pinned	ピン留め済み
@@ -442,7 +427,6 @@ Screens	複数の画面
 Screenshot	スクリーンショット
 Screenshot key	スクリーンショットのキー
 Screenshot taken	スクリーンショットを撮りました
-Scroll over the dock to turn the volume	ドックの上でスクロールして音量を変えます
 Search	検索
 Search key	検索のキー
 Search on the dock	ドックの検索
@@ -477,7 +461,6 @@ Song title on the closed island	閉じたアイランドに曲名を表示
 Sound	サウンド
 Sound on the dock	ドックのサウンド
 Sound output	サウンド出力
-Space	宇宙
 Space between an island dock and the screen edge	アイランド型ドックと画面端の間隔
 Speakers	スピーカー
 Start	スタート
@@ -524,7 +507,6 @@ The last ones show here	最近のスクリーンショットがここに表示�
 The link didn't answer: check the internet connection, or copy it again.	リンクから応答がありません。インターネット接続を確認するか、もう一度コピーしてください。
 The notch already shows the time when nothing is playing	何も再生していないときは、ノッチに時刻が表示されます
 The one playing	再生中のアプリ
-The picture service didn't answer	画像サービスから応答がありません
 The shelf is full	シェルフがいっぱいです
 The update couldn't be put in place. Nothing has changed.	更新を適用できませんでした。何も変更されていません。
 The weather service didn't answer	天気サービスから応答がありません
@@ -537,7 +519,6 @@ Themes without an accent of their own use it, and follow when it changes	独自�
 Then go to another folder or app and drag them out again	その後、別のフォルダーやアプリにドラッグして取り出します
 There is no room for the pictures	画像を保存する空き容量がありません
 There is no room to work in	一時フォルダーを作成できませんでした
-There is no wallpaper of your own to go back to	戻せる元の壁紙がありません
 These never pop up	これらのアプリの通知はアイランドにポップアップしません
 Thin line	細い線
 Thin line thickness	細い線の太さ
@@ -555,7 +536,6 @@ To drag out again anywhere	どこにでもドラッグして取り出せます
 To {}  ·  {}%	{} に変換  ·  {}%
 Today	今日
 Today {} to {}	今日 {}～{}
-Today's	今日の
 Todo	ToDo
 Tomorrow	明日
 Tools	ツール
@@ -564,7 +544,6 @@ Touchpad	タッチパッド
 Town or city	市区町村
 Tray icons	トレイアイコン
 Troubleshoot	トラブルシューティング
-Try again	再試行
 Try another word, or another tab	別の言葉か、別のタブで試してください
 Turn auto-hide off	自動的に隠すをオフ
 Turn auto-hide on	自動的に隠すをオン
@@ -593,11 +572,8 @@ Voice access	音声アクセス
 Volume	音量
 Volume mixer	音量ミキサー
 Volume per app	アプリごとの音量
-Volume with the wheel	ホイールで音量調節
 Volume, Wi-Fi and more in one click	音量、Wi-Fi などをワンクリックで
 Wait for this one first	この処理が終わるまでお待ちください
-Wallpaper	壁紙
-Wallpapers	壁紙
 Weather	天気
 What drops down from the island	アイランドから表示するもの
 What the closed island shows	閉じたアイランドに表示するもの
@@ -630,7 +606,6 @@ Windows couldn't list Wi-Fi networks	Windows で Wi-Fi ネットワークを一�
 Windows couldn't switch the display mode	Windows で表示モードを切り替えられませんでした
 Windows didn't allow it just now	今は Windows に許可されませんでした
 Windows didn't change the mobile hotspot	Windows でモバイル ホットスポットを変更できませんでした
-Windows didn't take the picture	Windows に画像が受け入れられませんでした
 Windows didn't turn {} on	Windows で {} をオンにできませんでした
 Windows go under the dock	ウィンドウをドックの下まで広げる
 Windows has no support for this file's format	Windows はこのファイル形式をサポートしていません
@@ -656,7 +631,6 @@ You're all caught up	すべて確認済みです
 Your calendars	カレンダー
 Your info	ユーザーの情報
 Your {} minute timer	{} 分のタイマー
-Yours	自分の
 admin	管理者
 min	分
 not on this PC yet	この PC にはまだありません

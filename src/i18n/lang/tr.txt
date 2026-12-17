@@ -20,7 +20,6 @@ Allow it in Windows Settings › Privacy & security › Notifications	Windows Ay
 Alt+Space	Alt+Space
 Always	Her zaman
 Animation speed	Animasyon hızı
-Anime	Anime
 App	Uygulama
 Appearance	Görünüm
 Apps listed in the Task Manager tab	Görev Yöneticisi sekmesinde listelenen uygulamalar
@@ -55,21 +54,19 @@ Cancel	İptal
 Caps Lock	Caps Lock
 Cast	Yayınla
 Change	Değiştir
-Changing…	Değiştiriliyor…
 Check for updates	Güncellemeleri denetle
 Checking the link…	Bağlantı denetleniyor…
 Choose files	Dosya seçin
-City	Şehir
 Clear	Temizle
 Clear all	Tümünü temizle
 Clear all?	Tümü temizlensin mi?
 Clear sky	Açık
 Clear unpinned?	Sabitlenmemişler temizlensin mi?
 Clear?	Temizlensin mi?
+Click to open Quick Controls on the island	Click to open Quick Controls on the island
 Clicking an item also pastes it where you were typing	Bir öğeye tıklamak onu yazdığınız yere de yapıştırır
 Clipboard	Pano
 Clipboard history	Pano geçmişi
-Clipboard history, screenshots and wallpapers	Pano geçmişi, ekran görüntüleri ve duvar kağıtları
 Clipboard settings	Pano ayarları
 Clock	Saat
 Clock on the dock	Dock'ta saat
@@ -100,15 +97,11 @@ Copy the ICS link, then press Paste link.	ICS bağlantısını kopyalayıp “Ba
 Copy the link, then press Paste link.	Bağlantıyı kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
 Copy “Secret address in iCal format”, then press Paste link.	“iCal biçimindeki gizli adres”i kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
 Couldn't be opened	Açılamadı
-Couldn't keep a copy of your own wallpaper, so nothing was changed	Kendi duvar kağıdınızın kopyası saklanamadı, bu yüzden hiçbir şey değiştirilmedi
-Couldn't save the picture	Resim kaydedilemedi
-Couldn't save the picture: {}	Resim kaydedilemedi: {}
 Counts an app's new notifications on its icon	Bir uygulamanın yeni bildirimlerini simgesinde sayar
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	DİSK
-Daily	Günlük
 Data & about	Veriler ve hakkında
 Data folder	Veri klasörü
 Data usage	Veri kullanımı
@@ -162,7 +155,6 @@ Forest	Orman
 Found 1 event in {} ✓	{} içinde 1 etkinlik bulundu ✓
 Found {} events in {} ✓	{1} içinde {0} etkinlik bulundu ✓
 Frequent	Sık kullanılanlar
-From the section you switch "Daily" on for in the Wallpapers tab	Duvar kağıtları sekmesinde “Günlük” seçeneğini açtığınız bölümden
 Full over maximised windows	Ekranı kaplayan pencerelerde tam
 Full width	Tam genişlik
 GPU	GPU
@@ -172,8 +164,6 @@ Gap from edge	Kenara uzaklık
 Gap from top	Üste uzaklık
 General	Genel
 Get LibreOffice	LibreOffice'i edinin
-Getting today's pictures…	Bugünün resimleri alınıyor…
-Ghibli	Ghibli
 GitHub couldn't be asked	GitHub'a ulaşılamadı
 Glass	Cam
 Google Calendar, Outlook or Todoist, by their secret link	Gizli bağlantılarıyla Google Takvim, Outlook veya Todoist
@@ -224,7 +214,6 @@ It is in {}	Konumu: {}
 It starts with Windows, for this account only.	Yalnızca bu hesap için Windows ile başlar.
 It stays on your PC. Off in Settings, Tabs.	Veriler bilgisayarınızda kalır. Takibi Ayarlar › Sekmeler bölümünden kapatabilirsiniz.
 Items to keep	Saklanacak öğe sayısı
-Its level; a click opens the volume, the wheel over it turns it	Ses düzeyini gösterir; tıklayınca açılır, üzerinde tekerlek çevirince değişir
 Its settings and history are gone too.	Ayarları ve geçmişi de silindi.
 Its settings are kept for the next time.	Ayarları bir sonraki sefer için saklandı.
 Keep on the shelf	Rafta tut
@@ -268,7 +257,6 @@ Microphone in use	Mikrofon kullanımda
 Microphone is muted	Mikrofon sessiz
 Microphone mute	Mikrofonu sessize al
 Microphone on the dock	Dock'ta mikrofon
-Minimal	Minimal
 Mirror Windows notifications in the island	Windows bildirimlerini adada göster
 Mobile hotspot	Mobil etkin nokta
 Mobile hotspot isn't available on this connection	Bu bağlantıda mobil etkin nokta kullanılamıyor
@@ -289,7 +277,6 @@ Muted	Sessiz
 Muted apps	Sessize alınan uygulamalar
 NET	AĞ
 Narrator	Ekran Okuyucusu
-Nature	Doğa
 Nearby sharing	Yakındaki paylaşım
 Needs Office or LibreOffice (free)	Office veya LibreOffice (ücretsiz) gerekir
 Needs a password: opening Windows' Wi-Fi list	Parola gerekiyor: Windows Wi-Fi listesi açılıyor
@@ -300,7 +287,6 @@ Never	Hiçbir zaman
 New note	Yeni not
 New notifications drop down from the island	Yeni bildirimler adadan aşağı açılır
 New notifications from your apps show up here	Uygulamalarınızdan gelen yeni bildirimler burada görünür
-New wallpaper every day	Her gün yeni duvar kağıdı
 Next to the original, which is unchanged	Orijinal dosya değişmez. Yeni dosya yanına kaydedilir
 Next: {}	Sıradaki: {}
 Night light	Gece ışığı
@@ -390,7 +376,6 @@ Paste on click	Tıklayınca yapıştır
 Pause notch	Çentiği duraklat
 Paused	Duraklatıldı
 Permission wasn't given	İzin verilmedi
-Photos	Fotoğraflar
 Pick an area or a window, from any app	Herhangi bir uygulamadan bir alan veya pencere seçin
 Pin to taskbar	Görev çubuğuna sabitle
 Pinned	Sabitlenenler
@@ -442,7 +427,6 @@ Screens	Ekranlar
 Screenshot	Ekran görüntüsü
 Screenshot key	Ekran görüntüsü tuşu
 Screenshot taken	Ekran görüntüsü alındı
-Scroll over the dock to turn the volume	Ses düzeyini değiştirmek için dock üzerinde kaydırın
 Search	Ara
 Search key	Arama tuşu
 Search on the dock	Görev çubuğunda arama
@@ -477,7 +461,6 @@ Song title on the closed island	Kapalı adada şarkı adı
 Sound	Ses
 Sound on the dock	Görev çubuğunda ses
 Sound output	Ses çıkışı
-Space	Uzay
 Space between an island dock and the screen edge	Ada biçimli dock ile ekran kenarı arasındaki boşluk
 Speakers	Hoparlörler
 Start	Başlat
@@ -524,7 +507,6 @@ The last ones show here	Son ekran görüntüleri burada görünür
 The link didn't answer: check the internet connection, or copy it again.	Bağlantı yanıt vermedi: internet bağlantısını denetleyin veya yeniden kopyalayın.
 The notch already shows the time when nothing is playing	Hiçbir şey çalmıyorken çentik zaten saati gösterir
 The one playing	Çalan
-The picture service didn't answer	Resim hizmeti yanıt vermedi
 The shelf is full	Raf dolu
 The update couldn't be put in place. Nothing has changed.	Güncelleme uygulanamadı. Hiçbir değişiklik yapılmadı.
 The weather service didn't answer	Hava durumu hizmeti yanıt vermedi
@@ -537,7 +519,6 @@ Themes without an accent of their own use it, and follow when it changes	Kendi v
 Then go to another folder or app and drag them out again	Sonra başka bir klasöre veya uygulamaya gidip yeniden dışarı sürükleyin
 There is no room for the pictures	Resimler için yer yok
 There is no room to work in	Geçici çalışma klasörü oluşturulamadı
-There is no wallpaper of your own to go back to	Geri dönülecek kendi duvar kağıdınız yok
 These never pop up	Bu uygulamaların bildirimleri açılır pencerede gösterilmez
 Thin line	İnce çizgi
 Thin line thickness	İnce çizgi kalınlığı
@@ -555,7 +536,6 @@ To drag out again anywhere	İstediğiniz yere yeniden sürüklemek için
 To {}  ·  {}%	{} biçimine  ·  %{}
 Today	Bugün
 Today {} to {}	Bugün {} / {}
-Today's	Bugünün
 Todo	Yapılacaklar
 Tomorrow	Yarın
 Tools	Araçlar
@@ -564,7 +544,6 @@ Touchpad	Dokunmatik yüzey
 Town or city	İlçe veya şehir
 Tray icons	Tepsi simgeleri
 Troubleshoot	Sorun giderme
-Try again	Yeniden dene
 Try another word, or another tab	Başka bir sözcük veya başka bir sekme deneyin
 Turn auto-hide off	Otomatik gizlemeyi kapat
 Turn auto-hide on	Otomatik gizlemeyi aç
@@ -593,11 +572,8 @@ Voice access	Sesli erişim
 Volume	Ses düzeyi
 Volume mixer	Ses karıştırıcı
 Volume per app	Uygulama başına ses düzeyi
-Volume with the wheel	Tekerlekle ses düzeyi
 Volume, Wi-Fi and more in one click	Ses düzeyi, Wi-Fi ve fazlası tek tıkla
 Wait for this one first	Önce bunun bitmesini bekleyin
-Wallpaper	Duvar kağıdı
-Wallpapers	Duvar kağıtları
 Weather	Hava durumu
 What drops down from the island	Adadan aşağı açılanlar
 What the closed island shows	Kapalı adanın gösterdiği
@@ -630,7 +606,6 @@ Windows couldn't list Wi-Fi networks	Windows Wi-Fi ağlarını listeleyemedi
 Windows couldn't switch the display mode	Windows ekran modunu değiştiremedi
 Windows didn't allow it just now	Windows buna şu anda izin vermedi
 Windows didn't change the mobile hotspot	Windows mobil etkin noktayı değiştirmedi
-Windows didn't take the picture	Windows resmi kabul etmedi
 Windows didn't turn {} on	Windows şunu açmadı: {}
 Windows go under the dock	Pencereler dock'un altına uzanır
 Windows has no support for this file's format	Windows bu dosyanın biçimini desteklemiyor
@@ -656,7 +631,6 @@ You're all caught up	Yeni bildirim yok
 Your calendars	Takvimleriniz
 Your info	Bilgileriniz
 Your {} minute timer	{} dakikalık zamanlayıcınız
-Yours	Sizinki
 admin	yönetici
 min	dk
 not on this PC yet	henüz bu bilgisayarda değil

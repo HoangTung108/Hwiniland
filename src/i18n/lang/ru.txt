@@ -20,7 +20,6 @@ Allow it in Windows Settings › Privacy & security › Notifications	Разре
 Alt+Space	Alt+Пробел
 Always	Всегда
 Animation speed	Скорость анимации
-Anime	Аниме
 App	Приложение
 Appearance	Внешний вид
 Apps listed in the Task Manager tab	Приложения на вкладке «Диспетчер задач»
@@ -55,21 +54,19 @@ Cancel	Отмена
 Caps Lock	Caps Lock
 Cast	Трансляция
 Change	Изменить
-Changing…	Изменение…
 Check for updates	Проверить обновления
 Checking the link…	Проверка ссылки…
 Choose files	Выбрать файлы
-City	Город
 Clear	Очистить
 Clear all	Очистить все
 Clear all?	Очистить все?
 Clear sky	Ясно
 Clear unpinned?	Очистить незакрепленные?
 Clear?	Очистить?
+Click to open Quick Controls on the island	Click to open Quick Controls on the island
 Clicking an item also pastes it where you were typing	Щелчок по элементу также вставляет его туда, где вы печатали
 Clipboard	Буфер обмена
 Clipboard history	Журнал буфера обмена
-Clipboard history, screenshots and wallpapers	Журнал буфера обмена, снимки экрана и обои
 Clipboard settings	Параметры буфера обмена
 Clock	Часы
 Clock on the dock	Часы в доке
@@ -100,15 +97,11 @@ Copy the ICS link, then press Paste link.	Скопируйте ссылку ICS 
 Copy the link, then press Paste link.	Скопируйте ссылку и нажмите «Вставить ссылку».
 Copy “Secret address in iCal format”, then press Paste link.	Скопируйте «Закрытый адрес в формате iCal» и нажмите «Вставить ссылку».
 Couldn't be opened	Не удалось открыть
-Couldn't keep a copy of your own wallpaper, so nothing was changed	Не удалось сохранить копию ваших обоев, поэтому ничего не изменено
-Couldn't save the picture	Не удалось сохранить изображение
-Couldn't save the picture: {}	Не удалось сохранить изображение: {}
 Counts an app's new notifications on its icon	Показывает число новых уведомлений на значке приложения
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Пробел
 DISK	ДИСК
-Daily	Ежедневно
 Data & about	Данные и сведения
 Data folder	Папка данных
 Data usage	Использование данных
@@ -162,7 +155,6 @@ Forest	Лес
 Found 1 event in {} ✓	Найдено 1 событие в «{}» ✓
 Found {} events in {} ✓	Событий в «{1}»: {0} ✓
 Frequent	Частые
-From the section you switch "Daily" on for in the Wallpapers tab	Из раздела, для которого включено «Ежедневно» на вкладке «Обои»
 Full over maximised windows	Во всю ширину над развёрнутыми окнами
 Full width	Во всю ширину
 GPU	ГП
@@ -172,8 +164,6 @@ Gap from edge	Отступ от края
 Gap from top	Отступ сверху
 General	Общие
 Get LibreOffice	Скачать LibreOffice
-Getting today's pictures…	Загрузка изображений дня…
-Ghibli	Ghibli
 GitHub couldn't be asked	Не удалось связаться с GitHub
 Glass	Стекло
 Google Calendar, Outlook or Todoist, by their secret link	Google Календарь, Outlook или Todoist по секретной ссылке
@@ -224,7 +214,6 @@ It is in {}	Расположение: {}
 It starts with Windows, for this account only.	Запускается вместе с Windows, только для этой учетной записи.
 It stays on your PC. Off in Settings, Tabs.	Данные хранятся на ПК. Отключить учёт можно в разделе «Параметры › Вкладки».
 Items to keep	Сколько элементов хранить
-Its level; a click opens the volume, the wheel over it turns it	Показывает громкость; щелчок открывает её, колёсико над значком меняет
 Its settings and history are gone too.	Его параметры и журнал тоже удалены.
 Its settings are kept for the next time.	Его параметры сохранены на будущее.
 Keep on the shelf	Оставить на полке
@@ -268,7 +257,6 @@ Microphone in use	Микрофон используется
 Microphone is muted	Микрофон выключен
 Microphone mute	Отключение микрофона
 Microphone on the dock	Микрофон в доке
-Minimal	Минимализм
 Mirror Windows notifications in the island	Дублировать уведомления Windows на острове
 Mobile hotspot	Мобильный хот-спот
 Mobile hotspot isn't available on this connection	Мобильный хот-спот недоступен для этого подключения
@@ -289,7 +277,6 @@ Muted	Без звука
 Muted apps	Заглушенные приложения
 NET	СЕТЬ
 Narrator	Экранный диктор
-Nature	Природа
 Nearby sharing	Обмен с устройствами поблизости
 Needs Office or LibreOffice (free)	Нужен Office или LibreOffice (бесплатно)
 Needs a password: opening Windows' Wi-Fi list	Нужен пароль: открываем список Wi-Fi Windows
@@ -300,7 +287,6 @@ Never	Никогда
 New note	Новая заметка
 New notifications drop down from the island	Новые уведомления выпадают из острова
 New notifications from your apps show up here	Здесь появляются новые уведомления от приложений
-New wallpaper every day	Новые обои каждый день
 Next to the original, which is unchanged	Рядом с оригиналом, который не изменяется
 Next: {}	Далее: {}
 Night light	Ночной свет
@@ -390,7 +376,6 @@ Paste on click	Вставлять по щелчку
 Pause notch	Приостановить вырез
 Paused	Пауза
 Permission wasn't given	Разрешение не получено
-Photos	Фотографии
 Pick an area or a window, from any app	Выберите область или окно в любом приложении
 Pin to taskbar	Закрепить на панели задач
 Pinned	Закреплённые
@@ -442,7 +427,6 @@ Screens	Экраны
 Screenshot	Снимок экрана
 Screenshot key	Клавиши снимка экрана
 Screenshot taken	Снимок экрана сделан
-Scroll over the dock to turn the volume	Прокрутите над доком, чтобы изменить громкость
 Search	Поиск
 Search key	Клавиши поиска
 Search on the dock	Поиск в доке
@@ -477,7 +461,6 @@ Song title on the closed island	Название песни на закрыто�
 Sound	Звук
 Sound on the dock	Звук в доке
 Sound output	Вывод звука
-Space	Космос
 Space between an island dock and the screen edge	Расстояние между доком-островом и краем экрана
 Speakers	Динамики
 Start	Пуск
@@ -524,7 +507,6 @@ The last ones show here	Здесь появятся последние сним�
 The link didn't answer: check the internet connection, or copy it again.	Ссылка не отвечает: проверьте подключение к Интернету или скопируйте ее снова.
 The notch already shows the time when nothing is playing	Вырез и так показывает время, когда ничего не играет
 The one playing	Активный плеер
-The picture service didn't answer	Сервис изображений не ответил
 The shelf is full	Полка заполнена
 The update couldn't be put in place. Nothing has changed.	Не удалось установить обновление. Ничего не изменилось.
 The weather service didn't answer	Сервис погоды не ответил
@@ -537,7 +519,6 @@ Themes without an accent of their own use it, and follow when it changes	Тем�
 Then go to another folder or app and drag them out again	Затем перейдите в другую папку или приложение и перетащите их туда
 There is no room for the pictures	Недостаточно места для изображений
 There is no room to work in	Не удалось создать временную папку
-There is no wallpaper of your own to go back to	Нет ваших собственных обоев, чтобы вернуться к ним
 These never pop up	Уведомления этих приложений не всплывают на острове
 Thin line	Тонкая линия
 Thin line thickness	Толщина тонкой линии
@@ -555,7 +536,6 @@ To drag out again anywhere	Чтобы потом перетащить куда �
 To {}  ·  {}%	В {}  ·  {}%
 Today	Сегодня
 Today {} to {}	Сегодня от {} до {}
-Today's	Обои дня
 Todo	Задачи
 Tomorrow	Завтра
 Tools	Инструменты
@@ -564,7 +544,6 @@ Touchpad	Сенсорная панель
 Town or city	Город или населенный пункт
 Tray icons	Значки в трее
 Troubleshoot	Устранение неполадок
-Try again	Повторить
 Try another word, or another tab	Попробуйте другое слово или другую вкладку
 Turn auto-hide off	Выключить автоскрытие
 Turn auto-hide on	Включить автоскрытие
@@ -593,11 +572,8 @@ Voice access	Голосовой доступ
 Volume	Громкость
 Volume mixer	Микшер громкости
 Volume per app	Громкость приложений
-Volume with the wheel	Громкость колёсиком
 Volume, Wi-Fi and more in one click	Громкость, Wi-Fi и другое в один щелчок
 Wait for this one first	Сначала дождитесь завершения этого
-Wallpaper	Обои
-Wallpapers	Обои
 Weather	Погода
 What drops down from the island	Что выпадает из острова
 What the closed island shows	Что показывает закрытый остров
@@ -630,7 +606,6 @@ Windows couldn't list Wi-Fi networks	Windows не удалось получит�
 Windows couldn't switch the display mode	Windows не удалось переключить режим отображения
 Windows didn't allow it just now	Windows сейчас не разрешила это
 Windows didn't change the mobile hotspot	Windows не изменила мобильный хот-спот
-Windows didn't take the picture	Windows не приняла изображение
 Windows didn't turn {} on	Не удалось включить: {}
 Windows go under the dock	Окна заходят под док
 Windows has no support for this file's format	Windows не поддерживает формат этого файла
@@ -656,7 +631,6 @@ You're all caught up	Новых уведомлений нет
 Your calendars	Ваши календари
 Your info	Ваши данные
 Your {} minute timer	Таймер на {} мин
-Yours	Ваши
 admin	админ
 min	мин
 not on this PC yet	пока нет на этом компьютере

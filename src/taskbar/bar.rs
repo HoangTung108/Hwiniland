@@ -254,6 +254,10 @@ pub struct Bar {
     pub hits: Vec<(RectF, BarHit)>,
     /// The icons' growth under the pointer.
     pub lens: Lens,
+    pub lens_target: f32,
+    pub launch_pulse: Option<(usize, std::time::Instant)>,
+    pub lens_frame: Option<std::time::Instant>,
+    pub lens_dirty: bool,
     /// What was last drawn, to draw again as the icons grow.
     scene: Option<BarScene>,
     /// The part the highlight is on, to keep it there as the parts move.
@@ -431,6 +435,10 @@ impl Bar {
             hits: Vec::new(),
             hovered: None,
             lens: Lens::default(),
+            lens_target: 0.0,
+            launch_pulse: None,
+            lens_frame: None,
+            lens_dirty: false,
             scene: None,
             area,
             appbar: None,
@@ -599,6 +607,7 @@ impl Bar {
     /// Off to where `hiding` says, coming from `was`.
     pub fn put_away(&mut self, was: Place) -> Result<()> {
         self.lens = Lens::default();
+        self.launch_pulse = None;
         if let Some(rest) = self.rest.filter(|r| self.dock.is_some_and(|d| d != *r)) {
             self.jump_to(rest)?;
         }
@@ -753,7 +762,7 @@ impl Bar {
             w: dock.width() as f32 / s - 2.0 * dx,
             h: dock.height() as f32 / s - 2.0 * dy,
         };
-        let look = Look { theme, side: self.side, lens: self.lens, hair: 1.0 / s, icons: self.icons, radius: self.radius_dip() };
+        let look = Look { theme, side: self.side, lens: self.lens, hair: 1.0 / s, icons: self.icons, radius: self.radius_dip(), pulse: self.launch_pulse.map(|(i, t)| (i, (t.elapsed().as_secs_f32() / 0.32).min(1.0))) };
         let res = draw_on(self.visual.content_surface(), &dev.dwrite, text, theme, s, |p| paint(p, &self.parts, body, scene, &look));
         if let Err(e) = res {
             log::debug(&format!("taskbar draw failed: {e}"));
@@ -944,6 +953,7 @@ struct Look<'a> {
     icons: f32,
     /// Its corners (DIP): square while it lies flat.
     radius: f32,
+    pulse: Option<(usize, f32)>,
 }
 
 impl Look<'_> {
@@ -966,8 +976,9 @@ fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look
     if let Some(cell) = parts.search {
         p.icon(GLYPH_SEARCH, cell, SEARCH_ICON * look.zoom(cell), theme.text);
     }
-    for (cell, t) in parts.tasks.iter().zip(&scene.tasks) {
-        task(p, *cell, t, scene.accent, look);
+    for (i, (cell, t)) in parts.tasks.iter().zip(&scene.tasks).enumerate() {
+        let lift = look.pulse.filter(|(index, _)| *index == i).map_or(0.0, |(_, t)| 4.0 * (std::f32::consts::PI * t).sin().powi(2));
+        task(p, *cell, t, scene.accent, look, lift);
     }
     if let Some(more) = parts.more {
         p.icon(GLYPH_MORE, more, ICON * 0.75 * look.icons, theme.text);
@@ -1034,7 +1045,7 @@ fn desktop_mark(cell: RectF, side: Side) -> RectF {
 
 /// One app's button: its background when in front or flashing, its icon
 /// (or a plain app glyph), and the running pill.
-fn task(p: &mut Painter, cell: RectF, t: &TaskCell, accent: Rgba, look: &Look) {
+fn task(p: &mut Painter, cell: RectF, t: &TaskCell, accent: Rgba, look: &Look, lift: f32) {
     let (theme, side) = (look.theme, look.side);
     let back = if t.flashing {
         Some(Rgba(accent.0, accent.1, accent.2, FLASH_ALPHA))
@@ -1047,10 +1058,11 @@ fn task(p: &mut Painter, cell: RectF, t: &TaskCell, accent: Rgba, look: &Look) {
     if let Some(c) = back {
         p.round_rect(highlight_rect(cell, side, zoom), HIGHLIGHT_RADIUS * zoom, c);
     }
-    let icon = centred(cell, ICON * zoom);
+    let mut icon = centred(cell, ICON * zoom);
+    match side { Side::Bottom => icon.y -= lift, Side::Top => icon.y += lift, Side::Left => icon.x += lift, Side::Right => icon.x -= lift }
     match (&t.icon, &t.large) {
         (_, Some(large)) if zoom >= ZOOM_MIN => p.scaled_image(large, icon),
-        (Some(bmp), _) => p.crisp_image(bmp, icon),
+        (Some(bmp), _) => p.scaled_image(bmp, icon),
         (None, _) => p.icon(GLYPH_APP, icon, ICON * 0.8 * zoom, theme.subtext),
     }
     if let Some(n) = &t.badge {
@@ -1538,7 +1550,7 @@ mod tests {
                 desktop: true,
                 desktop_line: true,
             };
-            let look = Look { theme: &theme, side: Side::Bottom, lens, hair: 0.5, icons: 1.0, radius: DOCK_RADIUS };
+            let look = Look { theme: &theme, side: Side::Bottom, lens, hair: 0.5, icons: 1.0, radius: DOCK_RADIUS, pulse: None };
             paint(p, &parts, RectF { x: 0.0, y: h - thick, w, h: thick }, &scene, &look);
         });
     }

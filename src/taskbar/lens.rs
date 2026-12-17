@@ -53,9 +53,14 @@ impl Lens {
 
     /// The next frame; `None` when the effect is fully in or out. A `pace`
     /// over 1 takes longer (see `BarSpeed`).
+    #[cfg(test)]
     pub fn step(self, pace: f32) -> Option<Lens> {
+        self.step_elapsed(pace, FRAME_MS as f32)
+    }
+
+    pub fn step_elapsed(self, pace: f32, elapsed_ms: f32) -> Option<Lens> {
         let to = if self.on { 1.0 } else { 0.0 };
-        let by = STEP / pace.max(0.1);
+        let by = STEP * (elapsed_ms.clamp(0.0, 50.0) / FRAME_MS as f32) / pace.max(0.1);
         let strength = if self.on { (self.strength + by).min(1.0) } else { (self.strength - by).max(0.0) };
         (self.strength != to).then_some(Lens { strength, ..self })
     }

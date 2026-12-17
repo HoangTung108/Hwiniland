@@ -20,7 +20,6 @@ Allow it in Windows Settings › Privacy & security › Notifications	Permítelo
 Alt+Space	Alt+Espacio
 Always	Siempre
 Animation speed	Velocidad de animación
-Anime	Anime
 App	Aplicación
 Appearance	Apariencia
 Apps listed in the Task Manager tab	Aplicaciones de la pestaña Administrador de tareas
@@ -55,21 +54,19 @@ Cancel	Cancelar
 Caps Lock	Bloq Mayús
 Cast	Transmitir
 Change	Cambiar
-Changing…	Cambiando…
 Check for updates	Buscar actualizaciones
 Checking the link…	Comprobando el vínculo…
 Choose files	Elegir archivos
-City	Ciudad
 Clear	Borrar
 Clear all	Borrar todo
 Clear all?	¿Borrar todo?
 Clear sky	Despejado
 Clear unpinned?	¿Borrar no anclados?
 Clear?	¿Borrar?
+Click to open Quick Controls on the island	Click to open Quick Controls on the island
 Clicking an item also pastes it where you were typing	Al hacer clic en un elemento, también se pega donde escribías
 Clipboard	Portapapeles
 Clipboard history	Historial del portapapeles
-Clipboard history, screenshots and wallpapers	Historial del portapapeles, capturas de pantalla y fondos de pantalla
 Clipboard settings	Configuración del portapapeles
 Clock	Reloj
 Clock on the dock	Reloj en el dock
@@ -100,15 +97,11 @@ Copy the ICS link, then press Paste link.	Copia el vínculo ICS y pulsa Pegar v�
 Copy the link, then press Paste link.	Copia el vínculo y pulsa Pegar vínculo.
 Copy “Secret address in iCal format”, then press Paste link.	Copia “Dirección secreta en formato iCal” y pulsa Pegar vínculo.
 Couldn't be opened	No se pudo abrir
-Couldn't keep a copy of your own wallpaper, so nothing was changed	No se pudo guardar una copia de tu fondo de pantalla, así que no se cambió nada
-Couldn't save the picture	No se pudo guardar la imagen
-Couldn't save the picture: {}	No se pudo guardar la imagen: {}
 Counts an app's new notifications on its icon	Muestra en el icono las notificaciones nuevas de cada aplicación
 Ctrl+Print Screen	Ctrl+Impr Pant
 Ctrl+Shift+S	Ctrl+Mayús+S
 Ctrl+Space	Ctrl+Espacio
 DISK	DISCO
-Daily	Diario
 Data & about	Datos e información
 Data folder	Carpeta de datos
 Data usage	Uso de datos
@@ -162,7 +155,6 @@ Forest	Bosque
 Found 1 event in {} ✓	1 evento encontrado en {} ✓
 Found {} events in {} ✓	{} eventos encontrados en {} ✓
 Frequent	Frecuentes
-From the section you switch "Daily" on for in the Wallpapers tab	De la sección en la que activas "Diario" en la pestaña Fondos de pantalla
 Full over maximised windows	Completo sobre ventanas maximizadas
 Full width	Ancho completo
 GPU	GPU
@@ -172,8 +164,6 @@ Gap from edge	Margen del borde
 Gap from top	Margen superior
 General	General
 Get LibreOffice	Obtener LibreOffice
-Getting today's pictures…	Obteniendo las imágenes de hoy…
-Ghibli	Ghibli
 GitHub couldn't be asked	No se pudo consultar GitHub
 Glass	Cristal
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook o Todoist, con su vínculo secreto
@@ -224,7 +214,6 @@ It is in {}	Está en {}
 It starts with Windows, for this account only.	Se inicia con Windows, solo en esta cuenta.
 It stays on your PC. Off in Settings, Tabs.	Los datos se guardan en tu PC. Desactiva el registro en Configuración › Pestañas.
 Items to keep	Elementos que guardar
-Its level; a click opens the volume, the wheel over it turns it	Muestra el volumen; un clic lo abre y la rueda encima lo cambia
 Its settings and history are gone too.	Su configuración y su historial también se han eliminado.
 Its settings are kept for the next time.	Su configuración se guarda para la próxima vez.
 Keep on the shelf	Dejar en el estante
@@ -268,7 +257,6 @@ Microphone in use	Micrófono en uso
 Microphone is muted	El micrófono está silenciado
 Microphone mute	Micrófono silenciado
 Microphone on the dock	Micrófono en el dock
-Minimal	Minimalista
 Mirror Windows notifications in the island	Reflejar las notificaciones de Windows en la isla
 Mobile hotspot	Punto de acceso móvil
 Mobile hotspot isn't available on this connection	El punto de acceso móvil no está disponible en esta conexión
@@ -289,7 +277,6 @@ Muted	Silenciado
 Muted apps	Aplicaciones silenciadas
 NET	RED
 Narrator	Narrador
-Nature	Naturaleza
 Nearby sharing	Uso compartido en proximidad
 Needs Office or LibreOffice (free)	Necesita Office o LibreOffice (gratis)
 Needs a password: opening Windows' Wi-Fi list	Requiere contraseña: abriendo la lista Wi-Fi de Windows
@@ -300,7 +287,6 @@ Never	Nunca
 New note	Nueva nota
 New notifications drop down from the island	Las notificaciones nuevas bajan desde la isla
 New notifications from your apps show up here	Las notificaciones nuevas de tus aplicaciones aparecen aquí
-New wallpaper every day	Fondo de pantalla nuevo cada día
 Next to the original, which is unchanged	Junto al original, que no cambia
 Next: {}	Próximo: {}
 Night light	Luz nocturna
@@ -390,7 +376,6 @@ Paste on click	Pegar al hacer clic
 Pause notch	Pausar muesca
 Paused	En pausa
 Permission wasn't given	No se concedió el permiso
-Photos	Fotos
 Pick an area or a window, from any app	Elige un área o una ventana, desde cualquier aplicación
 Pin to taskbar	Anclar a la barra de tareas
 Pinned	Anclados
@@ -442,7 +427,6 @@ Screens	Pantallas
 Screenshot	Captura de pantalla
 Screenshot key	Tecla de captura
 Screenshot taken	Captura realizada
-Scroll over the dock to turn the volume	Desplázate sobre el dock para cambiar el volumen
 Search	Buscar
 Search key	Tecla de búsqueda
 Search on the dock	Búsqueda en el dock
@@ -477,7 +461,6 @@ Song title on the closed island	Título de la canción en la isla cerrada
 Sound	Sonido
 Sound on the dock	Sonido en el dock
 Sound output	Salida de sonido
-Space	Espacio
 Space between an island dock and the screen edge	Espacio entre un dock en isla y el borde de la pantalla
 Speakers	Altavoces
 Start	Inicio
@@ -524,7 +507,6 @@ The last ones show here	Aquí verás tus capturas recientes
 The link didn't answer: check the internet connection, or copy it again.	El vínculo no respondió: comprueba la conexión a Internet o vuelve a copiarlo.
 The notch already shows the time when nothing is playing	La muesca ya muestra la hora cuando no suena nada
 The one playing	En reproducción
-The picture service didn't answer	El servicio de imágenes no respondió
 The shelf is full	El estante está lleno
 The update couldn't be put in place. Nothing has changed.	No se pudo aplicar la actualización. No ha cambiado nada.
 The weather service didn't answer	El servicio del tiempo no respondió
@@ -537,7 +519,6 @@ Themes without an accent of their own use it, and follow when it changes	Los tem
 Then go to another folder or app and drag them out again	Luego ve a otra carpeta o aplicación y arrástralos fuera
 There is no room for the pictures	No hay espacio para las imágenes
 There is no room to work in	No se pudo crear la carpeta temporal
-There is no wallpaper of your own to go back to	No hay ningún fondo de pantalla tuyo al que volver
 These never pop up	Las notificaciones de estas apps no se despliegan en la isla
 Thin line	Línea fina
 Thin line thickness	Grosor de la línea fina
@@ -555,7 +536,6 @@ To drag out again anywhere	Para arrastrar de nuevo a cualquier sitio
 To {}  ·  {}%	A {}  ·  {}%
 Today	Hoy
 Today {} to {}	Hoy de {} a {}
-Today's	De hoy
 Todo	Tareas
 Tomorrow	Mañana
 Tools	Herramientas
@@ -564,7 +544,6 @@ Touchpad	Panel táctil
 Town or city	Pueblo o ciudad
 Tray icons	Iconos de bandeja
 Troubleshoot	Solucionar problemas
-Try again	Reintentar
 Try another word, or another tab	Prueba otra palabra u otra pestaña
 Turn auto-hide off	Desactivar ocultación automática
 Turn auto-hide on	Activar ocultación automática
@@ -593,11 +572,8 @@ Voice access	Acceso por voz
 Volume	Volumen
 Volume mixer	Mezclador de volumen
 Volume per app	Volumen por aplicación
-Volume with the wheel	Volumen con la rueda
 Volume, Wi-Fi and more in one click	Volumen, Wi-Fi y más en un clic
 Wait for this one first	Espera a que termine este
-Wallpaper	Fondo de pantalla
-Wallpapers	Fondos de pantalla
 Weather	Tiempo
 What drops down from the island	Lo que baja desde la isla
 What the closed island shows	Lo que muestra la isla cerrada
@@ -630,7 +606,6 @@ Windows couldn't list Wi-Fi networks	Windows no pudo mostrar las redes Wi-Fi
 Windows couldn't switch the display mode	Windows no pudo cambiar el modo de pantalla
 Windows didn't allow it just now	Windows no lo permitió ahora
 Windows didn't change the mobile hotspot	Windows no cambió el punto de acceso móvil
-Windows didn't take the picture	Windows no aceptó la imagen
 Windows didn't turn {} on	Windows no activó {}
 Windows go under the dock	Las ventanas pasan bajo el dock
 Windows has no support for this file's format	Windows no admite el formato de este archivo
@@ -656,7 +631,6 @@ You're all caught up	Estás al día
 Your calendars	Tus calendarios
 Your info	Tu información
 Your {} minute timer	Tu temporizador de {} minutos
-Yours	Tuyo
 admin	admin
 min	min
 not on this PC yet	aún no está en este PC

@@ -385,8 +385,8 @@ impl Host {
         let mut out = Vec::with_capacity(groups.len());
         for g in &groups {
             let sources = self.icon_sources(g);
-            let icon = self.icons.get(&self.dev, &g.key, &sources, px);
-            let large = if self.cfg.zoom { self.icons.get_zoom(&self.dev, &g.key, &sources, px, large_px) } else { None };
+            let icon = self.icons.get(&self.dev, &g.key, &sources, if self.cfg.zoom { large_px } else { px });
+            let large = if self.cfg.zoom { icon.clone() } else { None };
             let unread = if self.cfg.badges { self.badges.count(&self.app_ids(g)) } else { 0 };
             out.push(TaskCell {
                 icon,
@@ -542,7 +542,7 @@ impl Host {
     pub(super) fn click_task(&mut self, i: usize, g: usize, anchor: Option<RectI>) {
         let Some(group) = self.bar_groups(i).get(g).cloned() else { return };
         match click_action(&group, self.tasks.active(), winwatch::is_minimised) {
-            TaskClick::Launch => self.launch_group(&group),
+            TaskClick::Launch => { self.pulse_launch(i, g); self.launch_group(&group); },
             TaskClick::Activate(h) => winwatch::activate(h),
             TaskClick::Minimize(h) => winwatch::minimize(h),
             TaskClick::Choose => {
@@ -558,20 +558,18 @@ impl Host {
 
     /// Opens the app (a new window when it's running).
     pub(super) fn launch_group(&self, g: &Group) {
-        // A window that says how it's reopened (a browser: in its profile).
-        if let Some((l, _)) = self.own_relaunch(g).and_then(relaunch::of_window)
-            && relaunch::open(&l)
-        {
-            return;
-        }
-        let Some(e) = self.launch_entry(g) else { return };
-        if !pins::launch(&e)
-            && let Some(w) = self.first_window(g)
-            && !w.exe.is_empty()
-            && w.exe != e
-        {
-            pins::launch(&w.exe);
-        }
+        let relaunch = self.own_relaunch(g).and_then(relaunch::of_window).map(|(l, _)| l);
+        let entry = self.launch_entry(g);
+        let fallback = self.first_window(g).map(|w| w.exe.clone());
+        let _ = std::thread::Builder::new().name("dock-launch".into()).spawn(move || {
+            use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED};
+            if unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }.is_err() { return; }
+            let opened = relaunch.as_ref().is_some_and(relaunch::open)
+                || entry.as_deref().is_some_and(pins::launch)
+                || fallback.as_deref().filter(|p| !p.is_empty() && Some(*p) != entry.as_deref()).is_some_and(pins::launch);
+            if !opened { crate::log::debug("taskbar: all launch methods failed"); }
+            unsafe { CoUninitialize(); }
+        });
     }
 
     /// Right click on app `g`: Jump List (if any), launch new window, pin or

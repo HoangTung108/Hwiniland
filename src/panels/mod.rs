@@ -17,7 +17,6 @@ pub enum PanelId {
     Todo,
     Notes,
     Widgets,
-    Wallpapers,
     Search,
     Tools,
     Shelf,
@@ -36,7 +35,6 @@ impl PanelId {
             PanelId::Todo => "todo",
             PanelId::Notes => "notes",
             PanelId::Widgets => "widgets",
-            PanelId::Wallpapers => "wallpapers",
             PanelId::Search => "search",
             PanelId::Tools => "tools",
             PanelId::Shelf => "shelf",
@@ -55,7 +53,6 @@ impl PanelId {
             "todo" => Some(PanelId::Todo),
             "notes" => Some(PanelId::Notes),
             "widgets" => Some(PanelId::Widgets),
-            "wallpapers" => Some(PanelId::Wallpapers),
             "search" => Some(PanelId::Search),
             "tools" => Some(PanelId::Tools),
             "shelf" => Some(PanelId::Shelf),
@@ -76,7 +73,6 @@ impl PanelId {
             PanelId::Todo => k!("Todo"),
             PanelId::Notes => k!("Notes"),
             PanelId::Widgets => k!("Widgets"),
-            PanelId::Wallpapers => k!("Wallpapers"),
             PanelId::Search => k!("Search"),
             PanelId::Tools => k!("Tools"),
             PanelId::Shelf => k!("File shelf"),
@@ -96,7 +92,6 @@ impl PanelId {
             PanelId::Todo => '\u{E73A}',
             PanelId::Notes => '\u{E70B}',
             PanelId::Widgets => '\u{ECA5}',
-            PanelId::Wallpapers => '\u{E91B}',
             PanelId::Search => '\u{E721}',
             PanelId::Tools => '\u{E90F}',
             PanelId::Shelf => '\u{E7B8}',
@@ -220,6 +215,7 @@ pub trait Panel {
     fn countdown(&self) -> Option<String> {
         None
     }
+    fn activity_progress(&self) -> Option<f32> { None }
     /// Something live to show on the closed island (music playing).
     fn live(&self) -> Option<Live> {
         None
