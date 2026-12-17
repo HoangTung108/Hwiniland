@@ -209,14 +209,14 @@ impl WidgetsPanel {
 
     fn draw_report(&self, p: &mut Painter, r: RectF, w: &Report, theme: &Theme, hits: &mut Vec<HitRegion>) {
         let head = RectF { h: 18.0, w: r.w - 22.0, ..r };
-        p.text(&w.place, head, &style(12.5, 600, theme.text));
+        p.text(&w.place, head, &style(13.5, 600, theme.text));
         let edit = RectF { x: r.x + r.w - 20.0, y: r.y - 2.0, w: 22.0, h: 22.0 };
         p.icon(GLYPH_EDIT, edit, 11.0, theme.subtext);
         hits.push(HitRegion { rect: edit, action: Action::Widget(WidgetAction::EditPlace), drag: false });
 
         let f = weather::fahrenheit(self.units, &w.country);
         let temp = RectF { y: r.y + 19.0, w: r.w - 62.0, h: 50.0, ..r };
-        p.text(&degrees_unit(w.now, f), temp, &style(38.0, 600, theme.text));
+        p.text(&degrees_unit(w.now, f), temp, &style(34.0, 600, theme.text));
         hits.push(HitRegion { rect: temp, action: Action::Widget(WidgetAction::SwitchUnit), drag: false });
         sky::draw(p, RectF { x: r.x + r.w - 58.0, y: r.y + 18.0, w: 58.0, h: 58.0 }, w.sky, w.is_day);
         let words = trf("{}, feels like {}", &[&tr(w.words), &degrees(w.feels, f)]);
@@ -266,7 +266,7 @@ impl WidgetsPanel {
         let inner = r.inset(PAD);
         let head = RectF { h: 18.0, ..inner };
         let right = TextStyle { align: Align::Right, ..style(11.0, 400, theme.subtext) };
-        p.text(tr("Drives"), head, &style(12.5, 600, theme.text));
+        p.text(tr("Drives"), head, &style(13.5, 600, theme.text));
         let inner = RectF { y: inner.y + DRIVES_HEAD, h: inner.h - DRIVES_HEAD, ..inner };
         let cells = drives::cells(self.drives.len(), inner);
         let left_out = self.drives.len() - cells.len();

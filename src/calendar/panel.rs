@@ -16,15 +16,16 @@ use crate::events::{AppEvent, EventSender};
 use crate::layout::RectF;
 use crate::panels::{Ctx, Panel, PanelId, StripIndicator};
 use crate::popups::PopupKind;
-use crate::taskbar::clock::{clock_text, time_of};
+use crate::taskbar::clock::{compact_status, time_of};
 use crate::ui::field::Field;
 use crate::ui::glide::Request;
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 /// The day's column, and the space between it and the month (DIP).
+#[cfg(test)]
 const DAY_W: f32 = 196.0;
-const GAP: f32 = 18.0;
+const GAP: f32 = 14.0;
 const HEAD_H: f32 = 26.0;
 const NAMES_H: f32 = 18.0;
 const BUTTON: f32 = 26.0;
@@ -172,7 +173,7 @@ impl CalendarPanel {
         let side = RectF { x: r.x + nw + 10.0, w: r.w - nw - 10.0, ..r };
         p.text(&d.text("dddd"), RectF { h: 20.0, ..side }, &line(14.5, 600, theme.accent));
         p.text(&format!("{}  ·  {}", distance(d, today), trf("W{}", &[&d.week()])), RectF { y: r.y + 19.0, h: 17.0, ..side }, &line(12.0, 400, theme.subtext));
-        p.text(&clock_text().0, RectF { y: r.y + 35.0, h: 19.0, ..side }, &line(13.5, 600, theme.text));
+        p.text(&compact_status().0, RectF { y: r.y + 35.0, h: 19.0, ..side }, &line(13.5, 600, theme.text));
     }
 
     fn draw_reminders(&mut self, p: &mut Painter, r: RectF, hits: &mut Vec<HitRegion>) {
@@ -238,7 +239,7 @@ impl CalendarPanel {
 
     fn draw_head(&self, p: &mut Painter, r: RectF, today: Day, hits: &mut Vec<HitRegion>) {
         let theme = p.theme.clone();
-        let title = TextStyle { size: 14.0, weight: 600, color: theme.text, ..TextStyle::default() };
+        let title = TextStyle { size: 16.0, weight: 600, color: theme.text, ..TextStyle::default() };
         p.text(&self.month.first().text("MMMM yyyy"), RectF { x: r.x + 12.0, w: r.w - 150.0, ..r }, &title);
         let on = RectF { x: r.x + r.w - BUTTON, w: BUTTON, ..r };
         let back = RectF { x: on.x - BUTTON, ..on };
@@ -298,16 +299,18 @@ impl CalendarPanel {
         let (cw, ch) = (grid.w / 7.0, grid.h / 6.0);
         for (i, d) in days.iter().enumerate() {
             let cell = RectF { x: grid.x + (i % 7) as f32 * cw, y: grid.y + dy + (i / 7) as f32 * ch, w: cw, h: ch };
-            let mark = RectF { x: cell.x + (cw - MARK) / 2.0, y: cell.y + (ch - MARK) / 2.0, w: MARK, h: MARK };
-            p.light_as(mark, MARK / 2.0);
+            let diameter = MARK.min(cw - 2.0).min(ch - 2.0).max(1.0);
+            let mark = RectF { x: cell.x + (cw - diameter) / 2.0, y: cell.y + (ch - diameter) / 2.0, w: diameter, h: diameter };
+            p.light_as(mark, diameter / 2.0);
             let ours = Month::of(*d) == month;
             let color = if *d == today {
-                p.round_rect(mark, MARK / 2.0, theme.accent);
-                on_accent(theme.accent)
+                let red = Rgba(0xD9, 0x39, 0x36, 0xFF);
+                p.round_rect(mark, diameter / 2.0, red);
+                on_accent(red)
             } else {
                 if *d == self.picked {
-                    p.round_rect(mark, 8.0, Rgba(theme.text.0, theme.text.1, theme.text.2, 0x24));
-                    p.round_rect_stroke(mark, 8.0, 1.0, theme.accent);
+                    p.round_rect(mark, diameter / 2.0, Rgba(theme.text.0, theme.text.1, theme.text.2, 0x24));
+                    p.round_rect_stroke(mark, diameter / 2.0, 1.0, theme.accent);
                 }
                 let dim = Rgba(theme.subtext.0, theme.subtext.1, theme.subtext.2, theme.subtext.3 / 2);
                 if ours { theme.text } else { dim }
@@ -315,12 +318,12 @@ impl CalendarPanel {
             let weight = if *d == today || *d == self.picked { 700 } else { 400 };
             let mine = self.reminders.on(*d).iter().any(|r| !r.said).then_some(theme.accent);
             let dots: Vec<Rgba> = mine.into_iter().chain(feeds::colours_on(*d)).take(MOST_DOTS).collect();
-            let dots: Vec<Rgba> = if *d == today { dots.iter().map(|_| on_accent(theme.accent)).collect() } else { dots };
+            let dots: Vec<Rgba> = if *d == today { dots.iter().map(|_| on_accent(Rgba(0xD9, 0x39, 0x36, 0xFF))).collect() } else { dots };
             for (k, c) in dots.iter().enumerate() {
                 let x = cell.x + cw / 2.0 + (k as f32 - (dots.len() as f32 - 1.0) / 2.0) * DOT_GAP;
-                p.circle(x, mark.y + MARK - 3.5, 1.8, *c);
+                p.circle(x, mark.y + diameter - 2.5, 1.8, *c);
             }
-            p.text(&d.day.to_string(), cell, &TextStyle { size: 12.0, weight, color, align: Align::Center, ..TextStyle::default() });
+            p.text(&d.day.to_string(), RectF { y: cell.y - if dots.is_empty() { 0.0 } else { 2.0 }, ..cell }, &TextStyle { size: 12.0, weight, color, align: Align::Center, ..TextStyle::default() });
             hits.push(HitRegion { rect: cell, action: Action::Cal(CalAction::Pick(*d)), drag: false });
         }
     }
@@ -476,7 +479,8 @@ impl Panel for CalendarPanel {
 
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
         let today = Day::today();
-        let left = RectF { w: DAY_W, ..area };
+        let day_w = (area.w * 0.36).clamp(140.0, 220.0).min((area.w - GAP - 140.0).max(1.0));
+        let left = RectF { w: day_w, ..area };
         self.day_area = left;
         self.draw_day(p, RectF { h: DAY_H, ..left }, today);
         let write = RectF { y: left.y + left.h - WRITE_H, h: WRITE_H, ..left };
@@ -491,7 +495,7 @@ impl Panel for CalendarPanel {
             None => self.draw_reminders(p, list, hits),
         }
         self.draw_write(p, write, hits);
-        let right = RectF { x: area.x + DAY_W + GAP, w: area.w - DAY_W - GAP, ..area };
+        let right = RectF { x: area.x + day_w + GAP, w: area.w - day_w - GAP, ..area };
         self.grid_h = (right.h - HEAD_H - 2.0 - NAMES_H).max(1.0);
         if let Some(at) = self.month_pos {
             self.month = month_from(at.round() as i32);

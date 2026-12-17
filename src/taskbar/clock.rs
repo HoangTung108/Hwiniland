@@ -54,7 +54,24 @@ fn date_text() -> String {
 /// A single local-time snapshot, with no redundant locale date formatting.
 pub fn compact_status() -> (String, String) {
     let t = unsafe { GetLocalTime() };
-    (format!("{:02}:{:02}", t.wHour, t.wMinute), format!("{:02}/{:02}/{:04}", t.wDay, t.wMonth, t.wYear))
+    let mut buf = [0u16; 64];
+    let n = unsafe { GetDateFormatEx(PCWSTR::null(), ENUM_DATE_FORMATS_FLAGS(0), Some(&t), w!("ddd d MMM"), Some(&mut buf), PCWSTR::null()) };
+    let date = if n > 0 { wide_to_string(&buf, n) } else { format!("{:02}/{:02}", t.wDay, t.wMonth) };
+    (format!("{:02}:{:02}", t.wHour, t.wMinute), date)
+}
+
+/// Localized weekday and date from the same clock snapshot.
+pub fn signature_status() -> (String, String, String) {
+    let t = unsafe { GetLocalTime() };
+    let format_date = |pattern: PCWSTR| {
+        let mut buf = [0u16; 64];
+        let n = unsafe { GetDateFormatEx(PCWSTR::null(), ENUM_DATE_FORMATS_FLAGS(0), Some(&t), pattern, Some(&mut buf), PCWSTR::null()) };
+        wide_to_string(&buf, n)
+    };
+    let weekday = format_date(w!("dddd"));
+    let date = format_date(w!("d MMM"));
+    (format!("{:02}:{:02}", t.wHour, t.wMinute), weekday,
+        if date.is_empty() { format!("{:02}/{:02}", t.wDay, t.wMonth) } else { date })
 }
 
 /// Today in short, with its weekday ("Mon 7 Dec").

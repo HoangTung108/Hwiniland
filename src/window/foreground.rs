@@ -72,12 +72,20 @@ pub fn screen_state(windows: &[AppWindow], screen: RectI) -> (bool, bool) {
     // any of it; that is "maximized", not "fullscreen". But a browser going
     // fullscreen from maximized can keep the flag: it has no frame and is
     // exactly the screen.
-    let fills = |w: &AppWindow| is_fullscreen(w.rect, screen, &w.class) && (!w.zoomed || (!w.framed && w.rect == screen));
+    let fills = |w: &AppWindow| is_fullscreen(w.rect, screen, &w.class) && (!w.zoomed || !w.framed);
     // What is behind the desktop can't be seen.
     let windows = windows.split(|w| is_desktop(&w.class)).next().unwrap_or_default();
     // A small always-on-top window floats over a video without ending it.
     let front = windows.iter().find(|w| !w.topmost || fills(w));
     (front.is_some_and(fills), windows.iter().any(|w| w.zoomed || fills(w) || snapped_under_island(w, screen)))
+}
+
+/// True when an app intersects the closed island's visible footprint.
+pub fn overlaps_island(windows: &[AppWindow], island: RectI) -> bool {
+    windows.iter().take_while(|w| !is_desktop(&w.class)).any(|w| {
+        w.rect.left < island.right && w.rect.right > island.left
+            && w.rect.top < island.bottom && w.rect.bottom > island.top
+    })
 }
 
 /// The app windows on the screen at `screen` that can matter to
@@ -110,6 +118,9 @@ pub fn app_windows(screen: RectI) -> Vec<AppWindow> {
             if walk.found.iter().any(|w| !w.topmost) && !zoomed && !snapped && !is_fullscreen(rect, walk.screen, "") {
                 return BOOL(1);
             }
+            let mut pid = 0u32;
+            GetWindowThreadProcessId(hwnd, Some(&mut pid));
+            if pid == std::process::id() { return BOOL(1); }
             let f = facts(hwnd);
             let desktop = is_desktop(&f.class) && is_fullscreen(rect, walk.screen, "");
             if desktop || counts_as_task(&f) {
@@ -241,6 +252,15 @@ mod tests {
     }
 
     #[test]
+    fn floating_windows_only_dodge_when_they_intersect_the_island() {
+        let island = RectI { left: 820, top: 0, right: 1100, bottom: 50 };
+        let overlapping = app(RectI { left: 700, top: 20, right: 1200, bottom: 800 }, false);
+        let below = app(RectI { top: 50, ..overlapping.rect }, false);
+        assert!(overlaps_island(&[overlapping], island));
+        assert!(!overlaps_island(&[below], island));
+    }
+
+    #[test]
     fn windows_snapped_side_by_side_under_the_island_count_as_maximised() {
         // Two halves (with Windows' invisible borders) both reach the top
         // middle, where the island is (#56).
@@ -284,6 +304,12 @@ mod tests {
     #[test]
     fn a_frameless_maximised_window_covering_the_screen_is_fullscreen() {
         let video = AppWindow { framed: false, ..app(SCREEN, true) };
+        assert_eq!(screen_state(&[video], SCREEN), (true, true));
+    }
+
+    #[test]
+    fn a_borderless_fullscreen_with_overscan_is_fullscreen() {
+        let video = AppWindow { framed: false, ..app(RectI { left: -2, top: -2, right: 1922, bottom: 1082 }, true) };
         assert_eq!(screen_state(&[video], SCREEN), (true, true));
     }
 

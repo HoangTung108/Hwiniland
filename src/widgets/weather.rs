@@ -73,17 +73,9 @@ pub fn degrees_unit(celsius: f32, fahrenheit: bool) -> String {
     format!("{}{}", degrees(celsius, fahrenheit), if fahrenheit { 'F' } else { 'C' })
 }
 
-/// Where people read temperatures in °F.
-const FAHRENHEIT: [&str; 12] = ["US", "PR", "GU", "VI", "AS", "MP", "BS", "KY", "LR", "PW", "FM", "MH"];
-
-/// Whether to show °F: as chosen, or as they do in the place's country.
-/// (Windows' region says little: many keep it American elsewhere.)
-pub fn fahrenheit(unit: TempUnit, country: &str) -> bool {
-    match unit {
-        TempUnit::Celsius => false,
-        TempUnit::Fahrenheit => true,
-        TempUnit::Auto => FAHRENHEIT.contains(&country),
-    }
+/// Automatic mode uses Celsius consistently; explicit Fahrenheit remains available.
+pub fn fahrenheit(unit: TempUnit, _country: &str) -> bool {
+    unit == TempUnit::Fahrenheit
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -252,8 +244,8 @@ mod tests {
     }
 
     #[test]
-    fn the_unit_is_the_places_own_unless_chosen() {
-        assert!(!fahrenheit(TempUnit::Auto, "IN") && fahrenheit(TempUnit::Auto, "US") && !fahrenheit(TempUnit::Auto, ""));
+    fn automatic_units_are_celsius_unless_chosen() {
+        assert!(!fahrenheit(TempUnit::Auto, "IN") && !fahrenheit(TempUnit::Auto, "US") && !fahrenheit(TempUnit::Auto, ""));
         assert!(fahrenheit(TempUnit::Fahrenheit, "IN") && !fahrenheit(TempUnit::Celsius, "US"));
         assert_eq!((degrees_unit(19.4, false), degrees_unit(19.4, true)), ("19°C".into(), "67°F".into()));
     }

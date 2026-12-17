@@ -314,6 +314,10 @@ impl IslandVisual {
 
     pub fn set_theme(&mut self, t: &Theme) -> Result<()> {
         let c = &self.dev_compositor;
+        // Keep the island readable even on bright windows, without a new effect.
+        let mut dense = t.clone();
+        dense.tint.3 = dense.tint.3.max(245);
+        let t = &dense;
         if self.content_from_island {
             let tint: CompositionBrush = c.CreateColorBrushWithColor(color(t.tint))?.cast()?;
             self.backdrop.SetBrush(&tint)?;
@@ -359,7 +363,7 @@ impl IslandVisual {
     /// Fade only the background layers, leaving text and media untouched.
     pub fn set_mini_transparent(&mut self, transparent: bool, animate: bool) -> Result<()> {
         if self.mini_transparent == transparent { return Ok(()); }
-        let to = if transparent { 0.0 } else { 1.0 };
+        let to = if transparent { 0.99 } else { 1.0 };
         let ms = if animate { 150 } else { 1 };
         let property = HSTRING::from("Opacity");
         for v in [&self.backdrop, &self.tint] {

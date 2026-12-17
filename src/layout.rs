@@ -86,10 +86,10 @@ impl SizeClass {
 const LEVEL_SIZE: (f32, f32) = (230.0, 38.0);
 const POPUP_SIZE: (f32, f32) = (380.0, 60.0);
 /// The idle island's body, without shoulders.
-const IDLE_WIDTH: f32 = 244.0;
-const IDLE_HEIGHT: f32 = 32.0;
+const IDLE_WIDTH: f32 = 310.0;
+const IDLE_HEIGHT: f32 = 40.0;
 /// What the song's title and artist add to the closed island.
-const COMPACT_MAX_W: f32 = 288.0;
+const COMPACT_MAX_W: f32 = 350.0;
 /// Open and narrower than this, the tabs' contents would overlap.
 pub const OPEN_WIDTH_MIN: f32 = 520.0;
 /// How thin and thick the thin line may be (DIP).
@@ -100,9 +100,9 @@ pub const SLIM_H_MAX: f32 = 12.0;
 pub fn island_size_dip(cfg: &IslandCfg, size: SizeClass) -> (f32, f32) {
     match size {
         SizeClass::Slim => (cfg.slim_w, cfg.slim_h.clamp(SLIM_H_MIN, SLIM_H_MAX)),
-        SizeClass::Idle => ((IDLE_WIDTH + 2.0 * shoulder_dip(cfg, size)).max(cfg.collapsed_w).min(COMPACT_MAX_W), IDLE_HEIGHT.min(cfg.collapsed_h)),
+        SizeClass::Idle => ((IDLE_WIDTH + 2.0 * shoulder_dip(cfg, size)).max(cfg.collapsed_w).min(COMPACT_MAX_W), IDLE_HEIGHT),
         SizeClass::Collapsed => (cfg.collapsed_w, cfg.collapsed_h),
-        SizeClass::Music => (360.0_f32.max(island_size_dip(cfg, SizeClass::Idle).0), 44.0),
+        SizeClass::Music => (390.0_f32.max(island_size_dip(cfg, SizeClass::Idle).0), 64.0),
         SizeClass::Level | SizeClass::Popup => {
             let (w, h) = if size == SizeClass::Level { LEVEL_SIZE } else { POPUP_SIZE };
             ((w + 2.0 * shoulder_dip(cfg, size)).min(cfg.expanded_w), h)
@@ -247,10 +247,10 @@ mod tests {
     #[test]
     fn the_idle_island_reserves_room_for_status() {
         let floating = IslandCfg { shape: Shape::Floating, ..IslandCfg::default() };
-        assert_eq!(island_size_dip(&floating, SizeClass::Idle), (244.0, 32.0));
-        assert_eq!(island_size_dip(&IslandCfg::default(), SizeClass::Idle), (268.0, 32.0));
+        assert_eq!(island_size_dip(&floating, SizeClass::Idle), (310.0, 40.0));
+        assert_eq!(island_size_dip(&IslandCfg::default(), SizeClass::Idle), (334.0, 40.0));
         let small = IslandCfg { collapsed_w: 140.0, collapsed_h: 26.0, ..floating };
-        assert_eq!(island_size_dip(&small, SizeClass::Idle), (244.0, 26.0));
+        assert_eq!(island_size_dip(&small, SizeClass::Idle), (310.0, 40.0));
     }
 
     #[test]
@@ -285,9 +285,9 @@ mod tests {
     #[test]
     fn the_closed_island_with_a_song_title_is_wider_but_never_wider_than_open() {
         let cfg = IslandCfg::default();
-        assert_eq!(island_size_dip(&cfg, SizeClass::Music), (360.0, 44.0));
+        assert_eq!(island_size_dip(&cfg, SizeClass::Music), (390.0, 64.0));
         let narrow = IslandCfg { expanded_w: OPEN_WIDTH_MIN, collapsed_w: 500.0, ..cfg.clone() };
-        assert_eq!(island_size_dip(&narrow, SizeClass::Music).0, 360.0);
+        assert_eq!(island_size_dip(&narrow, SizeClass::Music).0, 390.0);
         assert_eq!(corner_radius(&cfg, SizeClass::Music, 1.0), corner_radius(&cfg, SizeClass::Collapsed, 1.0));
     }
 
@@ -304,9 +304,16 @@ mod tests {
     fn hanging_touches_top_on_secondary_monitor() {
         let m = RectI { left: -1920, top: -200, right: 0, bottom: 880 };
         let cfg = IslandCfg { shape: Shape::Hanging, ..Default::default() };
-        let r = island_rect(m, 1.0, &cfg, SizeClass::Expanded);
-        assert_eq!(r.top, -200);
-        assert_eq!(r.left, -1920 + (1920 - 560) / 2);
+        for scale in [1.0, 1.25, 1.5, 2.0] {
+            let r = island_rect(m, scale, &cfg, SizeClass::Expanded);
+            let w = (cfg.expanded_w.max(OPEN_WIDTH_MIN) * scale).round() as i32;
+            let h = (cfg.expanded_h * scale).round() as i32;
+            assert_eq!(r.top, m.top);
+            assert_eq!(r.width(), w);
+            assert_eq!(r.height(), h);
+            assert_eq!(r.left, m.left + (m.width() - w) / 2);
+            assert!((r.left + r.right - m.left - m.right).abs() <= 1);
+        }
     }
 
     #[test]

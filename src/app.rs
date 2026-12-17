@@ -143,6 +143,9 @@ pub struct App {
     monitor_count: usize,
     size: SizeClass,
     presence: Presence,
+    fullscreen_reveal: bool,
+    fullscreen_checked_at: u64,
+    fullscreen_left_at: Option<u64>,
     dwell: HoverDwell,
     /// Where the window currently is (physical px).
     window_rect: RectI,
@@ -314,10 +317,10 @@ fn draw_live_title(p: &mut Painter, area: RectF, l: &crate::panels::Live, theme:
 
 fn paint_marquee(p: &mut Painter, theme: &crate::config::Theme, state: &MiniMarquee) {
     let area = state.area;
-    let mid = area.y + area.h / 2.0;
+    let text_h = (area.h - if state.progress.is_some() { 5.0 } else { 0.0 }).max(0.0);
     let title = TextStyle { size: 12.0, weight: 600, color: theme.text, ..TextStyle::default() };
-    let row = if state.artist.is_empty() { RectF { y: mid - 8.0, h: 16.0, ..area } }
-        else { RectF { y: mid - 15.0, h: 15.0, ..area } };
+    let row = if state.artist.is_empty() { RectF { y: area.y, h: text_h, ..area } }
+        else { RectF { y: area.y, h: text_h * 0.55, ..area } };
     p.push_clip(area);
     if state.scrolling {
         p.push_clip(row);
@@ -330,7 +333,7 @@ fn paint_marquee(p: &mut Painter, theme: &crate::config::Theme, state: &MiniMarq
     } else { p.text(&state.title, row, &title); }
     if !state.artist.is_empty() {
         let artist = TextStyle { size: 11.0, color: theme.subtext, ..TextStyle::default() };
-        p.text(&state.artist, RectF { y: mid, h: 14.0, ..area }, &artist);
+        p.text(&state.artist, RectF { y: area.y + text_h * 0.55, h: text_h * 0.45, ..area }, &artist);
     }
     p.pop_clip();
 }
@@ -383,7 +386,7 @@ fn draw_indicator(p: &mut Painter, ind: &crate::panels::StripIndicator, slot: Re
 /// The closed island with nothing going on: the time, the day (or what is
 /// left of a running timer), and a dot for unread notifications.
 fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, dot: Option<crate::panels::StripIndicator>, countdown: Option<String>) {
-    let time = clock::clock_text().0;
+    let time = clock::compact_status().0;
     let soft_color = if countdown.is_some() { theme.accent } else { theme.subtext };
     let day = countdown.unwrap_or_else(clock::day_text);
     let bold = TextStyle { size: IDLE_TEXT, weight: 600, color: theme.text, ..TextStyle::default() };
@@ -412,29 +415,59 @@ fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, dot: Op
 /// How the closed clock fits in `w`: the text's scale, and whether the day
 /// still shows. `tw` and `dw` are the time's and day's widths at full size.
 fn draw_compact_info(p: &mut Painter, area: RectF, theme: &crate::config::Theme, countdown: Option<String>, weather: Option<&(String, crate::widgets::sky::Sky, bool)>) {
-    let (time, date) = clock::compact_status();
-    let mut style = TextStyle { size: 11.0, weight: 600, color: theme.text, ..TextStyle::default() };
-    let label = format!("{time} · {date}");
-    if let Some((t, _, _)) = weather {
-        let needed = p.text_width(&label, &style) + p.text_width(t, &style) + 30.0;
-        if needed > area.w { style.size = 9.0; }
+    let (time, weekday, date) = clock::signature_status();
+    let timer = countdown.is_some() && area.h >= 32.0;
+    let h = area.h - if timer { 12.0 } else { 0.0 };
+    let stacked = h >= 32.0;
+    let mut clock_style = TextStyle { size: if stacked { 22.0 } else { 17.0 }, weight: 600, color: theme.text, ..TextStyle::default() };
+    let mut date_style = TextStyle { size: if stacked { 13.0 } else { 12.0 }, weight: 400, color: theme.subtext, ..clock_style };
+    let mut temp_style = TextStyle { size: if stacked { 19.0 } else { 16.0 }, ..clock_style };
+    let date_line = format!("{weekday} {date}");
+    let gap = 9.0;
+    let icon = 18.0;
+    let measure = |p: &mut Painter, s: &str, st: &TextStyle| p.text_width(s, st).ceil() + 2.0;
+    let mut tw = measure(p, &time, &clock_style);
+    let mut dw = if stacked { measure(p, &weekday, &date_style).max(measure(p, &date, &date_style)) } else { measure(p, &date_line, &date_style) };
+    let mut ww = weather.map_or(0.0, |(t, _, _)| measure(p, t, &temp_style) + icon + 3.0);
+    let room = (area.w - 8.0).max(0.0);
+    if tw + dw + ww + gap * 2.0 > room {
+        clock_style.size = 16.0_f32.min(clock_style.size);
+        date_style.size = 11.0;
+        temp_style.size = 14.0;
+        tw = measure(p, &time, &clock_style);
+        dw = if stacked { measure(p, &weekday, &date_style).max(measure(p, &date, &date_style)) } else { measure(p, &date_line, &date_style) };
+        ww = weather.map_or(0.0, |(t, _, _)| measure(p, t, &temp_style) + icon + 3.0);
     }
-    let label_w = p.text_width(&label, &style).ceil() + 2.0;
-    let weather_w = weather.map_or(0.0, |(t, _, _)| p.text_width(t, &style).ceil() + 20.0);
-    let show_weather = weather_w > 0.0 && weather_w + 8.0 < area.w;
-    let label_w = if show_weather { label_w.min((area.w - weather_w - 8.0).max(0.0)) } else { label_w };
-    let total = label_w + if show_weather { weather_w + 8.0 } else { 0.0 };
+    let show_weather = ww > 0.0 && tw + ww + gap <= room;
+    let weather_width = if show_weather { ww + gap } else { 0.0 };
+    let short_date = tw + dw + gap + weather_width > room;
+    if short_date { dw = measure(p, &date, &date_style); }
+    if tw + dw + gap + weather_width > room { dw = 0.0; }
+    let total = tw + if dw > 0.0 { gap + dw } else { 0.0 } + weather_width;
     let x = area.x + ((area.w - total) / 2.0).max(0.0);
-    let y = area.y + if countdown.is_some() && area.h >= 30.0 { 0.0 } else { ((area.h - 16.0) / 2.0).max(0.0) };
+    let y = area.y;
     p.push_clip(area);
-    p.text(&label, RectF { x, y, w: label_w.min(area.w), h: 16.0 }, &style);
-    if let Some((t, sky, day)) = weather.filter(|_| show_weather) {
-        let wx = x + label_w + 8.0;
-        crate::widgets::sky::draw(p, RectF { x: wx, y, w: 15.0, h: 16.0 }, *sky, *day);
-        p.text(t, RectF { x: wx+17.0, y, w: weather_w-17.0, h: 16.0 }, &style);
+    p.text(&time, RectF { x, y, w: tw, h }, &clock_style);
+    let mut next = x + tw;
+    if dw > 0.0 {
+        let dx = next + gap;
+        let ink = theme.text;
+        p.round_rect(RectF { x: next + 3.0, y: y + h * 0.25, w: 1.0, h: h * 0.5 }, 0.5, crate::config::Rgba(ink.0, ink.1, ink.2, 48));
+        if stacked && !short_date {
+            p.text(&weekday, RectF { x: dx, y, w: dw, h: h / 2.0 }, &TextStyle { weight: 600, color: theme.text, ..date_style });
+            p.text(&date, RectF { x: dx, y: y + h / 2.0, w: dw, h: h / 2.0 }, &date_style);
+        } else {
+            p.text(if short_date { &date } else { &date_line }, RectF { x: dx, y, w: dw, h }, &date_style);
+        }
+        next += gap + dw;
     }
-    if let Some(t) = countdown.filter(|_| area.h >= 30.0) {
-        p.text(&t, RectF { x: area.x, y: area.y + area.h - 12.0, w: area.w, h: 12.0 }, &TextStyle { size: 9.0, color: theme.subtext, ..TextStyle::default() });
+    if let Some((t, sky, day)) = weather.filter(|_| show_weather) {
+        let wx = next + gap;
+        crate::widgets::sky::draw(p, RectF { x: wx, y: y + (h - icon) / 2.0, w: icon, h: icon }, *sky, *day);
+        p.text(t, RectF { x: wx + icon + 3.0, y, w: ww - icon - 3.0, h }, &temp_style);
+    }
+    if let Some(t) = countdown.filter(|_| timer) {
+        p.text(&t, RectF { x: area.x, y: area.y + area.h - 12.0, w: area.w, h: 12.0 }, &TextStyle { size: 10.0, color: theme.subtext, ..TextStyle::default() });
     }
     p.pop_clip();
 }
@@ -450,6 +483,12 @@ fn draw_activity_progress(p: &mut Painter, area: RectF, value: f32, color: crate
     let w = (area.w - 16.0).max(0.0);
     if w > 0.0 && area.h >= 12.0 {
         p.progress(RectF { x: area.x + 8.0, y: area.y + area.h - 4.0, w, h: 2.0 }, value, color);
+    }
+}
+
+fn draw_mini_music_progress(p: &mut Painter, area: RectF, value: f32) {
+    if area.w > 0.0 && area.h >= 12.0 {
+        p.music_progress(RectF { y: area.y + area.h - 4.0, h: 4.0, ..area }, value, true);
     }
 }
 
@@ -572,6 +611,9 @@ impl App {
             monitor_count: monitors::enumerate().len(),
             size: SizeClass::Collapsed,
             presence: Presence::Normal,
+            fullscreen_reveal: false,
+            fullscreen_checked_at: 0,
+            fullscreen_left_at: None,
             dwell: HoverDwell::default(),
             window_rect: RectI::default(),
             target_rect: RectI::default(),
@@ -984,6 +1026,7 @@ impl App {
     /// The screen less any bar along its top (#18).
     fn island_area(&self) -> RectI {
         let screen = self.monitor.rect;
+        if self.fullscreen_reveal { return screen; }
         let clear = (BAR_CLEAR_DIP * self.monitor.scale).round() as i32;
         crate::layout::island_space(screen, crate::monitors::work_area(screen), clear, self.cfg.current.island.reserve)
     }
@@ -991,7 +1034,7 @@ impl App {
     /// Has Windows keep the strip above the closed island free, or stop (#28).
     fn keep_room(&mut self) {
         let island = &self.cfg.current.island;
-        let want = (island.reserve && !self.paused).then(|| crate::layout::reserved_strip(self.monitor.rect, self.monitor.scale, island));
+        let want = (island.reserve && !self.paused && self.presence != Presence::Hidden && !self.fullscreen_reveal).then(|| crate::layout::reserved_strip(self.monitor.rect, self.monitor.scale, island));
         self.reserved = taskbar::appbar::apply(self.hwnd(), taskbar::geometry::Side::Top, self.reserved, want);
         if want.is_some() && self.reserved.is_none() {
             log::debug("island: Windows wouldn't keep room for it");
@@ -1049,6 +1092,7 @@ impl App {
         let sh = crate::layout::shoulder_dip(&self.cfg.current.island, self.size);
         let full = RectF { x: sh, y: 0.0, w: cw - 2.0 * sh, h: ch };
         let size = self.size;
+        let radius = corner_radius(&self.cfg.current.island, size, 1.0);
         let active = self.active;
         let marker = self.tab_slide.frame(Self::now_ms());
         let order: Vec<PanelId> = if size == SizeClass::Expanded { self.panels.iter().map(|p| p.id()).collect() } else { Vec::new() };
@@ -1070,6 +1114,7 @@ impl App {
         let now = marquee_now();
         if live.is_none() { self.mini_marquee = MiniMarquee::default(); }
         self.mini_marquee.scrolling = false;
+        self.mini_marquee.progress = None;
         self.mini_marquee.last_full = now;
         let marquee = &mut self.mini_marquee;
         let progress = self.panels.iter().find(|p| p.live_color().is_some()).and_then(|p| p.activity_progress()).or_else(|| if live.is_none() { self.panels.iter().find(|p| p.countdown().is_some()).and_then(|p| p.activity_progress()) } else { None });
@@ -1081,7 +1126,10 @@ impl App {
                 SizeClass::Expanded => {
                     p.keep_shapes();
                     // Keep tabs at the top so pointer, wheel and touch coordinates agree.
-                    draw_compact_info(p, RectF { y: full.y + full.h - 22.0, h: 22.0, ..full }, &theme, None, weather.as_ref());
+                    let footer = RectF { x: full.x + 12.0, y: full.y + full.h - 22.0, w: (full.w - 24.0).max(1.0), h: 20.0 };
+                    let ink = theme.text;
+                    p.round_rect(footer, 8.0, crate::config::Rgba(ink.0, ink.1, ink.2, 0x0C));
+                    draw_compact_info(p, footer, &theme, None, weather.as_ref());
                     let full = RectF { h: full.h - 22.0, ..full };
                     let area = draw_tabs(p, full, &order, order[active], marker, &mut hits);
                     if matches!(update::status(), Status::Ready(_)) {
@@ -1111,9 +1159,9 @@ impl App {
                 SizeClass::Collapsed | SizeClass::Music if live.is_some() => {
                     let dot = panels.iter().find(|p| p.id() == PanelId::Notifications).and_then(|p| p.strip_indicator());
                     let mark = dot.as_ref().map_or(0.0, |d| indicator_width(p, d, 12.0) + 4.0);
-                    draw_compact_info(p, RectF { h: 18.0, w: (full.w - mark).max(0.0), ..full }, &theme, None, weather.as_ref());
-                    if let Some(d) = dot { draw_indicator(p, &d, RectF { x: full.x + full.w - mark, w: mark, h: 18.0, ..full }, 9.0, d.color); }
-                    let full = RectF { y: full.y + 18.0, h: full.h - 18.0, ..full };
+                    draw_compact_info(p, RectF { h: 34.0, w: (full.w - mark).max(0.0), ..full }, &theme, None, weather.as_ref());
+                    if let Some(d) = dot { draw_indicator(p, &d, RectF { x: full.x + full.w - mark, w: mark, h: 34.0, ..full }, 9.0, d.color); }
+                    let full = RectF { y: full.y + 34.0, h: full.h - 34.0, ..full };
                     if let Some(l) = &live {
                         let r = RectF { x: full.x + LIVE_PAD, y: full.y + (full.h - LIVE_ART) / 2.0, w: LIVE_ART, h: LIVE_ART };
                         match &l.art {
@@ -1121,7 +1169,7 @@ impl App {
                             None => p.icon('\u{E8D6}', r, 13.0, l.color),
                         }
                         marquee.progress = progress;
-                        if let Some(v) = progress { draw_activity_progress(p, live_title_area(full), v, theme.accent); }
+                        if let Some(v) = progress { draw_mini_music_progress(p, live_title_area(full), v); }
                         draw_live_title(p, live_title_area(full), l, &theme, marquee, now);
 
                     }
@@ -1137,6 +1185,11 @@ impl App {
                         x += w;
                     }
                 }
+            }
+            if matches!(size, SizeClass::Expanded | SizeClass::Idle) {
+                let outline = if sh > 0.0 { RectF { y: -radius, h: full.h + radius, ..full } } else { full };
+                let ink = theme.text;
+                p.round_rect_stroke(outline, radius, 1.0, crate::config::Rgba(ink.0, ink.1, ink.2, 68));
             }
         });
         if let Err(e) = res {
@@ -1271,23 +1324,28 @@ impl App {
     /// Fast path: no panel traversal, hit testing, clock or weather work.
     fn tick_marquee(&mut self) {
         let now = marquee_now();
+        let progress = self.panels.iter().find(|p| p.live_color().is_some()).and_then(|p| p.activity_progress());
         let state = &mut self.mini_marquee;
-        if !state.scrolling || now.saturating_sub(state.last_full) >= 1000 {
+        if (!state.scrolling && state.progress.is_none()) || now.saturating_sub(state.last_full) >= 1000 {
             self.redraw();
             return;
         }
         let offset = marquee_offset(state.width, state.area.w, now.saturating_sub(state.started));
-        if (offset - state.last_offset).abs() < 0.01 { return; }
+        if state.progress.is_some() && progress.is_none() { self.redraw(); return; }
+        state.progress = progress;
+        if state.progress.is_none() && (offset - state.last_offset).abs() < 0.01 { return; }
         state.last_offset = offset;
         let theme = self.cfg.current.active_theme();
+        let region = if state.scrolling { state.area } else { RectF { y: state.area.y + state.area.h - 4.0, h: 4.0, ..state.area } };
         let result = draw_region(self.visual.content_surface(), &self.dev.dwrite, &self.text,
-            theme, self.monitor.scale, state.area, |p| {
-                if let Some(v) = state.progress { draw_activity_progress(p, state.area, v, theme.accent); }
-                paint_marquee(p, theme, state);
+            theme, self.monitor.scale, region, |p| {
+                if let Some(v) = state.progress { draw_mini_music_progress(p, state.area, v); }
+                if state.scrolling { paint_marquee(p, theme, state); }
             });
         if result.is_err() {
             // Fall back to a full refresh; retry no faster than the normal clock tick.
             state.scrolling = false;
+            state.progress = None;
             self.update_tick();
         }
     }
@@ -1298,6 +1356,10 @@ impl App {
 
     /// Use the panel rate again as soon as the tab marker settles.
     fn update_tick(&self) {
+        let music_visible = !self.paused && self.presence != Presence::Hidden && self.is_live()
+            && ((self.size == SizeClass::Expanded && self.panels[self.active].id() == PanelId::Music)
+                || (matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && self.mini_marquee.progress.is_some()));
+        if !music_visible { crate::ui::painter::reset_music_wave(); }
         let want = if !self.paused && self.presence != Presence::Hidden && self.size == SizeClass::Expanded {
             let panel = self.panels[self.active].tick_ms();
             if self.tab_slide.running() { Some(panel.unwrap_or(16).min(16)) } else { panel }
@@ -1313,7 +1375,7 @@ impl App {
             let activity = matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music) && (self.is_live() || self.panels.iter().any(|p| p.countdown().is_some()));
             if !self.paused && self.presence != Presence::Hidden && (self.shows_clock() || activity) {
                 let counting = activity || self.panels.iter().any(|p| p.countdown().is_some());
-                SetTimer(Some(self.hwnd()), TIMER_IDLE, if self.mini_marquee.scrolling && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) { 16 } else if counting { COUNTDOWN_MS } else { clock::delay_now() }, None);
+                SetTimer(Some(self.hwnd()), TIMER_IDLE, if self.mini_marquee.scrolling && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) { 16 } else if self.mini_marquee.progress.is_some() && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) { 33 } else if counting { COUNTDOWN_MS } else { clock::delay_now() }, None);
             } else {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_IDLE);
             }
@@ -1789,6 +1851,7 @@ impl App {
         }
         self.update_foreground_watch();
         self.tell_tabs();
+        self.fullscreen_reveal = false;
         self.presence = self.compute_presence();
         if self.size != SizeClass::Expanded {
             self.size = self.rest_size();
@@ -1801,6 +1864,10 @@ impl App {
 
     fn set_paused(&mut self, paused: bool) {
         self.paused = paused;
+        if paused && self.fullscreen_reveal {
+            self.fullscreen_reveal = false;
+            self.presence = self.compute_presence();
+        }
         self.keep_room();
         taskbar::set_paused(paused);
         if paused {
@@ -1809,6 +1876,7 @@ impl App {
             if self.size.is_popup() { self.close_popup(); }
             self.collapse();
         }
+        if !paused { self.on_foreground(); }
         self.apply_visibility();
         self.refresh_rest();
     }
@@ -1876,13 +1944,11 @@ impl App {
         let screen = self.monitor.rect;
         let windows = foreground::app_windows(screen);
         let (fullscreen, _) = foreground::screen_state(&windows, screen);
-        let footprint = island_rect(self.island_area(), self.monitor.scale, cfg, SizeClass::Music);
-        let overlap = foreground::overlaps_island(&windows, footprint);
-        presence(fullscreen, overlap, cfg)
+        presence(fullscreen, false, cfg)
     }
 
     fn on_foreground(&mut self) {
-        if self.cfg.current.general.follow == FollowMode::Auto && self.monitor_count > 1
+        if !self.fullscreen_reveal && self.cfg.current.general.follow == FollowMode::Auto && self.monitor_count > 1
             && self.size != SizeClass::Expanded && !self.size.is_popup() && !self.pressed_in
             && self.dragging.is_none() && self.bar_drag.is_none() && self.tab_drag.is_none()
         {
@@ -1896,12 +1962,20 @@ impl App {
                 }
             }
         }
-        let new = self.compute_presence();
+        self.fullscreen_checked_at = Self::now_ms();
+        let raw = self.compute_presence();
+        if raw != Presence::Hidden {
+            self.fullscreen_reveal = false;
+            self.fullscreen_left_at = None;
+        }
+        let new = if self.fullscreen_reveal { Presence::Normal } else { raw };
         if new == self.presence {
+            self.keep_room();
             return;
         }
         let was_hidden = self.presence == Presence::Hidden;
         self.presence = new;
+        self.keep_room();
         if self.popups.showing_notification() && self.size.is_popup() {
             overlay::set_click_through(self.hwnd(), new == Presence::Hidden);
             if new == Presence::Hidden { self.come_to_front(); }
@@ -1935,10 +2009,56 @@ impl App {
         if unsafe { GetCursorPos(&mut pt) }.is_err() {
             return;
         }
+        if self.paused { return; }
+        let now = Self::now_ms();
+        // Some borderless players change style without a foreground event.
+        // Reuse the cursor timer, but enumerate windows at most twice a second.
+        if self.cfg.current.island.hide_in_fullscreen && now.saturating_sub(self.fullscreen_checked_at) >= 500 {
+            self.fullscreen_checked_at = now;
+            let raw = self.compute_presence();
+            let expected = if self.fullscreen_reveal { Presence::Hidden } else { self.presence };
+            if raw != expected { self.on_foreground(); }
+        }
         if self.presence == Presence::Hidden {
-            // Hidden for a fullscreen app: only follow the cursor to a screen without one.
             self.follow_cursor();
+            if self.presence != Presence::Hidden || self.popups.showing_notification() { return; }
+            let screen = self.monitor.rect;
+            let mini = island_rect(screen, self.monitor.scale, &self.cfg.current.island, self.rest_size());
+            let edge = RectI { top: screen.top, bottom: screen.top + (8.0 * self.monitor.scale).ceil() as i32, ..mini };
+            if edge.contains(pt.x, pt.y) {
+                self.fullscreen_reveal = true;
+                self.fullscreen_left_at = None;
+                self.presence = Presence::Normal;
+                self.dwell = HoverDwell::default();
+                if let Err(e) = self.place(self.rest_size(), false) {
+                    log::debug(&format!("fullscreen reveal failed: {e}"));
+                    self.fullscreen_reveal = false;
+                    self.presence = Presence::Hidden;
+                    return;
+                }
+                self.redraw();
+                let _ = self.visual.set_content_opacity(1.0);
+                self.come_to_front();
+                self.apply_visibility();
+            }
             return;
+        }
+        if self.fullscreen_reveal {
+            let inside = hover_zone(self.target_rect, self.monitor.rect.top).contains(pt.x, pt.y);
+            let busy = self.pressed_in || self.dragging.is_some() || self.bar_drag.is_some()
+                || self.tab_drag.is_some() || self.touch.is_some()
+                || held_open(self.held_until, now) || self.panels[self.active].holds_open();
+            if inside || busy {
+                self.fullscreen_left_at = None;
+            } else {
+                let left = *self.fullscreen_left_at.get_or_insert(now);
+                if now.saturating_sub(left) >= 180 {
+                    self.fullscreen_reveal = false;
+                    self.fullscreen_left_at = None;
+                    self.on_foreground();
+                }
+                return;
+            }
         }
         if self.dragging.is_some() || self.bar_drag.is_some() || self.tab_drag.is_some() || self.pressed_in {
             return;
@@ -2089,7 +2209,9 @@ impl App {
 
     /// The area that counts as "on the island" right now.
     fn hot_zone(&self) -> RectI {
-        if self.size == SizeClass::Expanded {
+        if self.fullscreen_reveal {
+            hover_zone(self.target_rect, self.monitor.rect.top)
+        } else if self.size == SizeClass::Expanded {
             hover_zone(self.target_rect, self.area.top)
         } else if matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music) {
             let h = (4.0 * self.monitor.scale).round().max(1.0) as i32;
@@ -2258,7 +2380,7 @@ impl App {
             WM_TIMER if wparam.0 == TIMER_IDLE => {
                 // Refresh the compact activity once per second.
                 if !self.paused && self.presence != Presence::Hidden && matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Expanded) {
-                    if self.mini_marquee.scrolling && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) { self.tick_marquee(); } else { self.redraw(); }
+                    if (self.mini_marquee.scrolling || self.mini_marquee.progress.is_some()) && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) { self.tick_marquee(); } else { self.redraw(); }
                 }
                 Some(LRESULT(0))
             }
@@ -2483,7 +2605,7 @@ impl App {
                     let _ = KillTimer(Some(self.hwnd()), TIMER_COLLAPSE);
                 }
                 self.collapse_pending = false;
-                if self.tab_drag.is_none() && self.bar_drag.is_none() && !self.cursor_inside() && !self.panels[self.active].holds_open() {
+                if !self.fullscreen_reveal && !self.pressed_in && self.dragging.is_none() && self.touch.is_none() && self.tab_drag.is_none() && self.bar_drag.is_none() && !held_open(self.held_until, Self::now_ms()) && !self.cursor_inside() && !self.panels[self.active].holds_open() {
                     self.collapse();
                 }
                 Some(LRESULT(0))
@@ -2750,8 +2872,8 @@ const DOCK_HOLD_MS: u64 = 5_000;
 
 /// Whether the cursor poll runs: while the island shows, and while a
 /// fullscreen app hides it on one screen, so it can follow the cursor to another.
-fn polls(shown: bool, paused: bool, presence: Presence, follow: bool, monitors: usize) -> bool {
-    shown || (!paused && presence == Presence::Hidden && follow && monitors > 1)
+fn polls(shown: bool, paused: bool, presence: Presence, _follow: bool, _monitors: usize) -> bool {
+    !paused && (shown || presence == Presence::Hidden)
 }
 
 /// Whether an island opened from the dock is still waiting for the pointer.
@@ -2817,8 +2939,9 @@ mod tests {
         assert!(polls(false, false, Presence::Hidden, true, 2));
         assert!(!polls(false, true, Presence::Hidden, true, 2));
         assert!(!polls(false, true, Presence::Normal, true, 2));
-        assert!(!polls(false, false, Presence::Hidden, false, 2));
-        assert!(!polls(false, false, Presence::Hidden, true, 1));
+        assert!(polls(false, false, Presence::Hidden, false, 2));
+        assert!(polls(false, false, Presence::Hidden, true, 1));
+        assert!(polls(false, false, Presence::Hidden, false, 1));
     }
 
     #[test]

@@ -701,8 +701,8 @@ impl Default for TaskMgrCfg {
 #[serde(rename_all = "lowercase")]
 pub enum TempUnit {
     /// As they do where the weather is.
-    #[default]
     Auto,
+    #[default]
     Celsius,
     Fahrenheit,
 }

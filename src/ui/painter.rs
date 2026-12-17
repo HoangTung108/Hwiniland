@@ -32,6 +32,44 @@ use crate::i18n::Lang;
 use crate::layout::RectF;
 use crate::ui::hover::Shape;
 
+// One cached endpoint meter on the UI thread. No PCM capture or worker.
+#[derive(Default)]
+struct RhythmMeter {
+    meter: Option<windows::Win32::Media::Audio::Endpoints::IAudioMeterInformation>,
+    refreshed: Option<u64>,
+    sampled: Option<u64>,
+    target: f32,
+    level: f32,
+}
+thread_local! { static RHYTHM: RefCell<RhythmMeter> = RefCell::new(RhythmMeter::default()); }
+
+pub(crate) fn reset_music_wave() {
+    RHYTHM.with(|m| *m.borrow_mut() = RhythmMeter::default());
+}
+
+fn rhythm_level(now: u64) -> f32 {
+    RHYTHM.with(|cell| {
+        let mut m = cell.borrow_mut();
+        if m.refreshed.is_none_or(|at| now.saturating_sub(at) >= 5000) {
+            use windows::Win32::Media::Audio::{IMMDeviceEnumerator, MMDeviceEnumerator, eRender, eConsole};
+            use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_ALL};
+            m.meter = (|| -> Result<_> { unsafe {
+                let e: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
+                e.GetDefaultAudioEndpoint(eRender, eConsole)?.Activate(CLSCTX_ALL, None)
+            } })().ok();
+            m.refreshed = Some(now);
+        }
+        if m.sampled.is_none_or(|at| now.saturating_sub(at) >= 80) {
+            m.target = m.meter.as_ref().and_then(|v| unsafe { v.GetPeakValue().ok() })
+                .filter(|v| v.is_finite()).unwrap_or(0.0).clamp(0.0, 1.0).sqrt();
+            m.sampled = Some(now);
+        }
+        let k = if m.target > m.level { 0.45 } else { 0.18 };
+        m.level += (m.target - m.level) * k;
+        m.level
+    })
+}
+
 /// Drawings are this many units wide and high.
 const SVG_SIDE: f32 = 24.0;
 
@@ -543,6 +581,37 @@ impl Painter<'_> {
         if value > 0.0 {
             self.round_rect(RectF { w, ..r }, r.h / 2.0, c);
         }
+    }
+
+    /// Aurora Wave: a continuous, gently varying curve shared by both music views.
+    pub fn music_progress(&mut self, r: RectF, value: f32, playing: bool) {
+        if !r.w.is_finite() || !r.h.is_finite() || r.w <= 0.0 || r.h <= 0.0 { return; }
+        let ink = self.theme.text;
+        let accent = self.theme.accent;
+        let cy = r.y + r.h * 0.5;
+        let rail = (r.h * 0.22).min(1.5);
+        self.round_rect(RectF { y: cy - rail * 0.5, h: rail, ..r }, rail * 0.5, Rgba(ink.0, ink.1, ink.2, 0x38));
+        let w = r.w * if value.is_finite() { value.clamp(0.0, 1.0) } else { 0.0 };
+        if w <= 0.0 { return; }
+        let width = (r.h * 0.27).min(1.6);
+        let now = unsafe { windows::Win32::System::SystemInformation::GetTickCount64() };
+        let level = if playing { rhythm_level(now) } else { 0.0 };
+        let amplitude = if playing { (r.h - width) * (0.13 + 0.20 * level) } else { 0.0 };
+        let travel = (now % 1800) as f32 / 1800.0 * std::f32::consts::TAU;
+        // Fixed stack storage, bounded tessellation; no per-frame Vec allocation.
+        let mut pts = [Vector2 { x: 0.0, y: 0.0 }; 97];
+        let n = ((w / 3.5).ceil() as usize).clamp(1, 96);
+        let period = (r.w / 7.0).clamp(24.0, 58.0);
+        for (i, point) in pts[..=n].iter_mut().enumerate() {
+            let x = w * i as f32 / n as f32;
+            let phase = x / period * std::f32::consts::TAU;
+            let envelope = 0.78 + 0.22 * (phase * 0.37).cos();
+            let taper = (x / 8.0).min(1.0) * ((w - x) / 8.0).min(1.0);
+            *point = Vector2 { x: r.x + x, y: cy - amplitude * (phase - travel).sin() * envelope * taper };
+        }
+        self.push_clip(RectF { w, ..r });
+        self.stroke(&pts[..=n], width, accent);
+        self.pop_clip();
     }
 
     /// A slider: progress bar plus a round thumb.

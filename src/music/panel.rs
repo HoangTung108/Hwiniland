@@ -33,17 +33,15 @@ const GLYPH_PREV: char = '\u{E892}';
 const GLYPH_NEXT: char = '\u{E893}';
 const GLYPH_MUSIC: char = '\u{E8D6}';
 
-/// Redraw interval while the wave moves or a button press fades (~30 fps).
+/// Redraw interval while the badge moves or a button press fades (~30 fps).
 const FRAME_MS: u32 = 33;
 /// How long a pressed button's glow takes to fade.
 const PRESS_MS: u64 = 260;
-/// Time for the seek wave to travel one wavelength.
-const WAVE_PERIOD_MS: u64 = 1400;
-const WAVE_LEN: f32 = 17.0;
-const WAVE_AMP: f32 = 3.2;
+/// Period of the album-art badge animation.
+const WAVE_PERIOD_MS: u64 = 4200;
 const BUTTON_R: f32 = 22.0;
 
-const SEEK_GAP: f32 = 24.0;
+const SEEK_GAP: f32 = 16.0;
 /// The buttons' column, and their centres from its right edge.
 const CONTROLS_W: f32 = 156.0;
 const PREV_FROM_RIGHT: f32 = 128.0;
@@ -106,7 +104,7 @@ fn skip_glyph(p: &mut Painter, cx: f32, cy: f32, s: f32, dir: f32, c: Rgba) {
     }
 }
 
-/// How often the open panel must redraw: every frame while the wave moves
+/// How often the open panel must redraw: every frame while the badge moves
 /// or a press glow fades, otherwise never.
 fn frame_interval(moving: bool, press_age_ms: Option<u64>) -> Option<u32> {
     let fading = press_age_ms.is_some_and(|a| a <= PRESS_MS);
@@ -182,7 +180,7 @@ fn chip(p: &mut Painter, x: f32, y: f32, label: &str, fg: Rgba, bg: Rgba) -> f32
 fn draw_titles(p: &mut Painter, r: RectF, s: &MediaSnapshot, accent: Rgba, playing: bool) {
     let theme = p.theme.clone();
     let mid = r.y + r.h / 2.0;
-    let title = TextStyle { size: 18.0, weight: 700, color: theme.text, ..TextStyle::default() };
+    let title = TextStyle { size: 16.0, weight: 700, color: theme.text, ..TextStyle::default() };
     let name = if s.title.is_empty() { tr("Unknown title") } else { s.title.as_str() };
     p.text(name, RectF { y: mid - 32.0, h: 26.0, ..r }, &title);
     let artist = TextStyle { size: 13.5, weight: 600, color: accent, ..TextStyle::default() };
@@ -248,23 +246,9 @@ fn draw_controls(
     }
 }
 
-/// The seek line: a wave for the played part (flat while paused), a pill
-/// thumb, and a plain track for the rest. `r.y` is the line's centre.
-fn draw_seek(p: &mut Painter, r: RectF, frac: f32, phase: Option<f32>, accent: Rgba) {
-    let theme = p.theme.clone();
-    let (x0, x1, y) = (r.x + 1.5, r.x + r.w - 1.5, r.y);
-    let thumb = x0 + (x1 - x0) * frac.clamp(0.0, 1.0);
-    if thumb - 6.0 > x0 {
-        let (amp, ph) = phase.map_or((0.0, 0.0), |ph| (WAVE_AMP, ph));
-        let pts = crate::ui::curves::wave_points(x0, thumb - 6.0, y, amp, WAVE_LEN, ph, 10.0);
-        // Paused, the played part rests a little dimmer.
-        let c = if phase.is_some() { accent } else { Rgba(accent.0, accent.1, accent.2, 0xA0) };
-        p.stroke(&pts, 3.0, c);
-    }
-    if thumb + 6.0 < x1 {
-        p.stroke(&[v(thumb + 6.0, y), v(x1, y)], 3.0, Rgba(theme.text.0, theme.text.1, theme.text.2, 0x2E));
-    }
-    p.round_rect(RectF { x: thumb - 2.0, y: y - 8.0, w: 4.0, h: 16.0 }, 2.0, theme.text);
+/// The same capsule as the mini island, scaled for the seek hit area.
+fn draw_seek(p: &mut Painter, r: RectF, frac: f32, playing: bool) {
+    p.music_progress(RectF { y: r.y - 2.5, h: 5.0, ..r }, frac, playing);
 }
 
 /// Lyrics kept for this many recent tracks.
@@ -563,7 +547,7 @@ impl Panel for MusicPanel {
             (None, d) => pos as f32 / d as f32,
         };
         let seek_y = art.y + ART + SEEK_GAP;
-        draw_seek(p, RectF { x: area.x, y: seek_y, w: area.w, h: 0.0 }, frac, phase, accent);
+        draw_seek(p, RectF { x: area.x, y: seek_y, w: area.w, h: 0.0 }, frac, s.playing);
         if duration > 0 {
             hits.push(HitRegion {
                 rect: RectF { x: area.x, y: seek_y - 12.0, w: area.w, h: 24.0 },
