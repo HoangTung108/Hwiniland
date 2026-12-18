@@ -41,7 +41,7 @@ const PRESS_MS: u64 = 260;
 const WAVE_PERIOD_MS: u64 = 4200;
 const BUTTON_R: f32 = 22.0;
 
-const SEEK_GAP: f32 = 16.0;
+const SEEK_GAP: f32 = 19.0;
 /// The buttons' column, and their centres from its right edge.
 const CONTROLS_W: f32 = 156.0;
 const PREV_FROM_RIGHT: f32 = 128.0;
@@ -249,7 +249,7 @@ fn draw_controls(
 
 /// The same capsule as the mini island, scaled for the seek hit area.
 fn draw_seek(p: &mut Painter, r: RectF, frac: f32, playing: bool) {
-    p.music_progress(RectF { y: r.y - 9.0, h: 18.0, ..r }, frac, playing);
+    p.music_progress(RectF { y: r.y - 13.0, h: 26.0, ..r }, frac, playing);
 }
 
 /// Lyrics kept for this many recent tracks.
@@ -540,7 +540,7 @@ impl Panel for MusicPanel {
         let lyric = self.lyric_pair(&s, pos);
         let note = lyric_note(self.lyrics_on, self.lines_for(&key));
         self.shown_pos = Some((key, pos));
-        let block = ART + SEEK_GAP + 26.0 + if lyric.is_some() || note.is_some() { LYRIC_H } else { 0.0 };
+        let block = ART + SEEK_GAP + 32.0 + if lyric.is_some() || note.is_some() { LYRIC_H } else { 0.0 };
         let top = (area.y + (area.h - block) / 2.0).max(area.y).round();
         let (art, text, ctl) = row_boxes(area, top);
         let phase = s.playing.then(|| wave_phase(now));
@@ -560,13 +560,13 @@ impl Panel for MusicPanel {
         draw_seek(p, RectF { x: area.x, y: seek_y, w: area.w, h: 0.0 }, frac, s.playing);
         if duration > 0 {
             hits.push(HitRegion {
-                rect: RectF { x: area.x, y: seek_y - 12.0, w: area.w, h: 24.0 },
+                rect: RectF { x: area.x, y: seek_y - 13.0, w: area.w, h: 26.0 },
                 action: Action::Music(MusicAction::Seek(0.0)),
                 drag: true,
             });
         }
         let shown_ms = (frac.clamp(0.0, 1.0) as f64 * duration as f64) as u64;
-        let times = RectF { x: area.x, y: seek_y + 9.0, w: area.w, h: 18.0 };
+        let times = RectF { x: area.x, y: seek_y + 14.0, w: area.w, h: 18.0 };
         let mono = TextStyle { size: 12.5, weight: 600, color: theme.subtext, mono: true, ..TextStyle::default() };
         p.text(&fmt_time(shown_ms), times, &mono);
         let rem = format!("-{}", fmt_time(left_ms(duration, shown_ms)));

@@ -124,6 +124,7 @@ Events from the calendars you use	使っているカレンダーの予定
 Every screen	すべての画面
 Extend	拡張
 Fetched from LRCLIB using only the song title and artist	曲名とアーティスト名だけで LRCLIB から取得
+File Fly	File Fly
 Files	ファイル
 Find an app	アプリを検索
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	「カレンダー購読 URL」（またはプロジェクトの「プロジェクト カレンダー フィード」）を探します。
@@ -236,6 +237,7 @@ Magnifier	拡大鏡
 Main screen	メイン画面
 Make it…	変換先…
 Make them… (one PDF for all)	変換先…（PDF は 1 つにまとめます）
+Match island and taskbar colors to the weather	Match island and taskbar colors to the weather
 Maximised and snapped windows stop below it	最大化やスナップしたウィンドウはその下に収まります
 Measuring…	測定中…
 Memory	メモリ
@@ -542,6 +544,7 @@ Volume per app	アプリごとの音量
 Volume, Wi-Fi and more in one click	音量、Wi-Fi などをワンクリックで
 Wait for this one first	この処理が終わるまでお待ちください
 Weather	天気
+Weather adaptive colors	Weather adaptive colors
 What drops down from the island	アイランドから表示するもの
 What the closed island shows	閉じたアイランドに表示するもの
 What you copy, kept for later	コピーした内容を後で使えるよう保持
@@ -629,4 +632,3 @@ under 1 min	1 分未満
 {}d	{}日
 {}h	{}時間
 {}m	{}分
-File Fly	File Fly

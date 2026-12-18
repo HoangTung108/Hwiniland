@@ -177,7 +177,7 @@ impl Shoulders {
             for (r, reverse) in [(s, false), (s + 1.0, true)] {
                 for j in 0..=48 {
                     let k = if reverse { 48-j } else { j };
-                    let a = -FRAC_PI_2 * k as f32 / 48.0;
+                    let a = -((1.0 - 1.0 / s.max(1.0)).clamp(0.0, 1.0)).asin() * k as f32 / 48.0;
                     pts.push(Vector2 { x: mirror(r*a.cos()), y: s+r*a.sin() });
                 }
             }

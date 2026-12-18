@@ -155,6 +155,8 @@ pub struct IslandCfg {
     /// The closed island in its theme's colour, solid: what is behind it
     /// doesn't show through (the music's colour still does).
     pub solid: bool,
+    /// Follow the current weather for the island and taskbar palette.
+    pub weather_colors: bool,
     /// How solid the island and the dock are, in percent, whatever the theme
     /// says (#150). Not there: as the theme has it.
     pub opacity: Option<f32>,
@@ -187,6 +189,7 @@ impl Default for IslandCfg {
             slim_w: 120.0,
             slim_h: 6.0,
             solid: false,
+            weather_colors: true,
             opacity: None,
             music_line: false,
             music_title: false,
@@ -916,6 +919,12 @@ impl ConfigHolder {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn weather_colors_default_and_override() {
+        assert!(parse("").unwrap().island.weather_colors);
+        assert!(!parse("[island]\nweather_colors = false").unwrap().island.weather_colors);
+    }
 
     #[test]
     fn the_chosen_opacity_goes_for_every_theme_and_keeps_its_colours() {

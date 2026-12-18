@@ -124,6 +124,7 @@ Events from the calendars you use	Kullandığınız takvimlerdeki etkinlikler
 Every screen	Her ekran
 Extend	Genişlet
 Fetched from LRCLIB using only the song title and artist	Yalnızca şarkı adı ve sanatçı kullanılarak LRCLIB'den alındı
+File Fly	File Fly
 Files	Dosyalar
 Find an app	Uygulama bul
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” öğesini (veya bir projedeki “Project calendar feed” öğesini) bulun.
@@ -236,6 +237,7 @@ Magnifier	Büyüteç
 Main screen	Ana ekran
 Make it…	Dönüştür…
 Make them… (one PDF for all)	Dönüştür… (hepsi tek PDF)
+Match island and taskbar colors to the weather	Match island and taskbar colors to the weather
 Maximised and snapped windows stop below it	Büyütülmüş ve kenara yaslanmış pencereler adanın altında başlar
 Measuring…	Ölçülüyor…
 Memory	Bellek
@@ -542,6 +544,7 @@ Volume per app	Uygulama başına ses düzeyi
 Volume, Wi-Fi and more in one click	Ses düzeyi, Wi-Fi ve fazlası tek tıkla
 Wait for this one first	Önce bunun bitmesini bekleyin
 Weather	Hava durumu
+Weather adaptive colors	Weather adaptive colors
 What drops down from the island	Adadan aşağı açılanlar
 What the closed island shows	Kapalı adanın gösterdiği
 What you copy, kept for later	Kopyaladıklarınız, sonrası için saklanır
@@ -629,4 +632,3 @@ under 1 min	1 dk'dan az
 {}d	{} g
 {}h	{} sa
 {}m	{} dk
-File Fly	File Fly

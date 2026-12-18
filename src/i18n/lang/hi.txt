@@ -124,6 +124,7 @@ Events from the calendars you use	आपके कैलेंडर के इ�
 Every screen	हर स्क्रीन
 Extend	विस्तारित करें
 Fetched from LRCLIB using only the song title and artist	केवल गाने के शीर्षक और कलाकार से LRCLIB से लाए गए
+File Fly	File Fly
 Files	फ़ाइलें
 Find an app	ऐप ढूँढें
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” (या किसी प्रोजेक्ट का “Project calendar feed”) ढूँढें।
@@ -236,6 +237,7 @@ Magnifier	आवर्धक
 Main screen	मुख्य स्क्रीन
 Make it…	इसे बनाएँ…
 Make them… (one PDF for all)	इन्हें बनाएँ… (सभी का एक PDF)
+Match island and taskbar colors to the weather	Match island and taskbar colors to the weather
 Maximised and snapped windows stop below it	बड़ी और स्नैप की गई विंडो उसके नीचे रुकती हैं
 Measuring…	मापा जा रहा है…
 Memory	मेमोरी
@@ -542,6 +544,7 @@ Volume per app	हर ऐप का वॉल्यूम
 Volume, Wi-Fi and more in one click	वॉल्यूम, Wi-Fi और बहुत कुछ एक क्लिक में
 Wait for this one first	पहले इसके पूरा होने की प्रतीक्षा करें
 Weather	मौसम
+Weather adaptive colors	Weather adaptive colors
 What drops down from the island	आइलैंड से क्या नीचे आता है
 What the closed island shows	बंद आइलैंड क्या दिखाता है
 What you copy, kept for later	आप जो कॉपी करते हैं, वह बाद के लिए रखा जाता है
@@ -629,4 +632,3 @@ under 1 min	1 मिनट से कम
 {}d	{}दि
 {}h	{}घं
 {}m	{}मि
-File Fly	File Fly

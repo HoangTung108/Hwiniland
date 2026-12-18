@@ -92,15 +92,8 @@ pub struct PopupQueue {
 impl PopupQueue {
     pub fn push(&mut self, k: PopupKind, now_ms: u64, duration_ms: u64) {
         let dur = k.duration(duration_ms);
-        // A new notification immediately replaces the transient OSD.
-        // Keep reminders, but discard stale volume/brightness overlays.
         if matches!(&k, PopupKind::Notification { .. }) {
-            if let Some((old, deadline)) = self.showing.take() {
-                if old.can_wait() {
-                    self.waiting.push_front((old, deadline.saturating_sub(now_ms).max(1)));
-                }
-            }
-            self.waiting.retain(|(old, _)| old.can_wait());
+            self.waiting.retain(|(w, _)| w.can_wait());
             self.showing = Some((k, now_ms + dur));
             return;
         }
@@ -382,7 +375,7 @@ mod tests {
     }
 
     #[test]
-    fn notification_uses_music_overlay_size() {
+    fn notification_starts_in_mini_notification() {
         let k = PopupKind::Notification { app: "Mail".into(), title: "New".into(), aumid: String::new() };
         assert_eq!(k.size(), SizeClass::Notification);
         assert_eq!(k.duration(1000), 3000);
@@ -420,13 +413,13 @@ fn fullscreen_notification_expires_after_three_seconds() {
 
 #[cfg(test)]
 #[test]
-fn notification_preempts_volume_and_restarts_deadline() {
+fn notification_preempts_volume_and_latest_restarts_deadline() {
     let mut q = PopupQueue::default();
     q.push(PopupKind::Volume { level: 0.5, muted: false }, 0, 5000);
-    let n = PopupKind::Notification { app: "App".into(), title: "New".into(), aumid: String::new() };
+    let n = PopupKind::Notification { app: "Mail".into(), title: "New".into(), aumid: String::new() };
     q.push(n.clone(), 100, 500);
     assert_eq!(q.current(100), Some(&n));
     q.push(n.clone(), 200, 500);
     assert_eq!(q.current(3199), Some(&n));
-    assert_eq!(q.current(3200), None);
+    assert!(q.current(3200).is_none());
 }

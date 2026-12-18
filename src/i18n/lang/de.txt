@@ -124,6 +124,7 @@ Events from the calendars you use	Termine aus Ihren Kalendern
 Every screen	Alle Bildschirme
 Extend	Erweitern
 Fetched from LRCLIB using only the song title and artist	Von LRCLIB, nur anhand von Titel und Interpret
+File Fly	File Fly
 Files	Dateien
 Find an app	Eine App finden
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Suchen Sie „Calendar Subscription URL“ (oder bei einem Projekt „Project calendar feed“).
@@ -236,6 +237,7 @@ Magnifier	Bildschirmlupe
 Main screen	Hauptbildschirm
 Make it…	Umwandeln in…
 Make them… (one PDF for all)	Umwandeln in… (ein PDF für alle)
+Match island and taskbar colors to the weather	Match island and taskbar colors to the weather
 Maximised and snapped windows stop below it	Maximierte und angedockte Fenster enden darunter
 Measuring…	Wird gemessen…
 Memory	Speicher
@@ -542,6 +544,7 @@ Volume per app	Lautstärke pro App
 Volume, Wi-Fi and more in one click	Lautstärke, WLAN und mehr mit einem Klick
 Wait for this one first	Erst diesen Vorgang abwarten
 Weather	Wetter
+Weather adaptive colors	Weather adaptive colors
 What drops down from the island	Was aus der Insel herunterklappt
 What the closed island shows	Was die geschlossene Insel zeigt
 What you copy, kept for later	Was Sie kopieren, für später aufbewahrt
@@ -629,4 +632,3 @@ under 1 min	unter 1 Min.
 {}d	{} Tg.
 {}h	{} Std.
 {}m	{} Min.
-File Fly	File Fly

@@ -124,6 +124,7 @@ Events from the calendars you use	События из ваших календа�
 Every screen	Все экраны
 Extend	Расширить
 Fetched from LRCLIB using only the song title and artist	Загружается из LRCLIB только по названию песни и исполнителю
+File Fly	File Fly
 Files	Файлы
 Find an app	Найти приложение
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Найдите «URL подписки на календарь» (или «Фид календаря проекта» у проекта).
@@ -236,6 +237,7 @@ Magnifier	Экранная лупа
 Main screen	Основной экран
 Make it…	Преобразовать в…
 Make them… (one PDF for all)	Преобразовать в… (один PDF для всех)
+Match island and taskbar colors to the weather	Match island and taskbar colors to the weather
 Maximised and snapped windows stop below it	Развёрнутые и прикреплённые окна начинаются под ним
 Measuring…	Измерение…
 Memory	Память
@@ -542,6 +544,7 @@ Volume per app	Громкость приложений
 Volume, Wi-Fi and more in one click	Громкость, Wi-Fi и другое в один щелчок
 Wait for this one first	Сначала дождитесь завершения этого
 Weather	Погода
+Weather adaptive colors	Weather adaptive colors
 What drops down from the island	Что выпадает из острова
 What the closed island shows	Что показывает закрытый остров
 What you copy, kept for later	Скопированное, сохраненное на потом
@@ -629,4 +632,3 @@ under 1 min	менее 1 мин
 {}d	{} дн.
 {}h	{} ч
 {}m	{} мин
-File Fly	File Fly

@@ -135,7 +135,7 @@ impl Host {
             return b.clone();
         }
         let b = icon_bitmap(&self.dev, h, px.max(1) as u32).map_err(|e| log::debug(&format!("tray icon picture failed: {e}"))).ok();
-        if self.tray_view.bitmaps.len() >= 32 {
+        if self.tray_view.bitmaps.len() >= 24 {
             if let Some(old) = self.tray_view.bitmaps.keys().next().copied() {
                 self.tray_view.bitmaps.remove(&old);
             }

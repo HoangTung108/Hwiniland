@@ -452,7 +452,8 @@ fn draw_compact_info(p: &mut Painter, area: RectF, theme: &crate::config::Theme,
     let mut tw = measure(p, &time, &clock_style);
     let mut dw = if stacked { measure(p, &weekday, &date_style).max(measure(p, &date, &date_style)) } else { measure(p, &date_line, &date_style) };
     let mut ww = weather.map_or(0.0, |(t, _, _)| measure(p, t, &temp_style) + icon + 3.0);
-    let room = (area.w - 8.0).max(0.0);
+    let pad = (area.w * 0.045).clamp(4.0, 12.0);
+    let room = (area.w - 2.0 * pad).max(0.0);
     if tw + dw + ww + gap * 2.0 > room {
         clock_style.size = 16.0_f32.min(clock_style.size);
         date_style.size = 11.0;
@@ -461,15 +462,21 @@ fn draw_compact_info(p: &mut Painter, area: RectF, theme: &crate::config::Theme,
         dw = if stacked { measure(p, &weekday, &date_style).max(measure(p, &date, &date_style)) } else { measure(p, &date_line, &date_style) };
         ww = weather.map_or(0.0, |(t, _, _)| measure(p, t, &temp_style) + icon + 3.0);
     }
+    // Prefer retaining temperature and the year over the weekday.
+    let mut compact_date = false;
+    if tw + dw + ww + gap * 2.0 > room {
+        dw = measure(p, &date, &date_style);
+        compact_date = true;
+    }
     let show_weather = ww > 0.0 && tw + dw + ww + gap * 2.0 <= room;
     let weather_width = if show_weather { ww + gap } else { 0.0 };
-    let short_date = tw + dw + gap + weather_width > room;
+    let short_date = compact_date || tw + dw + gap + weather_width > room;
     if short_date { dw = measure(p, &date, &date_style); }
     if tw + dw + gap + weather_width > room { dw = 0.0; }
     let total = tw + if dw > 0.0 { gap + dw } else { 0.0 } + weather_width;
     let spare = (room - total).max(0.0);
     let extra_gap = if dw > 0.0 && show_weather { spare / 2.0 } else { 0.0 };
-    let x = if extra_gap > 0.0 { area.x + 4.0 } else { area.x + ((area.w - total) / 2.0).max(0.0) };
+    let x = if extra_gap > 0.0 { area.x + pad } else { area.x + ((area.w - total) / 2.0).max(pad) };
     let gap = gap + extra_gap;
     let y = area.y;
     p.push_clip(area);
@@ -489,9 +496,6 @@ fn draw_compact_info(p: &mut Painter, area: RectF, theme: &crate::config::Theme,
     }
     if let Some((t, sky, day)) = weather.filter(|_| show_weather) {
         let wx = next + gap;
-        let tint = weather_palette(*sky, *day, theme.text);
-        let glow = crate::render::island::island_rim(tint);
-        p.circle(wx + icon / 2.0, y + h / 2.0, icon / 2.0, crate::config::Rgba(glow.0, glow.1, glow.2, 38));
         crate::widgets::sky::draw(p, RectF { x: wx, y: y + (h - icon) / 2.0, w: icon, h: icon }, *sky, *day);
         p.text(t, RectF { x: wx + icon + 3.0, y, w: ww - icon - 3.0, h }, &temp_style);
     }
@@ -703,6 +707,7 @@ impl App {
         app.redraw();
         app.apply_visibility();
         taskbar::sync(&app.cfg.current, &app.dev, &app.tx);
+        taskbar::sync_island_theme(&app.island_theme());
         app.update_sources();
         popup::osd::watch();
         app.tell_tabs();
@@ -1054,7 +1059,7 @@ impl App {
         self.visual.set_shape(tsize, offset, radius, hang, shoulder, animate && !moved)?;
         self.visual.set_seen(seen, animate && !moved)?;
         let mini = matches!(size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Notification);
-        self.visual.set_mini_transparent(mini, animate && !moved)?;
+        self.visual.set_mini_transparent(false, animate && !moved)?;
         if matches!(size, SizeClass::Notification | SizeClass::MicroNotification) {
             overlay::set_click_through(self.hwnd(), self.presence == Presence::Hidden);
         } else if mini || matches!(size, SizeClass::Slim | SizeClass::MicroMusic) {
@@ -1133,6 +1138,7 @@ impl App {
         let sh = crate::layout::shoulder_dip(&self.cfg.current.island, self.size);
         let full = RectF { x: sh, y: 0.0, w: cw - 2.0 * sh, h: ch };
         let size = self.size;
+        let flush_top = sh > 0.0 || self.cfg.current.island.top_offset <= 0.0;
         let radius = corner_radius(&self.cfg.current.island, size, 1.0);
         let active = self.active;
         let marker = self.tab_slide.frame(Self::now_ms());
@@ -1169,11 +1175,9 @@ impl App {
         hits.clear();
         let mut shapes = Vec::new();
         let res = draw_on(self.visual.content_surface(), &self.dev.dwrite, &self.text, &theme, self.monitor.scale, |p| {
-            if let Some((sky, day)) = sky {
-                draw_weather_vfx(p, full, sky, day, now, rim);
-            }
             match size {
                 SizeClass::Expanded => {
+                    if let Some((sky, day)) = sky { draw_weather_vfx(p, full, sky, day, now, rim); }
                     p.keep_shapes();
                     let header = RectF { x: full.x + 12.0, y: full.y, w: (full.w - 24.0).max(1.0), h: STATUS_HEADER_H };
                     if live.is_some() && order[active] != PanelId::Music {
@@ -1278,7 +1282,7 @@ impl App {
                         let r = RectF { x: full.x + LIVE_PAD, y: full.y + (full.h - LIVE_ART) / 2.0, w: LIVE_ART, h: LIVE_ART };
                         match &l.art {
                             Some(bmp) => {
-                                p.rotated_image(bmp, r, r.w / 2.0, (now % 6000) as f32 / 6000.0 * std::f32::consts::TAU);
+                                p.image(bmp, r, r.w / 2.0);
                                 p.circle(r.x + r.w / 2.0, r.y + r.h / 2.0, 1.8, crate::config::Rgba(18, 18, 22, 230));
                             }
                             None => {
@@ -1288,9 +1292,14 @@ impl App {
                         }
                         marquee.progress = progress;
                         marquee.playing = l.playing;
-                        if let Some(v) = progress { draw_mini_music_progress(p, live_title_area(full), v, l.playing); }
-                        draw_live_title(p, live_title_area(full), l, &theme, marquee, now);
-                        p.aurora_bars(RectF { x: full.x + full.w - LIVE_PAD - 4.0 - LIVE_BARS_W, y: full.y + (full.h - LIVE_BARS_H) / 2.0, w: LIVE_BARS_W, h: LIVE_BARS_H }, l.playing);
+                        let mut title_area = live_title_area(full);
+                        if let Some(v) = progress {
+                            title_area.w = (full.x + full.w - 12.0 - title_area.x).max(0.0);
+                            draw_mini_music_progress(p, title_area, v, l.playing);
+                        } else {
+                            p.aurora_bars(RectF { x: full.x + full.w - LIVE_PAD - 4.0 - LIVE_BARS_W, y: full.y + (full.h - LIVE_BARS_H) / 2.0, w: LIVE_BARS_W, h: LIVE_BARS_H }, l.playing);
+                        }
+                        draw_live_title(p, title_area, l, &theme, marquee, now);
 
                     }
                 }
@@ -1309,10 +1318,10 @@ impl App {
             if matches!(size, SizeClass::Expanded | SizeClass::Idle | SizeClass::Music | SizeClass::Slim | SizeClass::MicroMusic | SizeClass::MicroNotification | SizeClass::Notification) {
                 // Hanging shoulders and body already share the compositor tint.
                 // A body-only rounded overlay creates an internal pill seam.
-                if sh > 0.0 {
-                    p.hanging_rim(full, radius, sh, rim);
+                if flush_top {
+                    p.hanging_rim(full, radius, sh, rim, 1.0 / self.monitor.scale);
                 } else {
-                    p.round_rect_stroke(full, radius, 1.0, rim);
+                    p.round_rect_stroke(full, radius, 1.0 / self.monitor.scale, rim);
                 }
             }
         });
@@ -1460,11 +1469,11 @@ impl App {
         if state.progress.is_none() && (offset - state.last_offset).abs() < 0.01 { return; }
         state.last_offset = offset;
         let theme = self.cfg.current.active_theme();
-        let region = if state.scrolling { state.area } else { RectF { y: state.area.y + state.area.h - MINI_WAVE_H, h: MINI_WAVE_H, ..state.area } };
+        let region = state.area;
         let result = draw_region(self.visual.content_surface(), &self.dev.dwrite, &self.text,
             theme, self.monitor.scale, region, |p| {
                 if let Some(v) = state.progress { draw_mini_music_progress(p, state.area, v, state.playing); }
-                if state.scrolling { paint_marquee(p, theme, state); }
+                paint_marquee(p, theme, state);
             });
         if result.is_err() {
             // Fall back to a full refresh; retry no faster than the normal clock tick.
@@ -1484,11 +1493,11 @@ impl App {
             && ((self.size == SizeClass::Expanded)
                 || self.size == SizeClass::MicroMusic
                 || matches!(self.size, SizeClass::Collapsed | SizeClass::Music));
-        if !music_visible { crate::ui::painter::reset_music_wave(); }
+        if !music_visible || (matches!(self.size, SizeClass::Music | SizeClass::Collapsed) && self.mini_marquee.progress.is_some() && !self.mini_marquee.playing) { crate::ui::painter::reset_music_wave(); }
         let want = if !self.paused && self.presence != Presence::Hidden && self.size == SizeClass::Expanded {
-            let panel = self.panels[self.active].tick_ms();
-            let panel = if self.weather_tint.is_some() && crate::ui::hover::animations_on() { Some(panel.unwrap_or(33).min(33)) } else { panel };
-            let panel = if music_visible { Some(panel.unwrap_or(crate::ui::ANIMATION_FRAME_MS).min(crate::ui::ANIMATION_FRAME_MS)) } else { panel };
+            let panel = self.panels[self.active].tick_ms().map(|ms| ms.max(33));
+            // Weather follows existing panel/clock paints; no independent full-panel redraw.
+            let panel = if music_visible { Some(panel.unwrap_or(33).min(33)) } else { panel };
             if self.tab_slide.running() { Some(panel.unwrap_or(crate::ui::ANIMATION_FRAME_MS).min(crate::ui::ANIMATION_FRAME_MS)) } else { panel }
         } else {
             None
@@ -1497,7 +1506,7 @@ impl App {
             && (self.is_live() || self.panels.iter().any(|p| p.countdown().is_some()));
         let idle = if !self.paused && self.presence != Presence::Hidden && (self.shows_clock() || activity) && !(self.size == SizeClass::Expanded && want.is_some()) {
             let counting = self.size != SizeClass::Slim && (activity || self.panels.iter().any(|p| p.countdown().is_some()));
-            Some(if matches!(self.size, SizeClass::MicroMusic | SizeClass::Music | SizeClass::Collapsed) && self.is_live() {
+            Some(if matches!(self.size, SizeClass::MicroMusic | SizeClass::Music | SizeClass::Collapsed) && self.is_live() && (self.size == SizeClass::MicroMusic || self.mini_marquee.playing || self.mini_marquee.scrolling) {
                 crate::ui::ANIMATION_FRAME_MS
             } else if counting { COUNTDOWN_MS } else { clock::delay_now() })
         } else { None };
@@ -1937,14 +1946,16 @@ impl App {
             Some(c) => crate::config::Theme { tint: crate::render::music_tint(theme.tint, c), ..theme },
             None => theme,
         };
-        let theme = if let Some((sky, day)) = self.weather_tint {
+        let theme = if let Some((sky, day)) = self.weather_tint.filter(|_| self.cfg.current.island.weather_colors) {
             crate::config::Theme { tint: weather_palette(sky, day, theme.text), ..theme }
         } else { theme };
-        if self.solid_now { solid_of(theme) } else { theme }
+        solid_of(theme)
     }
 
     fn set_island_theme(&mut self) {
-        if let Err(e) = self.visual.set_theme(&self.island_theme()) {
+        let theme = self.island_theme();
+        taskbar::sync_island_theme(&theme);
+        if let Err(e) = self.visual.set_theme(&theme) {
             log::debug(&format!("theme failed: {e}"));
         }
     }
@@ -1972,6 +1983,7 @@ impl App {
         self.tray.set_visible(tray_visible(&self.cfg.current));
         let cfg = &self.cfg.current;
         taskbar::sync(cfg, &self.dev, &self.tx);
+        taskbar::sync_island_theme(&self.island_theme());
         let new_order = panel_ids(cfg);
         let old_order: Vec<PanelId> = self.panels.iter().map(|p| p.id()).collect();
         if new_order != old_order {
@@ -2514,7 +2526,7 @@ impl App {
             WM_TIMER if wparam.0 == TIMER_IDLE => {
                 // Refresh the compact activity once per second.
                 if !self.paused && self.presence != Presence::Hidden && matches!(self.size, SizeClass::Slim | SizeClass::MicroMusic | SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Expanded) {
-                    if (self.mini_marquee.scrolling || self.mini_marquee.progress.is_some()) && self.size == SizeClass::Collapsed && !self.is_live() { self.tick_marquee(); } else { self.redraw(); }
+                    if self.mini_marquee.progress.is_some() && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && self.frames.is_none() { self.tick_marquee(); } else { self.redraw(); }
                 }
                 Some(LRESULT(0))
             }
@@ -2749,7 +2761,7 @@ impl App {
                 Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == TIMER_POPUP => {
-                if self.size.is_popup() && self.dragging.is_some() {
+                if self.size.is_popup() && self.dragging.is_some() && !self.popups.showing_notification() {
                     self.popups.extend_current(Self::now_ms(), 1500);
                     unsafe { SetTimer(Some(self.hwnd()), TIMER_POPUP, 1500, None); }
                 } else {
@@ -3047,38 +3059,58 @@ fn solid_closed(on: bool, size: SizeClass) -> bool {
 }
 
 /// Weather takes precedence over album tint when a current reading exists.
-// Bounded vector weather accents; no textures, particle storage or worker.
 fn draw_weather_vfx(p: &mut Painter, area: RectF, sky: crate::widgets::sky::Sky, day: bool, now: u64, rim: crate::config::Rgba) {
     use crate::widgets::sky::Sky;
     use crate::config::Rgba;
-    let r = area.inset(6.0);
+    use windows::Foundation::Numerics::Vector2;
+    let r = area.inset(8.0);
     if r.w < 20.0 || r.h < 4.0 { return; }
     let animate = crate::ui::hover::animations_on();
-    let count = if r.h >= 100.0 { 12 } else { 5 };
+    let count = 3;
     p.push_clip(r);
     for i in 0..count {
         let seed = i as f32 * 0.618034;
-        let period = 3600 + (i as u64 % 4) * 900;
+        let period = 6000 + i as u64 * 1300;
         let t = if animate { (now % period) as f32 / period as f32 } else { 0.35 };
         let u = (seed + t).fract();
         let fade = (std::f32::consts::PI * u).sin().powi(2);
-        let ink = Rgba(rim.0, rim.1, rim.2, (fade * 48.0) as u8);
-        let x = r.x + r.w * (seed + 0.17 * (t * std::f32::consts::TAU).sin()).rem_euclid(1.0);
+        let ink = Rgba(rim.0, rim.1, rim.2, (fade * 32.0) as u8);
+        let x = r.x + r.w * (seed + 0.08 * (t * std::f32::consts::TAU).sin()).rem_euclid(1.0);
         let y = r.y + r.h * u;
         match sky {
             Sky::Rain | Sky::Storm => {
-                let len = (4.0 + (i % 3) as f32 * 2.0).min(r.h);
-                p.stroke(&[windows::Foundation::Numerics::Vector2 { x, y }, windows::Foundation::Numerics::Vector2 { x: x - len * 0.28, y: y + len }], 0.9, ink);
+                let len = (5.0 + i as f32 * 2.0).min(r.h);
+                p.weather_line(&[Vector2 { x, y }, Vector2 { x: x - len * 0.28, y: y + len }], 0.8, ink);
             }
-            Sky::Snow => p.circle(x, y, 0.8 + (i % 3) as f32 * 0.45, ink),
+            Sky::Snow => {
+                let radius = (5.0 + i as f32 * 2.0).min(r.h * 0.3);
+                for arm in 0..6 {
+                    let a = arm as f32 * std::f32::consts::TAU / 6.0 + t;
+                    let (sn, cs) = a.sin_cos();
+                    let pt = |d: f32, side: f32| Vector2 { x: x + radius*(cs*d-sn*side), y: y + radius*(sn*d+cs*side) };
+                    p.weather_line(&[pt(0.0,0.0),pt(1.0,0.0)], 0.65, ink);
+                    p.weather_line(&[pt(0.48,-0.24),pt(0.72,0.0),pt(0.48,0.24)], 0.65, ink);
+                }
+            }
             Sky::Fog | Sky::Cloudy | Sky::Partly => {
-                let w = (r.w * (0.08 + (i % 3) as f32 * 0.04)).min(64.0);
-                p.round_rect(RectF { x, y, w, h: if matches!(sky, Sky::Fog) { 2.0 } else { 1.2 } }, 0.6, ink);
+                let w = r.w * 0.68;
+                let amp = (r.h * 0.08).min(12.0);
+                let pts: [Vector2; 17] = std::array::from_fn(|j| {
+                    let q = j as f32 / 16.0;
+                    Vector2 { x: r.x + (r.w-w)*u + q*w, y: r.y + r.h*(0.18+0.6*seed.fract()) + amp*(q*std::f32::consts::TAU+t*std::f32::consts::TAU).sin() }
+                });
+                p.weather_line(&pts, 0.8, ink);
             }
-            Sky::Clear => {
-                let radius = if day { 1.5 + fade } else { 0.7 + fade * 0.5 };
-                p.circle(x, y, radius, ink);
+            Sky::Clear if day => {
+                // Nested translucent strokes approximate soft diagonal rays without blur.
+                let start = Vector2 { x: r.x+r.w*(0.72+i as f32*0.055), y: r.y };
+                let end = Vector2 { x: start.x-r.h*0.75, y: r.y+r.h };
+                let alpha = (5.0+fade*10.0) as u8;
+                for (width, a) in [(12.0,alpha/3),(6.0,alpha/2),(2.0,alpha)] {
+                    p.weather_line(&[start,end],width,Rgba(255,218,140,a));
+                }
             }
+            Sky::Clear => p.circle(x,y,0.7+fade*0.5,ink),
         }
     }
     p.pop_clip();

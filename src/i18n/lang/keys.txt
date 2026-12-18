@@ -237,6 +237,7 @@ Magnifier
 Main screen
 Make it…
 Make them… (one PDF for all)
+Match island and taskbar colors to the weather
 Maximised and snapped windows stop below it
 Measuring…
 Memory
@@ -543,6 +544,7 @@ Volume per app
 Volume, Wi-Fi and more in one click
 Wait for this one first
 Weather
+Weather adaptive colors
 What drops down from the island
 What the closed island shows
 What you copy, kept for later

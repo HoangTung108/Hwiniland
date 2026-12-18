@@ -35,7 +35,7 @@ use crate::render::shoulder::{Edge, Shoulders, body_clip};
 /// Shared rim colour for the compositor shoulders and D2D body.
 pub fn island_rim(base: Rgba) -> Rgba {
     let light = (u16::from(base.0) * 3 + u16::from(base.1) * 6 + u16::from(base.2)) / 10 > 128;
-    let channel = |v: u8| if light { v.saturating_sub(85) } else { v.saturating_add(105) };
+    let channel = |v: u8| if light { v.saturating_sub(42) } else { v.saturating_add(48) };
     Rgba(channel(base.0), channel(base.1), channel(base.2), 255)
 }
 

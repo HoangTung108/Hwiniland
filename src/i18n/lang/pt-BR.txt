@@ -124,6 +124,7 @@ Events from the calendars you use	Eventos dos calendários que você usa
 Every screen	Todas as telas
 Extend	Estender
 Fetched from LRCLIB using only the song title and artist	Obtida do LRCLIB usando só o título e o artista da música
+File Fly	File Fly
 Files	Arquivos
 Find an app	Encontrar um app
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Encontre “URL de assinatura do calendário” (ou o “Feed do calendário do projeto” de um projeto).
@@ -236,6 +237,7 @@ Magnifier	Lupa
 Main screen	Tela principal
 Make it…	Converter em…
 Make them… (one PDF for all)	Converter em… (um PDF para todas)
+Match island and taskbar colors to the weather	Match island and taskbar colors to the weather
 Maximised and snapped windows stop below it	Janelas maximizadas e encaixadas ficam abaixo dela
 Measuring…	Medindo…
 Memory	Memória
@@ -542,6 +544,7 @@ Volume per app	Volume por aplicativo
 Volume, Wi-Fi and more in one click	Volume, Wi-Fi e mais em um clique
 Wait for this one first	Aguarde este terminar
 Weather	Clima
+Weather adaptive colors	Weather adaptive colors
 What drops down from the island	O que desce da ilha
 What the closed island shows	O que a ilha fechada mostra
 What you copy, kept for later	O que você copia, guardado para depois
@@ -629,4 +632,3 @@ under 1 min	menos de 1 min
 {}d	{}d
 {}h	{}h
 {}m	{}min
-File Fly	File Fly

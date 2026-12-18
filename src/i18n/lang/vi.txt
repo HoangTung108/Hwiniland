@@ -124,6 +124,7 @@ Events from the calendars you use	Sự kiện từ các lịch bạn dùng
 Every screen	Mọi màn hình
 Extend	Mở rộng
 Fetched from LRCLIB using only the song title and artist	Lấy từ LRCLIB chỉ bằng tên bài hát và nghệ sĩ
+File Fly	File Fly
 Files	Tệp
 Find an app	Tìm ứng dụng
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Tìm “Calendar Subscription URL” (hoặc “Project calendar feed” của một dự án).
@@ -236,6 +237,7 @@ Magnifier	Kính lúp
 Main screen	Màn hình chính
 Make it…	Chuyển sang…
 Make them… (one PDF for all)	Chuyển sang… (gộp thành một tệp PDF)
+Match island and taskbar colors to the weather	Đồng bộ màu Island và Taskbar theo thời tiết
 Maximised and snapped windows stop below it	Cửa sổ phóng to và cửa sổ gắn cạnh sẽ dừng bên dưới nó
 Measuring…	Đang đo…
 Memory	Bộ nhớ
@@ -542,6 +544,7 @@ Volume per app	Âm lượng theo ứng dụng
 Volume, Wi-Fi and more in one click	Âm lượng, Wi-Fi và hơn thế trong một cú nhấp
 Wait for this one first	Hãy đợi mục này xong trước
 Weather	Thời tiết
+Weather adaptive colors	Màu thích ứng thời tiết
 What drops down from the island	Những gì trượt xuống từ island
 What the closed island shows	Những gì island hiển thị khi đóng
 What you copy, kept for later	Những gì bạn sao chép, được lưu để dùng sau
@@ -629,4 +632,3 @@ under 1 min	dưới 1 phút
 {}d	{}ng
 {}h	{}g
 {}m	{}p
-File Fly	File Fly

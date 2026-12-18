@@ -124,6 +124,7 @@ Events from the calendars you use	אירועים מלוחות השנה שבהם 
 Every screen	כל המסכים
 Extend	הרחב
 Fetched from LRCLIB using only the song title and artist	מתקבלות מ-LRCLIB לפי שם השיר והאמן בלבד
+File Fly	File Fly
 Files	קבצים
 Find an app	חפש יישום
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	מצא את "Calendar Subscription URL" (או את "Project calendar feed" של פרויקט).
@@ -236,6 +237,7 @@ Magnifier	זכוכית מגדלת
 Main screen	המסך הראשי
 Make it…	המר ל…
 Make them… (one PDF for all)	המר ל… (PDF אחד לכולם)
+Match island and taskbar colors to the weather	Match island and taskbar colors to the weather
 Maximised and snapped windows stop below it	חלונות מוגדלים ומוצמדים נעצרים מתחתיו
 Measuring…	מודד…
 Memory	זיכרון
@@ -542,6 +544,7 @@ Volume per app	עוצמת קול לכל יישום
 Volume, Wi-Fi and more in one click	עוצמת קול, Wi-Fi ועוד בלחיצה אחת
 Wait for this one first	המתן קודם לזה
 Weather	מזג אוויר
+Weather adaptive colors	Weather adaptive colors
 What drops down from the island	מה יורד מהאי
 What the closed island shows	מה האי הסגור מציג
 What you copy, kept for later	מה שאתה מעתיק, שמור לאחר כך
@@ -629,4 +632,3 @@ under 1 min	פחות מדקה
 {}d	{} ימ'
 {}h	{} שע'
 {}m	{} דק'
-File Fly	File Fly

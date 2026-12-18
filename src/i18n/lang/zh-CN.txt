@@ -124,6 +124,7 @@ Events from the calendars you use	来自你所用日历的日程
 Every screen	所有屏幕
 Extend	扩展
 Fetched from LRCLIB using only the song title and artist	仅凭歌曲名和歌手从 LRCLIB 获取
+File Fly	File Fly
 Files	文件
 Find an app	查找应用
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	找到“日历订阅 URL”（或项目的“项目日历源”）。
@@ -236,6 +237,7 @@ Magnifier	放大镜
 Main screen	主屏幕
 Make it…	转换为…
 Make them… (one PDF for all)	转换为…（全部合成一个 PDF）
+Match island and taskbar colors to the weather	Match island and taskbar colors to the weather
 Maximised and snapped windows stop below it	最大化和贴靠的窗口停在它下方
 Measuring…	正在测量…
 Memory	内存
@@ -542,6 +544,7 @@ Volume per app	按应用调节音量
 Volume, Wi-Fi and more in one click	一键调整音量、Wi-Fi 等
 Wait for this one first	请先等待当前任务完成
 Weather	天气
+Weather adaptive colors	Weather adaptive colors
 What drops down from the island	从灵动岛下拉显示的内容
 What the closed island shows	灵动岛收起时显示的内容
 What you copy, kept for later	保留你复制的内容，供以后使用
@@ -629,4 +632,3 @@ under 1 min	不到 1 分钟
 {}d	{}天
 {}h	{}小时
 {}m	{}分钟
-File Fly	File Fly

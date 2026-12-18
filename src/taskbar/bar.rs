@@ -72,7 +72,7 @@ const HIGHLIGHT_RADIUS: f32 = 10.0;
 const WIDE_INSET: f32 = 3.0;
 const HOVER_ALPHA: u8 = 0x1A;
 /// The glass's lit rim, on the side facing the middle of the screen.
-const RIM: Rgba = Rgba(0xFF, 0xFF, 0xFF, 0x1A);
+
 const LINE_H: f32 = 16.0;
 const TEXT_SIZE: f32 = 12.0;
 /// The network's speed, always showing: two short lines.
@@ -966,8 +966,12 @@ fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look
     let (theme, side, hair) = (look.theme, look.side, look.hair);
     // The glass catches the light on the side facing the middle of the
     // screen; the light follows the corners round and dies away there.
-    let (lit, dark) = (rim_point(body, 0.0, 0.0, side), rim_point(body, look.radius, 0.0, side));
-    p.fading_stroke(&rim_path(body, look.radius, hair / 2.0, side), hair, RIM, lit, dark);
+    let rim = crate::render::island::island_rim(theme.tint);
+    if look.radius > 0.0 {
+        p.round_rect_stroke(body, look.radius, hair, rim);
+    } else {
+        p.stroke(&rim_path(body, hair, hair / 2.0, side), hair, rim);
+    }
     if has_room(parts.start) {
         windows_logo(p, parts.start, logo_colours(scene.start_logo, scene.accent), look.zoom(parts.start));
     }

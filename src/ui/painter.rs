@@ -53,7 +53,7 @@ pub(crate) fn reset_music_wave() {
 fn rhythm_level(now: u64) -> (f32, [f32; 16]) {
     RHYTHM.with(|cell| {
         let mut m = cell.borrow_mut();
-        if m.refreshed.is_none_or(|at| now.saturating_sub(at) >= 5000) {
+        if m.refreshed.is_none_or(|at| now.saturating_sub(at) >= 30000) {
             use windows::Win32::Media::Audio::{IMMDeviceEnumerator, MMDeviceEnumerator, eRender, eConsole};
             use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_ALL};
             m.meter = (|| -> Result<_> { unsafe {
@@ -62,7 +62,7 @@ fn rhythm_level(now: u64) -> (f32, [f32; 16]) {
             } })().ok();
             m.refreshed = Some(now);
         }
-        if m.sampled.is_none_or(|at| now.saturating_sub(at) >= 48) {
+        if m.sampled.is_none_or(|at| now.saturating_sub(at) >= 64) {
             m.target = m.meter.as_ref().and_then(|v| unsafe { v.GetPeakValue().ok() })
                 .filter(|v| v.is_finite()).unwrap_or(0.0).clamp(0.0, 1.0).sqrt();
             let slot = m.cursor;
@@ -283,7 +283,7 @@ impl Painter<'_> {
                 let _ = f.SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP);
             }
             let mut formats = self.cache.formats.borrow_mut();
-            if formats.len() >= 48 {
+            if formats.len() >= 24 {
                 if let Some(old) = formats.keys().next().copied() { formats.remove(&old); }
             }
             formats.insert(key, f.clone());
@@ -307,21 +307,26 @@ impl Painter<'_> {
     }
 
     /// Open contour along the exposed hanging body, not a second pill.
-    pub fn hanging_rim(&mut self, r: RectF, radius: f32, shoulder: f32, color: Rgba) {
+    pub fn hanging_rim(&mut self, r: RectF, radius: f32, shoulder: f32, color: Rgba, width: f32) {
+        let half = width * 0.5;
         let rad = radius.min(r.h * 0.5).min(r.w * 0.5).max(0.0);
         let bottom = r.y + r.h;
         let right = r.x + r.w;
         let start = r.y + shoulder.min(r.h - rad).max(0.0);
         let mut pts = [Vector2 { x: 0.0, y: 0.0 }; 36];
-        pts[0] = Vector2 { x: r.x + 0.5, y: start };
+        pts[0] = Vector2 { x: r.x + half, y: start };
         for i in 0..=16 {
             let a = std::f32::consts::PI - std::f32::consts::FRAC_PI_2 * i as f32 / 16.0;
-            pts[1+i] = Vector2 { x: r.x + rad + (rad-0.5).max(0.0)*a.cos(), y: bottom-rad+(rad-0.5).max(0.0)*a.sin() };
+            pts[1+i] = Vector2 { x: r.x + rad + (rad-half).max(0.0)*a.cos(), y: bottom-rad+(rad-half).max(0.0)*a.sin() };
             let b = std::f32::consts::FRAC_PI_2 - std::f32::consts::FRAC_PI_2 * i as f32 / 16.0;
-            pts[18+i] = Vector2 { x: right-rad+(rad-0.5).max(0.0)*b.cos(), y: bottom-rad+(rad-0.5).max(0.0)*b.sin() };
+            pts[18+i] = Vector2 { x: right-rad+(rad-half).max(0.0)*b.cos(), y: bottom-rad+(rad-half).max(0.0)*b.sin() };
         }
-        pts[35] = Vector2 { x: right-0.5, y: start };
-        self.stroke(&pts, 1.0, color);
+        pts[35] = Vector2 { x: right-half, y: start };
+        // Keep the physical screen edge free of rim pixels.
+        let top = r.y + width;
+        self.push_clip(RectF { x: r.x, y: top, w: r.w, h: (bottom - top).max(0.0) });
+        self.stroke(&pts, width, color);
+        self.pop_clip();
     }
 
     /// A rounded rectangle lit from above: `c` at `alpha` at the top fading
@@ -503,6 +508,14 @@ impl Painter<'_> {
     }
 
     /// A round-capped line (or polyline).
+    /// Lightweight weather polyline: no path geometry or stroke-style allocation.
+    pub fn weather_line(&mut self, pts: &[Vector2], width: f32, c: Rgba) {
+        self.set(c);
+        for pair in pts.windows(2) {
+            unsafe { self.ctx.DrawLine(pair[0], pair[1], &self.brush, width, None); }
+        }
+    }
+
     pub fn stroke(&mut self, pts: &[Vector2], width: f32, c: Rgba) {
         self.path(pts, false, width, c);
     }
@@ -652,9 +665,9 @@ impl Painter<'_> {
         let value = if value.is_finite() { value.clamp(0.0, 1.0) } else { 0.0 };
         let now = unsafe { windows::Win32::System::SystemInformation::GetTickCount64() };
         let (level, history) = if playing { rhythm_level(now) } else { (0.0, [0.0; 16]) };
-        let n = ((r.w / 4.0).floor() as usize).clamp(1, 64);
+        let n = ((r.w / 6.0).floor() as usize).clamp(1, 48);
         let step = r.w / n as f32;
-        let width = (step * 0.68).min(4.0);
+        let width = (step * 0.72).min(6.0);
         let phase = if playing { (now % 1600) as f32 / 1600.0 * std::f32::consts::TAU } else { 0.0 };
         for i in 0..n {
             let t = (i as f32 + 0.5) / n as f32;
@@ -663,7 +676,7 @@ impl Painter<'_> {
             let f = pos.fract();
             let local = history[j] * (1.0 - f) + history[(j + 1).min(15)] * f;
             let pulse = 0.5 + 0.5 * (phase + t * 22.0).sin();
-            let h = (r.h * (0.16 + (0.28 * local + 0.65 * level) * (0.55 + 0.45 * pulse))).clamp(r.h.min(width), r.h);
+            let h = (r.h * (0.30 + (0.32 * local + 0.85 * level) * (0.55 + 0.45 * pulse))).clamp(r.h.min(width), r.h);
             let mix = |a: u8, b: u8| (a as f32 + (b as f32 - a as f32) * t).round() as u8;
             let rect = RectF { x: r.x + step * (i as f32 + 0.5) - width * 0.5, y: r.y + (r.h - h) * 0.5, w: width, h };
             let rr = D2D1_ROUNDED_RECT { rect: d2d_rect(rect), radiusX: width * 0.5, radiusY: width * 0.5 };
@@ -673,7 +686,12 @@ impl Painter<'_> {
                 unsafe { self.ctx.FillRoundedRectangle(&rr, &self.brush) };
             }
             if filled > 0.0 {
-                self.set(Rgba(mix(178, 100), mix(166, 224), mix(255, 200), 255));
+                let shimmer = if playing {
+                    let d = (std::f32::consts::TAU * (t - (now % 3200) as f32 / 3200.0)).cos();
+                    0.16 * (0.5 + 0.5 * d).powi(4)
+                } else { 0.0 };
+                let light = |v: u8| (v as f32 + (255.0 - v as f32) * shimmer).round() as u8;
+                self.set(Rgba(light(mix(178, 100)), light(mix(166, 224)), light(mix(255, 200)), 255));
                 if filled < width { self.push_clip(RectF { w: filled, ..rect }); }
                 unsafe { self.ctx.FillRoundedRectangle(&rr, &self.brush) };
                 if filled < width { self.pop_clip(); }

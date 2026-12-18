@@ -159,6 +159,7 @@ fn same_bars(a: &TaskbarCfg, b: &TaskbarCfg) -> bool {
 /// Work queued while the host was busy.
 enum Deferred {
     Sync(Box<Config>, RenderDevice, EventSender),
+    Theme(Theme),
     Foreground,
     Displays,
     Shutdown,
@@ -354,6 +355,7 @@ fn run(job: Deferred) {
     }
     enter(|slot| match job {
         Deferred::Sync(cfg, dev, tx) => sync_slot(slot, &cfg, &dev, &tx),
+        Deferred::Theme(t) => slot.iter_mut().for_each(|h| { h.set_theme(&t); h.redraw_all(); }),
         Deferred::Foreground => slot.iter_mut().for_each(Host::on_foreground),
         Deferred::Displays => slot.iter_mut().for_each(Host::on_displays_changed),
         Deferred::Shutdown => drop(slot.take()),
@@ -372,6 +374,10 @@ fn run(job: Deferred) {
         Deferred::Pins => slot.iter_mut().for_each(Host::on_windows_pins),
         Deferred::Net => slot.iter_mut().for_each(Host::on_net_changed),
     });
+}
+
+pub fn sync_island_theme(theme: &Theme) {
+    run(Deferred::Theme(theme.clone()));
 }
 
 /// Starts, changes or stops the taskbar to match `cfg.taskbar`.

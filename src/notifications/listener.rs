@@ -19,7 +19,8 @@ use crate::events::{AppEvent, EventSender};
 use crate::log;
 
 /// Fallback poll period when Windows won't send change events to this app.
-const POLL_MS: u64 = 3000;
+const POLL_MS: u64 = 15000;
+const EVENT_WATCHDOG_MS: u64 = 60000;
 /// 100 ns ticks between 1601-01-01 and 1970-01-01.
 const EPOCH_DIFF_TICKS: i64 = 116_444_736_000_000_000;
 
@@ -120,7 +121,7 @@ fn run(tx: &EventSender, rx: &Receiver<Cmd>, refresh: Sender<Cmd>) -> windows::c
         loop {
             match next(rx, None) {
                 None => return Ok(()),
-                Some(Cmd::Refresh) => break,
+                Some(Cmd::Refresh) | Some(Cmd::Active(true)) => break,
                 _ => {}
             }
         }
@@ -144,21 +145,40 @@ fn run(tx: &EventSender, rx: &Receiver<Cmd>, refresh: Sender<Cmd>) -> windows::c
 fn serve(l: &UserNotificationListener, tx: &EventSender, rx: &Receiver<Cmd>, events: bool) {
     log::debug(&format!("notifications: change events {}", if events { "on" } else { "off, polling" }));
     let mut active = true;
-    let mut last = 0u64;
-    let mut send = |l: &UserNotificationListener| match read_all(l) {
+    let mut last = None;
+    let mut access_ok = true;
+    let mut send = |l: &UserNotificationListener| {
+        if l.GetAccessStatus().ok() != Some(UserNotificationListenerAccessStatus::Allowed) {
+            if access_ok { tx.send(AppEvent::NotificationAccess(false)); }
+            access_ok = false;
+            last = None;
+            return;
+        }
+        match read_all(l) {
         Ok(items) => {
             let h = digest(&items);
-            if h != last {
-                last = h;
+            if !access_ok { tx.send(AppEvent::NotificationAccess(true)); }
+            access_ok = true;
+            if Some(h) != last {
+                last = Some(h);
                 tx.send(AppEvent::Notifications(items));
             }
         }
-        Err(e) => log::debug(&format!("notifications read failed: {e}")),
+        Err(e) => {
+            if access_ok { tx.send(AppEvent::NotificationAccess(false)); }
+            access_ok = false;
+            last = None;
+            log::debug(&format!("notifications read failed: {e}"));
+        }
+        }
     };
     send(l);
-    while let Some(cmd) = next(rx, active.then_some(Duration::from_millis(POLL_MS))) {
+    while let Some(cmd) = next(rx, active.then_some(Duration::from_millis(if events { EVENT_WATCHDOG_MS } else { POLL_MS }))) {
         match cmd {
             Cmd::Active(on) => {
+                if active == on {
+                    continue;
+                }
                 active = on;
                 if !on {
                     continue;
