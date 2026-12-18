@@ -69,9 +69,9 @@ pub fn signature_status() -> (String, String, String) {
         wide_to_string(&buf, n)
     };
     let weekday = format_date(w!("dddd"));
-    let date = format_date(w!("d MMM"));
+    let date = format_date(w!("d MMM yyyy"));
     (format!("{:02}:{:02}", t.wHour, t.wMinute), weekday,
-        if date.is_empty() { format!("{:02}/{:02}", t.wDay, t.wMonth) } else { date })
+        if date.is_empty() { format!("{:02}/{:02}/{:04}", t.wDay, t.wMonth, t.wYear) } else { date })
 }
 
 /// Today in short, with its weekday ("Mon 7 Dec").

@@ -1,16 +1,19 @@
-//! Explicit LocalSend companion integration. Never launches a service on startup.
+//! Minimal File Fly drop surface: drag files in, then choose a recipient in
+//! the installed LocalSend companion. No extra buttons or intermediate steps.
 use crate::config::Rgba;
 use crate::events::AppEvent;
 use crate::layout::RectF;
 use crate::panels::{Ctx, Panel, PanelId};
-use crate::ui::hit::{Action, HitRegion};
+use crate::ui::hit::HitRegion;
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum FlyAction { Open, Install, Vault, Restore }
 
 #[derive(Default)]
-pub struct FlyPanel { status: &'static str, mode: Option<bool>, busy: bool }
+pub struct FlyPanel {
+    status: &'static str,
+}
 
 impl FlyPanel { pub fn new() -> Self { Self::default() } }
 
@@ -28,65 +31,56 @@ fn companion() -> Option<std::path::PathBuf> {
 impl Panel for FlyPanel {
     fn id(&self) -> PanelId { PanelId::FileFly }
     fn on_open(&mut self, _: &mut Ctx) {}
-    fn on_close(&mut self, _: &mut Ctx) { self.status = ""; self.mode = None; super::drop::arm_vault(false); }
-    fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
+    fn on_close(&mut self, _: &mut Ctx) { self.status = ""; }
+
+    fn draw(&mut self, p: &mut Painter, area: RectF, _hits: &mut Vec<HitRegion>) {
         let theme = p.theme.clone();
-        let style = TextStyle { size: 13.0, color: theme.text, align: Align::Center, ..TextStyle::default() };
+        let center = TextStyle { size: 13.0, color: theme.text, align: Align::Center, ..TextStyle::default() };
+        let small = TextStyle { size: 11.0, color: theme.subtext, align: Align::Center, ..TextStyle::default() };
         p.push_clip(area);
         p.round_rect(area, 14.0, Rgba(theme.text.0, theme.text.1, theme.text.2, 12));
-        p.icon('\u{E72D}', RectF { y: area.y+6.0, h: 32.0, ..area }, 25.0, theme.accent);
-        p.text("File Fly", RectF { y: area.y+30.0, h: 22.0, ..area }, &TextStyle { size: 16.0, weight: 600, ..style.clone() });
-        p.text("LocalSend companion · iPhone / Mac / PC", RectF { y: area.y+53.0, h: 20.0, ..area }, &style);
-        p.text("AirDrop unavailable here · Verify receiver in LocalSend.", RectF { y: area.y+73.0, h: 20.0, ..area }, &TextStyle { size: 11.0, color: theme.subtext, ..style.clone() });
-        let w = ((area.w-24.0)/2.0).min(190.0).max(0.0);
-        for (i, (label, action)) in [("Open LocalSend", FlyAction::Open), ("Get LocalSend", FlyAction::Install), ("Encrypt file", FlyAction::Vault), ("Restore file", FlyAction::Restore)].into_iter().enumerate() {
-            let r = RectF { x: area.x+area.w/2.0-w-4.0+(i%2) as f32*(w+8.0), y: area.y+96.0+(i/2) as f32*34.0, w, h: 30.0 };
-            if r.y+r.h <= area.y+area.h {
-                p.round_rect(r, 8.0, Rgba(theme.accent.0, theme.accent.1, theme.accent.2, 42));
-                p.text(label, r, &style);
-                hits.push(HitRegion { rect: r, action: Action::FileFly(action), drag: false });
-            }
+
+        // One large drop target, matching the former File Shelf interaction.
+        let inset = 12.0_f32.min(area.w.max(0.0) * 0.04);
+        let drop = RectF {
+            x: area.x + inset,
+            y: area.y + inset,
+            w: (area.w - inset * 2.0).max(0.0),
+            h: (area.h - inset * 2.0).max(0.0),
+        };
+        p.round_rect(drop, 12.0, Rgba(theme.accent.0, theme.accent.1, theme.accent.2, 22));
+        p.round_rect_stroke(drop.inset(0.75), 11.0, 1.0, Rgba(theme.accent.0, theme.accent.1, theme.accent.2, 105));
+        let icon = RectF { y: drop.y + (drop.h * 0.22).max(8.0), h: 34.0, ..drop };
+        p.icon('\u{E898}', icon, 27.0, theme.accent);
+        p.text("Drop files here", RectF { y: icon.y + 36.0, h: 23.0, ..drop }, &TextStyle { size: 16.0, weight: 600, ..center.clone() });
+        p.text("Drag photos, videos or folders to send", RectF { y: icon.y + 60.0, h: 20.0, ..drop }, &center);
+        p.text("Choose the receiving device when prompted", RectF { y: icon.y + 82.0, h: 18.0, ..drop }, &small);
+        if !self.status.is_empty() {
+            p.text(self.status, RectF { y: drop.y + drop.h - 25.0, h: 18.0, ..drop }, &small);
         }
-        p.text(self.status, RectF { y: area.y+162.0, h: 24.0, ..area }, &TextStyle { size: 11.0, color: theme.subtext, ..style });
         p.pop_clip();
     }
-    fn on_action(&mut self, a: &Action, _: &mut Ctx) -> bool {
-        match a {
-            Action::FileFly(FlyAction::Open) => {
-                self.status = match companion() {
-                    Some(path) => match std::process::Command::new(path).spawn() {
-                        Ok(_) => "Select files or receive in LocalSend.",
-                        Err(_) => "Could not start LocalSend.",
-                    },
-                    None => "LocalSend not found. Install it first.",
-                };
-            }
-            Action::FileFly(FlyAction::Install) => crate::controls::system::open("https://localsend.org/download"),
-            Action::FileFly(FlyAction::Vault | FlyAction::Restore) => {
-                if !self.busy { self.mode = Some(matches!(a, Action::FileFly(FlyAction::Restore))); super::drop::arm_vault(true); self.status = "Drop one file onto File Fly."; }
-            }
-            _ => return false,
-        }
-        true
-    }
+
+    // Kept for compatibility with existing saved hit/action references; the
+    // simplified panel deliberately draws no buttons.
+    fn on_action(&mut self, _: &crate::ui::hit::Action, _: &mut Ctx) -> bool { false }
+
     fn on_event(&mut self, e: &AppEvent, ctx: &mut Ctx) -> bool {
         match e {
             AppEvent::FileFly(super::News::Dropped { files, convert: true, .. }) => {
+                // Preserve the existing file-conversion route when it is used.
                 ctx.tx.send(AppEvent::Tool(crate::tools::News::Files(files.clone())));
                 true
             }
-            AppEvent::FileFly(super::News::VaultDone(ok)) => { self.busy=false; self.status=if *ok { "Completed. Original retained." } else { "Vault failed. Check disk, output and account." }; true }
             AppEvent::FileFly(super::News::Dropped { files, .. }) => {
-                if self.busy { return true; }
-                if let Some(restore)=self.mode.take() {
-                    super::drop::arm_vault(false);
-                    if files.len()!=1 { self.status="Select exactly one file."; return true; }
-                    let path=std::path::PathBuf::from(&files[0]); let tx=ctx.tx.clone();
-                    self.busy=true; self.status="Processing file...";
-                    if std::thread::Builder::new().stack_size(256*1024).spawn(move || {
-                        let ok=super::vault::process(&path,restore).is_ok(); tx.send(AppEvent::FileFly(super::News::VaultDone(ok)));
-                    }).is_err() { self.busy=false; self.status="Could not start vault worker."; }
-                } else { self.status = "Choose Encrypt or Restore before dropping a file."; }
+                if files.is_empty() { return true; }
+                self.status = match companion() {
+                    Some(path) => match std::process::Command::new(path).args(files).spawn() {
+                        Ok(_) => "Files handed to LocalSend. Choose the recipient.",
+                        Err(_) => "Could not start LocalSend.",
+                    },
+                    None => "LocalSend is required for cross-device transfer.",
+                };
                 true
             }
             _ => false,

@@ -49,7 +49,7 @@ fn polygon(factory: &ID2D1Factory, pts: &[Vector2]) -> Result<ID2D1Geometry> {
 /// Points of a shoulder `s` px square: filled along the top and the side
 /// that touches the island, with a quarter-circle hollow facing outward.
 pub fn shoulder_points(s: f32, left: bool) -> Vec<Vector2> {
-    const ARC_STEPS: usize = 24;
+    const ARC_STEPS: usize = 48;
     let mirror = |x: f32| if left { x } else { s - x };
     let mut pts = vec![Vector2 { x: mirror(0.0), y: 0.0 }, Vector2 { x: mirror(s), y: 0.0 }, Vector2 { x: mirror(s), y: s }];
     // Arc centred on the outer bottom corner, from the inner bottom corner up to the outer top.
@@ -130,6 +130,7 @@ pub struct Shoulders {
     pieces: [Piece; 2],
     size_px: f32,
     edge: Edge,
+    metallic: bool,
 }
 
 impl Shoulders {
@@ -146,13 +147,42 @@ impl Shoulders {
             parent.Children()?.InsertAtBottom(&root)?;
             Ok(Piece { root, backdrop, tint })
         };
-        Ok(Self { c: c.clone(), factory: factory.clone(), island: island.clone(), pieces: [piece()?, piece()?], size_px: 0.0, edge: Edge::Top })
+        Ok(Self { c: c.clone(), factory: factory.clone(), island: island.clone(), pieces: [piece()?, piece()?], size_px: 0.0, edge: Edge::Top, metallic: false })
     }
 
     pub fn set_brushes(&self, backdrop: &CompositionBrush, tint: Option<&CompositionBrush>) -> Result<()> {
         for p in &self.pieces {
             p.backdrop.SetBrush(backdrop)?;
             p.tint.SetBrush(tint)?;
+        }
+        Ok(())
+    }
+
+    /// Reuse the existing tint sprite for the outer rim; no extra surface.
+    pub fn set_metallic_brushes(&mut self, base: &CompositionBrush, rim: &CompositionBrush) -> Result<()> {
+        self.set_brushes(base, Some(rim))?;
+        if !self.metallic {
+            self.metallic = true;
+            if self.size_px > 0.0 { self.update_rim(self.size_px)?; }
+        }
+        Ok(())
+    }
+
+    fn update_rim(&self, s: f32) -> Result<()> {
+        // The shoulder's outer arc is a quarter circle. Its inset is a
+        // concentric arc, clipped by the existing shoulder silhouette.
+        for (i, p) in self.pieces.iter().enumerate() {
+            let mut pts = Vec::with_capacity(98);
+            let mirror = |x: f32| if i == 0 { x } else { s - x };
+            for (r, reverse) in [(s, false), (s + 1.0, true)] {
+                for j in 0..=48 {
+                    let k = if reverse { 48-j } else { j };
+                    let a = -FRAC_PI_2 * k as f32 / 48.0;
+                    pts.push(Vector2 { x: mirror(r*a.cos()), y: s+r*a.sin() });
+                }
+            }
+            let geo = self.c.CreatePathGeometryWithPath(&path(&self.factory, &pts)?)?;
+            p.tint.SetClip(&self.c.CreateGeometricClipWithGeometry(&geo)?)?;
         }
         Ok(())
     }
@@ -193,6 +223,7 @@ impl Shoulders {
                 a.SetScalarParameter(&HSTRING::from("ay"), ay)?;
                 p.root.StartAnimation(&HSTRING::from("Offset"), &a)?;
             }
+            if self.metallic && edge == Edge::Top { self.update_rim(s)?; }
             self.size_px = s;
             self.edge = edge;
         }

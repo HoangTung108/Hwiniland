@@ -38,7 +38,7 @@ struct Target {
 }
 
 fn accepts(fly: bool, convert: bool, count: usize) -> bool {
-    convert || (fly && count == 1)
+    convert || (fly && count > 0 && count <= 64)
 }
 
 /// The files stay where they are: never a move.
@@ -69,10 +69,10 @@ impl IDropTarget_Impl for Target_Impl {
     fn DragEnter(&self, data: Ref<IDataObject>, _keys: MODIFIERKEYS_FLAGS, pt: &POINTL, effect: *mut DROPEFFECT) -> Result<()> {
         // Our own drags (a clipboard card, a file of the fly) start over the island.
         let files = if dragout::running() { Vec::new() } else { data.as_ref().map(dropped_files).unwrap_or_default() };
-        let convert = !VAULT_ARMED.load(Ordering::Relaxed) && TOOLS.load(Ordering::Relaxed) && files.iter().any(|f| kind_of(f).is_some());
+        let convert = !FLY.load(Ordering::Relaxed) && !VAULT_ARMED.load(Ordering::Relaxed) && TOOLS.load(Ordering::Relaxed) && files.iter().any(|f| kind_of(f).is_some());
         let fly = FLY.load(Ordering::Relaxed);
         self.convert.store(convert, Ordering::Relaxed);
-        self.good.store(accepts(fly && VAULT_ARMED.load(Ordering::Relaxed), convert, files.len()), Ordering::Relaxed);
+        self.good.store(accepts(fly, convert, files.len()), Ordering::Relaxed);
         if convert {
             self.tx.send(AppEvent::Tool(tools::News::DragIn));
         }
@@ -98,6 +98,10 @@ impl IDropTarget_Impl for Target_Impl {
             return Ok(());
         }
         let files = data.as_ref().map(dropped_files).unwrap_or_default();
+        if !accepts(FLY.load(Ordering::Relaxed), self.convert.load(Ordering::Relaxed), files.len()) {
+            if let Some(e) = unsafe { effect.as_mut() } { *e = DROPEFFECT_NONE; }
+            return Ok(());
+        }
         self.tx.send(if FLY.load(Ordering::Relaxed) && !self.convert.load(Ordering::Relaxed) {
             AppEvent::FileFly(News::Dropped { files, x: pt.x, y: pt.y, convert: self.convert.load(Ordering::Relaxed) })
         } else {
@@ -125,7 +129,8 @@ mod tests {
     fn vault_accepts_one_non_convertible_file() {
         assert!(accepts(true, false, 1));
         assert!(!accepts(true, false, 0));
-        assert!(!accepts(true, false, 2));
+        assert!(accepts(true, false, 2));
+        assert!(!accepts(true, false, 65));
         assert!(!accepts(false, false, 1));
         assert!(accepts(false, true, 2));
     }

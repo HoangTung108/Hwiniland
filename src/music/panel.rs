@@ -249,7 +249,7 @@ fn draw_controls(
 
 /// The same capsule as the mini island, scaled for the seek hit area.
 fn draw_seek(p: &mut Painter, r: RectF, frac: f32, playing: bool) {
-    p.music_progress(RectF { y: r.y - 7.0, h: 14.0, ..r }, frac, playing);
+    p.music_progress(RectF { y: r.y - 9.0, h: 18.0, ..r }, frac, playing);
 }
 
 /// Lyrics kept for this many recent tracks.

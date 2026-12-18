@@ -32,6 +32,13 @@ use crate::events::WM_APP_ANIM_DONE;
 use crate::render::device::RenderDevice;
 use crate::render::shoulder::{Edge, Shoulders, body_clip};
 
+/// Shared rim colour for the compositor shoulders and D2D body.
+pub fn island_rim(base: Rgba) -> Rgba {
+    let light = (u16::from(base.0) * 3 + u16::from(base.1) * 6 + u16::from(base.2)) / 10 > 128;
+    let channel = |v: u8| if light { v.saturating_sub(85) } else { v.saturating_add(105) };
+    Rgba(channel(base.0), channel(base.1), channel(base.2), 255)
+}
+
 /// Spring feel: slightly under-damped, quick.
 const SPRING_DAMPING: f32 = 0.82;
 const SPRING_PERIOD_100NS: i64 = 240_000; // 24 ms
@@ -316,13 +323,15 @@ impl IslandVisual {
         let c = &self.dev_compositor;
         // Keep the island readable even on bright windows, without a new effect.
         let mut dense = t.clone();
-        dense.tint.3 = dense.tint.3.max(252);
+        dense.tint.3 = dense.tint.3.max(254);
         let t = &dense;
         if self.content_from_island {
-            let tint: CompositionBrush = c.CreateColorBrushWithColor(color(t.tint))?.cast()?;
-            self.backdrop.SetBrush(&tint)?;
+            // One opaque colour across the body and both shoulders.
+            let base: CompositionBrush = c.CreateColorBrushWithColor(color(Rgba(t.tint.0, t.tint.1, t.tint.2, 255)))?.cast()?;
+            self.backdrop.SetBrush(&base)?;
             self.tint.SetBrush(None::<&CompositionBrush>)?;
-            self.shoulders.set_brushes(&tint, None)?;
+            let rim: CompositionBrush = c.CreateColorBrushWithColor(color(island_rim(t.tint)))?.cast()?;
+            self.shoulders.set_metallic_brushes(&base, &rim)?;
             return Ok(());
         }
         match t.backdrop {

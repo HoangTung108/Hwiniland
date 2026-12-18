@@ -125,9 +125,17 @@ pub fn island_size_dip(cfg: &IslandCfg, size: SizeClass) -> (f32, f32) {
     }
 }
 
+/// Fit the requested dimensions to the actual monitor in DIPs.
+pub fn fitted_size_dip(monitor: RectI, scale: f32, cfg: &IslandCfg, size: SizeClass) -> (f32, f32) {
+    let (w, h) = island_size_dip(cfg, size);
+    let scale = scale.max(0.1);
+    let offset = if cfg.shape == Shape::Floating && !matches!(size, SizeClass::Slim | SizeClass::MicroMusic | SizeClass::MicroNotification) { cfg.top_offset.max(0.0) } else { 0.0 };
+    (w.min((monitor.width() as f32 / scale).max(1.0)), h.min((monitor.height() as f32 / scale - offset).max(1.0)))
+}
+
 /// The island's screen rectangle: horizontally centred on the monitor, at the top.
 pub fn island_rect(monitor: RectI, scale: f32, cfg: &IslandCfg, size: SizeClass) -> RectI {
-    let (w_dip, h_dip) = island_size_dip(cfg, size);
+    let (w_dip, h_dip) = fitted_size_dip(monitor, scale, cfg, size);
     let w = (w_dip * scale).round() as i32;
     let h = (h_dip * scale).round() as i32;
     let top = match (cfg.shape, size) {
@@ -182,7 +190,12 @@ pub const SHOULDER_DIP: f32 = 12.0;
 /// as the slim line (too thin to carry a curve).
 pub fn shoulder_dip(cfg: &IslandCfg, size: SizeClass) -> f32 {
     match (cfg.shape, size) {
-        (Shape::Hanging, SizeClass::Slim | SizeClass::MicroMusic | SizeClass::MicroNotification) | (Shape::Floating, _) => 0.0,
+        (_, SizeClass::Slim) => 6.0,
+        // Micro islands use the same symmetric shoulder geometry as the
+        // regular hanging island. A narrower shoulder made the left and
+        // right joins look pinched against the 9-DIP capsule radius.
+        (_, SizeClass::MicroMusic | SizeClass::MicroNotification) => SHOULDER_DIP,
+        (Shape::Floating, _) => 0.0,
         (Shape::Hanging, _) => SHOULDER_DIP,
     }
 }
@@ -191,7 +204,8 @@ pub fn shoulder_dip(cfg: &IslandCfg, size: SizeClass) -> f32 {
 pub fn corner_radius(cfg: &IslandCfg, size: SizeClass, scale: f32) -> f32 {
     let (_, h) = island_size_dip(cfg, size);
     let r = match size {
-        SizeClass::Slim | SizeClass::MicroMusic | SizeClass::MicroNotification => h / 2.0,
+        SizeClass::Slim => h / 2.0,
+        SizeClass::MicroMusic | SizeClass::MicroNotification => (h - shoulder_dip(cfg, size)).max(0.0).min(h / 2.0),
         SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Notification => cfg.radius_collapsed,
         SizeClass::Level | SizeClass::Popup | SizeClass::Expanded => cfg.radius_expanded,
     };
@@ -370,8 +384,12 @@ mod tests {
         let float = IslandCfg { shape: Shape::Floating, ..Default::default() };
         assert_eq!(shoulder_dip(&hang, SizeClass::Collapsed), SHOULDER_DIP);
         assert_eq!(shoulder_dip(&hang, SizeClass::Expanded), SHOULDER_DIP);
-        assert_eq!(shoulder_dip(&hang, SizeClass::Slim), 0.0);
+        assert_eq!(shoulder_dip(&hang, SizeClass::Slim), 6.0);
+        assert_eq!(shoulder_dip(&hang, SizeClass::MicroMusic), SHOULDER_DIP);
+        assert_eq!(shoulder_dip(&hang, SizeClass::MicroNotification), SHOULDER_DIP);
         assert_eq!(shoulder_dip(&float, SizeClass::Expanded), 0.0);
+        assert_eq!(shoulder_dip(&float, SizeClass::MicroMusic), SHOULDER_DIP);
+        assert_eq!(shoulder_dip(&float, SizeClass::MicroNotification), SHOULDER_DIP);
     }
 
     #[test]
@@ -399,7 +417,8 @@ fn micro_states_keep_the_same_height() {
     let cfg = IslandCfg::default();
     for size in [SizeClass::MicroMusic, SizeClass::MicroNotification] {
         assert_eq!(island_size_dip(&cfg, size), (480.0, 18.0));
-        assert_eq!(shoulder_dip(&cfg, size), 0.0);
+        assert_eq!(shoulder_dip(&cfg, size), SHOULDER_DIP);
+        assert!(corner_radius(&cfg, size, 1.0) + shoulder_dip(&cfg, size) <= 18.0);
     }
     assert!(SizeClass::MicroNotification.is_popup());
     assert!(!SizeClass::MicroMusic.is_popup());
@@ -411,4 +430,15 @@ fn precision_intersection_clips_and_rejects_outside() {
     let b = RectF { x: 0.0, y: 15.0, w: 20.0, h: 30.0 };
     assert_eq!(a.intersection(b), Some(RectF { x: 10.0, y: 15.0, w: 10.0, h: 15.0 }));
     assert!(a.intersection(RectF { x: 30.0, ..a }).is_none());
+}
+
+#[test]
+fn fitted_island_stays_on_small_high_dpi_screen() {
+    let monitor = RectI { left: -640, top: 0, right: 0, bottom: 480 };
+    let cfg = IslandCfg::default();
+    for size in SizeClass::ALL {
+        let r = island_rect(monitor, 2.0, &cfg, size);
+        assert!(r.left >= monitor.left && r.right <= monitor.right);
+        assert!(r.bottom <= monitor.bottom);
+    }
 }

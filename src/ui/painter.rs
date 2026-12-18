@@ -62,7 +62,7 @@ fn rhythm_level(now: u64) -> (f32, [f32; 16]) {
             } })().ok();
             m.refreshed = Some(now);
         }
-        if m.sampled.is_none_or(|at| now.saturating_sub(at) >= 80) {
+        if m.sampled.is_none_or(|at| now.saturating_sub(at) >= 48) {
             m.target = m.meter.as_ref().and_then(|v| unsafe { v.GetPeakValue().ok() })
                 .filter(|v| v.is_finite()).unwrap_or(0.0).clamp(0.0, 1.0).sqrt();
             let slot = m.cursor;
@@ -72,7 +72,7 @@ fn rhythm_level(now: u64) -> (f32, [f32; 16]) {
         }
         // Preserve the previous envelope time constant regardless of render rate.
         let dt = m.animated.replace(now).map_or(16, |at| now.saturating_sub(at).min(250));
-        let base: f32 = if m.target > m.level { 0.45 } else { 0.18 };
+        let base: f32 = if m.target > m.level { 0.72 } else { 0.24 };
         let k = 1.0 - (1.0 - base).powf(dt as f32 / 50.0);
         m.level += (m.target - m.level) * k;
         (m.level, std::array::from_fn(|i| m.history[(m.cursor + i) % 16]))
@@ -304,6 +304,24 @@ impl Painter<'_> {
         let half = width / 2.0;
         let rr = D2D1_ROUNDED_RECT { rect: d2d_rect(r.inset(half)), radiusX: (radius - half).max(0.0), radiusY: (radius - half).max(0.0) };
         unsafe { self.ctx.DrawRoundedRectangle(&rr, &self.brush, width, None) }
+    }
+
+    /// Open contour along the exposed hanging body, not a second pill.
+    pub fn hanging_rim(&mut self, r: RectF, radius: f32, shoulder: f32, color: Rgba) {
+        let rad = radius.min(r.h * 0.5).min(r.w * 0.5).max(0.0);
+        let bottom = r.y + r.h;
+        let right = r.x + r.w;
+        let start = r.y + shoulder.min(r.h - rad).max(0.0);
+        let mut pts = [Vector2 { x: 0.0, y: 0.0 }; 36];
+        pts[0] = Vector2 { x: r.x + 0.5, y: start };
+        for i in 0..=16 {
+            let a = std::f32::consts::PI - std::f32::consts::FRAC_PI_2 * i as f32 / 16.0;
+            pts[1+i] = Vector2 { x: r.x + rad + (rad-0.5).max(0.0)*a.cos(), y: bottom-rad+(rad-0.5).max(0.0)*a.sin() };
+            let b = std::f32::consts::FRAC_PI_2 - std::f32::consts::FRAC_PI_2 * i as f32 / 16.0;
+            pts[18+i] = Vector2 { x: right-rad+(rad-0.5).max(0.0)*b.cos(), y: bottom-rad+(rad-0.5).max(0.0)*b.sin() };
+        }
+        pts[35] = Vector2 { x: right-0.5, y: start };
+        self.stroke(&pts, 1.0, color);
     }
 
     /// A rounded rectangle lit from above: `c` at `alpha` at the top fading
@@ -612,7 +630,10 @@ impl Painter<'_> {
         let phase = (now % 1600) as f32 / 1600.0 * std::f32::consts::TAU;
         for i in 0..n {
             let t = i as f32 / (n.saturating_sub(1).max(1)) as f32;
-            let local = history[(t * 15.0).round() as usize];
+            let pos = t * 15.0;
+            let j = pos.floor() as usize;
+            let f = pos.fract();
+            let local = history[j] * (1.0 - f) + history[(j + 1).min(15)] * f;
             let pulse = (phase + i as f32 * 1.7).sin().abs();
             let h = (r.h * (0.18 + (0.42 * local + 0.40 * level) * (0.35 + 0.65 * pulse))).clamp(r.h.min(width), r.h);
             let mix = |a: u8, b: u8| (a as f32 + (b as f32 - a as f32) * t).round() as u8;
@@ -629,12 +650,35 @@ impl Painter<'_> {
     pub fn music_progress(&mut self, r: RectF, value: f32, playing: bool) {
         if !r.w.is_finite() || !r.h.is_finite() || r.w <= 0.0 || r.h <= 0.0 { return; }
         let value = if value.is_finite() { value.clamp(0.0, 1.0) } else { 0.0 };
-        let rail = r.h.min(1.0);
-        if playing {
-            self.aurora_bars(RectF { h: (r.h - 2.0).max(0.0), ..r }, true);
+        let now = unsafe { windows::Win32::System::SystemInformation::GetTickCount64() };
+        let (level, history) = if playing { rhythm_level(now) } else { (0.0, [0.0; 16]) };
+        let n = ((r.w / 4.0).floor() as usize).clamp(1, 64);
+        let step = r.w / n as f32;
+        let width = (step * 0.68).min(4.0);
+        let phase = if playing { (now % 1600) as f32 / 1600.0 * std::f32::consts::TAU } else { 0.0 };
+        for i in 0..n {
+            let t = (i as f32 + 0.5) / n as f32;
+            let pos = t * 15.0;
+            let j = pos.floor() as usize;
+            let f = pos.fract();
+            let local = history[j] * (1.0 - f) + history[(j + 1).min(15)] * f;
+            let pulse = 0.5 + 0.5 * (phase + t * 22.0).sin();
+            let h = (r.h * (0.16 + (0.28 * local + 0.65 * level) * (0.55 + 0.45 * pulse))).clamp(r.h.min(width), r.h);
+            let mix = |a: u8, b: u8| (a as f32 + (b as f32 - a as f32) * t).round() as u8;
+            let rect = RectF { x: r.x + step * (i as f32 + 0.5) - width * 0.5, y: r.y + (r.h - h) * 0.5, w: width, h };
+            let rr = D2D1_ROUNDED_RECT { rect: d2d_rect(rect), radiusX: width * 0.5, radiusY: width * 0.5 };
+            let filled = (r.x + r.w * value - rect.x).clamp(0.0, width);
+            if filled < width {
+                self.set(Rgba(80, 87, 102, 255));
+                unsafe { self.ctx.FillRoundedRectangle(&rr, &self.brush) };
+            }
+            if filled > 0.0 {
+                self.set(Rgba(mix(178, 100), mix(166, 224), mix(255, 200), 255));
+                if filled < width { self.push_clip(RectF { w: filled, ..rect }); }
+                unsafe { self.ctx.FillRoundedRectangle(&rr, &self.brush) };
+                if filled < width { self.pop_clip(); }
+            }
         }
-        let track = RectF { y: if playing { r.y + r.h - rail } else { r.y + (r.h - rail) * 0.5 }, h: rail, ..r };
-        self.progress(track, value, self.theme.accent);
     }
 
     /// A slider: progress bar plus a round thumb.
