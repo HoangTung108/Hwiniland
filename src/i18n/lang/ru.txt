@@ -4,9 +4,7 @@
 1 event	1 событие
 7 days	7 дней
 A note before events	Напоминание перед событиями
-A thin strip at the end of the dock	Тонкая полоса в конце дока
 About this PC	О системе
-Accent colour	Цвет акцента
 Accessibility	Специальные возможности
 Activation	Активация
 Add a reminder, e.g. Meeting 15:30	Добавьте напоминание, например: Встреча 15:30
@@ -14,24 +12,18 @@ Add a task, e.g. Pay rent friday	Добавьте задачу, например
 Add a time, like 6pm or tomorrow	Добавьте время, например 18:00 или tomorrow
 Airplane mode	Режим «в самолете»
 All	Все
-All apps	Все приложения
 All day	Весь день
 Allow it in Windows Settings › Privacy & security › Notifications	Разрешите в разделе Параметры Windows › Конфиденциальность и защита › Уведомления
 Alt+Space	Alt+Пробел
-Always	Всегда
-Animation speed	Скорость анимации
 App	Приложение
 Appearance	Внешний вид
 Apps listed in the Task Manager tab	Приложения на вкладке «Диспетчер задач»
 Apps not kept	Исключённые приложения
-Apps on each screen	Приложения на каждом экране
 Apps show up here once they play something.	Приложения появятся здесь, когда что-то воспроизведут.
 Apps, Windows settings and your files, by name	Приложения, параметры Windows и ваши файлы по имени
 Auto	Авто
-Auto-hide	Автоскрытие
 Automatic	Автоматически
 Background	Фон
-Battery opens	Щелчок по батарее открывает
 Behaviour	Поведение
 Black	Черная
 Bluetooth	Bluetooth
@@ -39,14 +31,12 @@ Bluetooth and devices	Bluetooth и устройства
 Bluetooth devices	Устройства Bluetooth
 Bluetooth devices disconnecting	Отключение устройств Bluetooth
 Bluetooth is off	Bluetooth выключен
-Bottom	Снизу
 Brightness	Яркость
 Brightness can't be changed on this screen	Яркость этого экрана нельзя изменить
 Built-in screen	Встроенный экран
 Busy	Занят
 CPU	ЦП
 Calendar	Календарь
-Calm	Спокойная
 Camera	Камера
 Can't be read	Не удается прочитать
 Cancel	Отмена
@@ -62,13 +52,11 @@ Clear all?	Очистить все?
 Clear sky	Ясно
 Clear unpinned?	Очистить незакрепленные?
 Clear?	Очистить?
-Click to open Quick Controls on the island	Click to open Quick Controls on the island
 Clicking an item also pastes it where you were typing	Щелчок по элементу также вставляет его туда, где вы печатали
 Clipboard	Буфер обмена
 Clipboard history	Журнал буфера обмена
 Clipboard settings	Параметры буфера обмена
 Clock	Часы
-Clock on the dock	Часы в доке
 Clock while music plays	Часы во время музыки
 Close	Закрыть
 Close after leaving	Закрывать после ухода указателя
@@ -93,7 +81,6 @@ Copy the ICS link, then press Paste link.	Скопируйте ссылку ICS 
 Copy the link, then press Paste link.	Скопируйте ссылку и нажмите «Вставить ссылку».
 Copy “Secret address in iCal format”, then press Paste link.	Скопируйте «Закрытый адрес в формате iCal» и нажмите «Вставить ссылку».
 Couldn't be opened	Не удалось открыть
-Counts an app's new notifications on its icon	Показывает число новых уведомлений на значке приложения
 Ctrl+Space	Ctrl+Пробел
 DISK	ДИСК
 Data & about	Данные и сведения
@@ -103,11 +90,9 @@ Date and time	Дата и время
 Default apps	Приложения по умолчанию
 Delete it?	Удалить?
 Delete settings and history too	Также удалить параметры и журнал
-Desktop PCs only	Только настольные ПК
 Disconnect	Отключиться
 Disconnected	Отключено
 Display	Дисплей
-Down and up beside the icon, every second	Загрузка и отдача рядом со значком, каждую секунду
 Drive {}	Диск {}
 Drives	Диски
 Drizzle	Морось
@@ -115,7 +100,6 @@ Drop pictures, videos or documents here	Перетащите сюда изобр
 Duplicate	Повторяющийся
 Dynamic Island and dock	Динамический остров и док
 Empty pill	Пустая капсула
-Enable Hwiniland Dock	Использовать панель задач Hwiniland
 End	Завершить
 End task	Снять задачу
 Energy saver	Экономия энергии
@@ -128,10 +112,7 @@ File Fly	File Fly
 Files	Файлы
 Find an app	Найти приложение
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Найдите «URL подписки на календарь» (или «Фид календаря проекта» у проекта).
-Fit	По размеру
-Fitted to its apps, or along the whole edge like Windows' taskbar	По размеру приложений или вдоль всего края, как панель задач Windows
 Floating	Плавающий
-Floating Dock	Плавающая панель Dock
 Floating shape only	Только для плавающей формы
 Fog	Туман
 Folder	Папка
@@ -146,12 +127,9 @@ Forest	Лес
 Found 1 event in {} ✓	Найдено 1 событие в «{}» ✓
 Found {} events in {} ✓	Событий в «{1}»: {0} ✓
 Frequent	Частые
-Full over maximised windows	Во всю ширину над развёрнутыми окнами
-Full width	Во всю ширину
 GPU	ГП
 Game Mode	Игровой режим
 Games and videos get the whole screen	Игры и видео занимают весь экран
-Gap from edge	Отступ от края
 Gap from top	Отступ сверху
 General	Общие
 Get LibreOffice	Скачать LibreOffice
@@ -159,7 +137,6 @@ GitHub couldn't be asked	Не удалось связаться с GitHub
 Glass	Стекло
 Google Calendar, Outlook or Todoist, by their secret link	Google Календарь, Outlook или Todoist по секретной ссылке
 Graphite	Графит
-Hang from the edge like the notch, or float above it	Свисать с края, как вырез, или парить над ним
 Hanging	Подвесной
 Hanging joins the top edge like a laptop notch	Подвесной примыкает к верхнему краю, как вырез ноутбука
 Heavy rain	Ливень
@@ -167,16 +144,10 @@ Hidden	Скрыт
 Hidden (password). Click to copy it again.	Скрыто (пароль). Щелкните, чтобы скопировать снова.
 Hidden on screen and encrypted for your Windows account	Скрыто на экране и зашифровано для вашей учетной записи Windows
 Hide in fullscreen	Скрывать в полноэкранном режиме
-Hide the dock	Скрывать док
-Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	Скрывает панель задач Windows. Вернуть: правый щелчок по доку › «Показать панель задач Windows».
-How fast the dock moves	Как быстро движется док
-How large the app icons are	Размер значков приложений
 How long the pointer rests before it opens	Сколько держать указатель до открытия
 How long volume, caps lock… popups stay	Сколько видны окна громкости, Caps Lock…
 How quickly the island opens and closes	Как быстро остров открывается и закрывается
-How thick the dock is	Толщина дока
 How thick the line is over maximised windows	Толщина линии над развернутыми окнами
-Hwiniland Dock	Собственный док Hwiniland
 Hwiniland Setup	Установка Hwiniland
 Hwiniland is removed	Hwiniland удален
 Hwiniland is running	Hwiniland запущен
@@ -184,9 +155,6 @@ Hwiniland is still in use: {}	Hwiniland все еще используется: 
 Hwiniland is still running and couldn't be closed: {}	Hwiniland все еще работает, и его не удалось закрыть: {}
 Hwiniland isn't in that folder any more	Hwiniland больше нет в этой папке
 Hwiniland requires Windows 10 version 2004 or later.	Для Hwiniland нужна Windows 10 (2004+).
-Icon size	Размер значков
-Icon zoom	Увеличение значков
-Icons grow under the pointer	Значки увеличиваются под указателем
 Images	Изображения
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	В проводнике и на рабочем столе; стрелки — дальше, Пробел или Esc — закрыть
 In {} days	Через {} дн.
@@ -196,7 +164,6 @@ Install update	Установить обновление
 Installed apps	Установленные приложения
 Installing…	Установка…
 Into Word it needs Office or LibreOffice	Для Word нужен Office или LibreOffice
-Island	Остров
 Island in the music's colour	Остров в цвет музыки
 It couldn't be put in that folder: {}	Не удалось поместить в эту папку: {}
 It couldn't be started: {}	Не удалось запустить: {}
@@ -215,13 +182,10 @@ Language	Язык
 Language and region	Язык и регион
 Last: {}	Последнее: {}
 Last: {} · {}	Последнее: {} · {}
-Left	Слева
-Length	Длина
 LibreOffice couldn't convert that file	LibreOffice не удалось преобразовать этот файл
 LibreOffice isn't there any more	LibreOffice больше не найден
 LibreOffice took too long	LibreOffice слишком долго не отвечал
 Light	Светлая
-Line on Show desktop	Линия на «Показать рабочий стол»
 Links	Ссылки
 Live captions	Динамические субтитры
 Loading controls…	Загрузка элементов управления…
@@ -245,7 +209,6 @@ Microphone	Микрофон
 Microphone in use	Микрофон используется
 Microphone is muted	Микрофон выключен
 Microphone mute	Отключение микрофона
-Microphone on the dock	Микрофон в доке
 Mirror Windows notifications in the island	Дублировать уведомления Windows на острове
 Mobile hotspot	Мобильный хот-спот
 Mobile hotspot isn't available on this connection	Мобильный хот-спот недоступен для этого подключения
@@ -269,9 +232,6 @@ Nearby sharing	Обмен с устройствами поблизости
 Needs Office or LibreOffice (free)	Нужен Office или LibreOffice (бесплатно)
 Needs a password: opening Windows' Wi-Fi list	Нужен пароль: открываем список Wi-Fi Windows
 Network and internet	Сеть и Интернет
-Network on the dock	Сеть в доке
-Network speed always shown	Всегда показывать скорость сети
-Never	Никогда
 New note	Новая заметка
 New notifications drop down from the island	Новые уведомления выпадают из острова
 New notifications from your apps show up here	Здесь появляются новые уведомления от приложений
@@ -293,7 +253,6 @@ No sound device	Нет звукового устройства
 No wireless displays found	Беспроводные дисплеи не найдены
 None. Use the bell-off button on a notification to mute its app.	Нет. Чтобы заглушить приложение, нажмите кнопку с перечеркнутым колокольчиком в его уведомлении.
 None. Use the button on a clipboard item to skip its app.	Нет. Чтобы исключить приложение, нажмите кнопку у скопированного из него элемента буфера обмена.
-Normal	Обычная
 Not adjustable on this screen	Не настраивается на этом экране
 Not all converted	Преобразовано не все
 Not available	Недоступно
@@ -304,7 +263,6 @@ Not converted: {} and {} more	Не преобразовано: {} и еще {}
 Not read yet	Еще не прочитано
 Not set up	Не настроено
 Not supported on this Windows build	Не поддерживается в этой сборке Windows
-Notch	Вырез
 Notes	Заметки
 Nothing came out of that file	При преобразовании не создано ни одного файла
 Nothing copied yet	Пока ничего не скопировано
@@ -322,7 +280,6 @@ Ocean	Океан
 Of the words in the island, the dock and Settings	Текста на острове, в доке и в параметрах
 Off	Откл.
 Off: nothing is counted. It never leaves your PC.	Если отключить вкладку, учёт экранного времени остановится. Данные останутся на ПК.
-Off: the Windows key still opens Start	Выкл.: клавиша Windows по-прежнему открывает «Пуск»
 Office couldn't be started	Не удалось запустить Office
 Office couldn't convert that file	Office не удалось преобразовать этот файл
 Office took too long	Office слишком долго не отвечал
@@ -334,7 +291,6 @@ On the left, under “Settings for my calendars”, pick a calendar.	Слева 
 One moment	Минутку
 Only icons on the buttons	Только значки на кнопках
 Only read: PixelPerch never changes your calendar.	Только чтение: PixelPerch никогда не изменяет ваш календарь.
-Only that screen's	Только этого экрана
 Opacity	Непрозрачность
 Open	Открыть
 Open Google Calendar's settings with the button below.	Откройте настройки Google Календаря кнопкой ниже.
@@ -349,7 +305,6 @@ Open height	Высота в открытом виде
 Open network	Открытая сеть
 Open width	Ширина в открытом виде
 Open {}	Открыть {}
-Opens Windows' search	Открывает поиск Windows
 Opens the Search tab from any app	Открывает вкладку «Поиск» из любого приложения
 Over maximised windows	Над развернутыми окнами
 PC screen only	Только экран компьютера
@@ -363,7 +318,6 @@ Permission wasn't given	Разрешение не получено
 Pin to taskbar	Закрепить на панели задач
 Pinned	Закреплённые
 Pinned items are always kept	Закрепленные элементы сохраняются всегда
-PixelPerch's controls on the island, or Windows' quick settings	Элементы управления PixelPerch на острове или быстрые параметры Windows
 Player to follow	Предпочитаемый плеер
 Pop up when Windows' banners are off	Показывать уведомления и без баннеров Windows
 Popup time	Время показа окон
@@ -374,11 +328,8 @@ Preview files with Space	Просмотр файлов клавишей Проб
 Printers and scanners	Принтеры и сканеры
 Privacy and security	Конфиденциальность и защита
 Project	Проецирование
-Push the pointer against the edge to bring the dock back	Подведите указатель к краю, чтобы вернуть док
-Quick	Быстрая
 Quick Controls	Быстрое управление
 Quick settings	Быстрые настройки
-Quick settings button	Кнопка быстрых настроек
 Quit	Выход
 RAM	ОЗУ
 Rain	Дождь
@@ -392,7 +343,6 @@ Remove Hwiniland from this PC?	Удалить Hwiniland с этого компь
 Removing. Windows may ask for your permission…	Удаление. Windows может запросить разрешение…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Наведите указатель на остров вверху экрана, чтобы открыть его. Он запускается вместе с Windows; это и все остальное настраивается в его параметрах.
 Restart	Перезапустить
-Right	Справа
 Rose	Роза
 Same as Windows	Как в Windows
 Saved as {}	Сохранено как {}
@@ -404,7 +354,6 @@ Screen {}	Экран {}
 Screens	Экраны
 Search	Поиск
 Search key	Клавиши поиска
-Search on the dock	Поиск в доке
 Search the web for “{}”	Искать «{}» в Интернете
 Second screen only	Только второй экран
 Secured	Защищено
@@ -421,24 +370,16 @@ Show notch	Показать вырез
 Show notifications	Показывать уведомления
 Show tray icon	Показывать значок в трее
 Showers	Ливни
-Shown when you have more than one; a click switches	Виден при нескольких языках ввода. Щелчок меняет язык
-Shows when it's muted or in use; a click opens its settings	Виден, когда микрофон отключён или занят. Щелчок открывает параметры микрофона
 Shrink to a thin line so it never covers tabs	Сжимать в тонкую линию, чтобы не закрывать вкладки
-Side	Сторона
 Sign-in options	Варианты входа
-Size	Размер
 Snow	Снег
 Solid when closed	Непрозрачный в закрытом виде
 Some files are still in use: {}	Некоторые файлы еще используются: {}
 Song title on the closed island	Название песни на закрытом острове
 Sound	Звук
-Sound on the dock	Звук в доке
 Sound output	Вывод звука
-Space between an island dock and the screen edge	Расстояние между доком-островом и краем экрана
 Speakers	Динамики
 Start	Пуск
-Start button	Кнопка «Пуск»
-Start on the dock	«Пуск» на доке
 Start settings	Параметры меню «Пуск»
 Start with Windows	Запускать вместе с Windows
 Startup apps	Автозагрузка
@@ -473,11 +414,8 @@ That kind of file can't be converted	Файлы такого типа нельз
 That link gives a web page, not a calendar: copy the secret (iCal) address.	Эта ссылка ведет на веб-страницу, а не на календарь: скопируйте секретный адрес (iCal).
 That picture couldn't be written	Не удалось записать изображение
 That time is over	Это время уже прошло
-The Windows logo in your accent colour, or in Windows' blue	Логотип Windows в цвете акцента или в синем цвете Windows
 The closed island stays a thin line; hover it to see the music	Закрытый остров остаётся тонкой линией; наведите указатель, чтобы увидеть музыку
-The dock sits in the middle of this edge	Док располагается посередине этого края
 The link didn't answer: check the internet connection, or copy it again.	Ссылка не отвечает: проверьте подключение к Интернету или скопируйте ее снова.
-The notch already shows the time when nothing is playing	Вырез и так показывает время, когда ничего не играет
 The one playing	Активный плеер
 The update couldn't be put in place. Nothing has changed.	Не удалось установить обновление. Ничего не изменилось.
 The weather service didn't answer	Сервис погоды не ответил
@@ -508,7 +446,6 @@ Today {} to {}	Сегодня от {} до {}
 Todo	Задачи
 Tomorrow	Завтра
 Tools	Инструменты
-Top	Сверху
 Touchpad	Сенсорная панель
 Town or city	Город или населенный пункт
 Tray icons	Значки в трее
@@ -525,7 +462,6 @@ Under the record: the apps' icons, without their names	Под пластинко
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	В разделе «Опубликовать календарь» выберите календарь и «Может просматривать все сведения», затем нажмите «Опубликовать».
 Unknown title	Без названия
 Unpin from taskbar	Открепить от панели задач
-Unread badges	Значки непрочитанного
 Until {}	До {}
 Untitled window	Окно без названия
 Up to 8 calendars can be followed.	Можно подписаться не более чем на 8 календарей.
@@ -541,7 +477,6 @@ Voice access	Голосовой доступ
 Volume	Громкость
 Volume mixer	Микшер громкости
 Volume per app	Громкость приложений
-Volume, Wi-Fi and more in one click	Громкость, Wi-Fi и другое в один щелчок
 Wait for this one first	Сначала дождитесь завершения этого
 Weather	Погода
 Weather adaptive colors	Weather adaptive colors
@@ -559,22 +494,18 @@ Which tabs the open island has, and their keys	Какие вкладки ест�
 While something plays	Во время воспроизведения
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi выключен
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi или кабель. Щёлкните, чтобы увидеть скорость сети
 Wider while music plays, with the title and artist beside the cover	Шире, пока играет музыка: название и исполнитель рядом с обложкой
 Widgets	Виджеты
-Windows	Windows
 Windows Security	Безопасность Windows
 Windows Update	Центр обновления Windows
 Windows accent colour	Акцентный цвет Windows
 Windows behind don't show through; music colours still do	Окна позади не просвечивают, а цвета музыки — да
-Windows blue	Синий Windows
 Windows can't read that picture	Windows не удается прочитать это изображение
 Windows couldn't join {}	Windows не удалось подключиться к {}
 Windows couldn't list Wi-Fi networks	Windows не удалось получить список сетей Wi-Fi
 Windows couldn't switch the display mode	Windows не удалось переключить режим отображения
 Windows didn't change the mobile hotspot	Windows не изменила мобильный хот-спот
 Windows didn't turn {} on	Не удалось включить: {}
-Windows go under the dock	Окна заходят под док
 Windows has no support for this file's format	Windows не поддерживает формат этого файла
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows не нашла ваши устройства Bluetooth. Если ее собственная страница Bluetooth тоже продолжает поиск, Windows может найти проблему.
 Windows kept {} on	Не удалось выключить: {}
@@ -585,11 +516,7 @@ Windows' folder wasn't found	Папка Windows не найдена
 Windows' picture support is missing	В Windows нет поддержки изображений
 Windows' search isn't running, so files are left out	Поиск Windows не запущен, поэтому файлы не показываются
 Wired	Кабель
-With Auto-hide off: maximised windows fill the screen	При выключенном автоскрытии: развернутые окна занимают весь экран
-With Auto-hide on	При включенном автоскрытии
-With more than one screen	При нескольких экранах
 Without it, right-click the island for Settings and Quit	Без него щёлкните остров правой кнопкой для настроек и выхода
-Without it, the strip lights up only under the pointer	Без неё полоса подсвечивается только под указателем
 Working on it…	Выполняется…
 Write something down…	Запишите что-нибудь…
 W{}	Нед. {}
@@ -632,3 +559,38 @@ under 1 min	менее 1 мин
 {}d	{} дн.
 {}h	{} ч
 {}m	{} мин
++ New list	+ New list
+Add	Add
+Create	Create
+Custom RGB	Custom RGB
+Done	Done
+GameMode	GameMode
+In progress	In progress
+Inbox	Inbox
+List name	List name
+Pastel Cream	Pastel Cream
+Pastel Lavender	Pastel Lavender
+Pastel Mint	Pastel Mint
+Pastel Peach	Pastel Peach
+Pastel Rose	Pastel Rose
+Pastel Sky	Pastel Sky
+RGB — Blue	RGB — Blue
+RGB — Green	RGB — Green
+RGB — Red	RGB — Red
+Select Custom RGB to apply these sliders	Select Custom RGB to apply these sliders
+To do	To do
+Accent opacity	Accent opacity
+Accent width	Accent width
+Adds a rounded accent. Windows handles all buttons and menus.	Adds a rounded accent. Windows handles all buttons and menus.
+Alignment, auto-hide and system tray	Alignment, auto-hide and system tray
+Hide Island and taskbar decoration during fullscreen	Hide Island and taskbar decoration during fullscreen
+Native taskbar styling	Native taskbar styling
+System background, transparency and accent colour	System background, transparency and accent colour
+Windows colour settings	Windows colour settings
+Windows taskbar and appearance	Windows taskbar and appearance
+Windows taskbar settings	Windows taskbar settings
+Always Overlay	Always Overlay
+Follow Windows	Follow Windows
+Smart Hide	Smart Hide
+Smart hides for maximized and snapped apps; reveal at the screen edge.	Smart hides for maximized and snapped apps; reveal at the screen edge.
+Taskbar behaviour	Taskbar behaviour

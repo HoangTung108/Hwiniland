@@ -148,6 +148,10 @@ pub struct IslandCfg {
     /// How long the pointer must rest on the closed island before it opens.
     pub hover_delay_ms: u32,
     pub hide_in_fullscreen: bool,
+    pub game_mode: bool,
+    pub custom_red: u8,
+    pub custom_green: u8,
+    pub custom_blue: u8,
     pub dodge: Dodge,
     pub idle: Idle,
     pub slim_w: f32,
@@ -184,6 +188,10 @@ impl Default for IslandCfg {
             collapse_delay_ms: 100,
             hover_delay_ms: 0,
             hide_in_fullscreen: true,
+            game_mode: true,
+            custom_red: 218,
+            custom_green: 232,
+            custom_blue: 250,
             dodge: Dodge::Slim,
             idle: Idle::Clock,
             slim_w: 120.0,
@@ -271,7 +279,16 @@ pub fn with_panel(list: &[String], name: &str) -> Vec<String> {
 }
 
 /// In the order Settings shows them.
-fn builtin_themes() -> [(&'static str, Theme); 10] {
+fn rgb_theme(r: u8, g: u8, b: u8) -> Theme {
+    let tint = Rgba(r, g, b, 255);
+    let luminance = |v: u8| { let x = f32::from(v) / 255.0; if x <= 0.04045 { x / 12.92 } else { ((x + 0.055) / 1.055).powf(2.4) } };
+    let light = 0.2126 * luminance(r) + 0.7152 * luminance(g) + 0.0722 * luminance(b) >= 0.179;
+    let (text, subtext) = if light { (Rgba(0, 0, 0, 255), Rgba(0, 0, 0, 190)) } else { (WHITE, WHITE_DIM) };
+    let accent = accent::readable_on(Rgba(0x38, 0x63, 0xAA, 255), tint);
+    Theme { backdrop: Backdrop::Solid, tint, text, subtext, accent, chosen: true }
+}
+
+fn builtin_themes() -> [(&'static str, Theme); 17] {
     let solid = |tint| Theme { backdrop: Backdrop::Solid, tint, ..Theme::default() };
     let glass = |(r, g, b), accent| Theme { tint: Rgba(r, g, b, 0xB8), accent, ..Theme::default() };
     [
@@ -296,6 +313,13 @@ fn builtin_themes() -> [(&'static str, Theme); 10] {
         ("sunset", glass((0x35, 0x18, 0x14), Rgba(0xFF, 0xA5, 0x6E, 0xFF))),
         ("rose", glass((0x34, 0x13, 0x28), Rgba(0xFF, 0x98, 0xC8, 0xFF))),
         ("violet", glass((0x22, 0x18, 0x3A), Rgba(0xBE, 0xA6, 0xFF, 0xFF))),
+        ("pastel_sky", rgb_theme(185, 220, 250)),
+        ("pastel_mint", rgb_theme(190, 235, 215)),
+        ("pastel_rose", rgb_theme(250, 202, 216)),
+        ("pastel_lavender", rgb_theme(219, 205, 246)),
+        ("pastel_peach", rgb_theme(251, 218, 188)),
+        ("pastel_cream", rgb_theme(249, 239, 192)),
+        ("custom_rgb", rgb_theme(218, 232, 250)),
     ]
 }
 
@@ -544,13 +568,26 @@ pub enum BarShape {
     Island,
 }
 
+/// Explorer owns the real taskbar in every mode.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum NativeTaskbarBehavior {
+    Windows,
+    #[default]
+    Smart,
+    Overlay,
+}
+
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct TaskbarCfg {
-    /// Replace Windows' taskbar with ours (hides Windows' while on).
+    /// Enable the passive accent on the native Windows taskbar.
     pub enabled: bool,
-    /// Draw our bars over Windows' taskbar without hiding it or taking over
-    /// its jobs: for checking the look only.
+    /// Accent rail length and opacity in percent.
+    pub native_width: f32,
+    pub native_opacity: f32,
+    pub native_behavior: NativeTaskbarBehavior,
+    /// Legacy compatibility: this no longer launches a custom taskbar.
     pub preview: bool,
     pub monitors: BarMonitors,
     pub shape: BarShape,
@@ -621,6 +658,9 @@ impl Default for TaskbarCfg {
     fn default() -> Self {
         Self {
             enabled: false,
+            native_width: 40.0,
+            native_opacity: 80.0,
+            native_behavior: NativeTaskbarBehavior::Smart,
             preview: false,
             monitors: BarMonitors::All,
             shape: BarShape::Island,
@@ -815,6 +855,7 @@ impl Config {
         for (name, theme) in builtin_themes() {
             self.themes.entry(name.to_string()).or_insert(theme);
         }
+        self.themes.insert("custom_rgb".into(), rgb_theme(self.island.custom_red, self.island.custom_green, self.island.custom_blue));
     }
 
     /// Every theme's name: the built-in ones, then the user's own.
@@ -1189,5 +1230,19 @@ dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
     fn unknown_theme_name_falls_back_to_glass() {
         let c = parse("theme=\"nope\"").unwrap();
         assert_eq!(c.active_theme().backdrop, Backdrop::Glass);
+    }
+}
+
+#[cfg(test)]
+mod v390_tests {
+    use super::*;
+    #[test]
+    fn custom_rgb_is_persistent_and_uses_contrasting_text() {
+        let c = parse("theme = \"custom_rgb\"\n[island]\ncustom_red = 12\ncustom_green = 24\ncustom_blue = 50").unwrap();
+        assert_eq!(c.active_theme().tint, Rgba(12, 24, 50, 255));
+        assert_eq!(c.active_theme().text, WHITE);
+        let p = parse("theme = \"pastel_mint\"").unwrap();
+        assert_eq!(p.active_theme().text, Rgba(0, 0, 0, 255));
+        assert!(p.island.game_mode);
     }
 }

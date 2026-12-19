@@ -3,7 +3,7 @@
 //! counts by its own order, so a low-level keyboard hook on its own thread
 //! takes them first. Every other key passes straight through.
 
-use std::sync::atomic::{AtomicIsize, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicU32, Ordering};
 use std::sync::mpsc::Sender;
 use std::thread::JoinHandle;
 
@@ -40,6 +40,8 @@ pub fn number(vk: u32, m: Mods) -> Option<usize> {
 static TARGET: AtomicIsize = AtomicIsize::new(0);
 /// The digit taken and still held, whose repeats do nothing.
 static HELD: AtomicU32 = AtomicU32::new(0);
+static ENABLED: AtomicBool = AtomicBool::new(true);
+pub(super) fn set_enabled(enabled: bool) { ENABLED.store(enabled, Ordering::Relaxed); }
 /// A key Windows gives no meaning: pressed while Win is down, it keeps
 /// Start from opening when Win is let go (the digit itself never arrives).
 const VK_NOTHING: VIRTUAL_KEY = VIRTUAL_KEY(0xE8);
@@ -135,7 +137,7 @@ unsafe extern "system" fn hook_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESUL
                 }
             } else if held {
                 return LRESULT(1);
-            } else {
+            } else if ENABLED.load(Ordering::Relaxed) {
                 let m = mods();
                 if let Some(n) = number(k.vkCode, m) {
                     HELD.store(k.vkCode, Ordering::Relaxed);

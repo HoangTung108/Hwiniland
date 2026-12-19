@@ -4,9 +4,7 @@
 1 event	אירוע אחד
 7 days	7 ימים
 A note before events	תזכורת לפני אירועים
-A thin strip at the end of the dock	פס דק בקצה תחנת העגינה
 About this PC	אודות
-Accent colour	צבע הדגשה
 Accessibility	נגישות
 Activation	הפעלה
 Add a reminder, e.g. Meeting 15:30	הוסף תזכורת, לדוגמה פגישה 15:30
@@ -14,24 +12,18 @@ Add a task, e.g. Pay rent friday	הוסף משימה, לדוגמה Pay rent frid
 Add a time, like 6pm or tomorrow	הוסף שעה, כמו 6pm או tomorrow
 Airplane mode	מצב טיסה
 All	הכול
-All apps	כל היישומים
 All day	כל היום
 Allow it in Windows Settings › Privacy & security › Notifications	אפשר זאת בהגדרות Windows › פרטיות ואבטחה › הודעות
 Alt+Space	Alt+רווח
-Always	תמיד
-Animation speed	מהירות הנפשה
 App	יישום
 Appearance	מראה
 Apps listed in the Task Manager tab	היישומים שמוצגים בכרטיסיית מנהל המשימות
 Apps not kept	יישומים שלא נשמרים
-Apps on each screen	יישומים בכל מסך
 Apps show up here once they play something.	יישומים יופיעו כאן כשהם ינגנו משהו.
 Apps, Windows settings and your files, by name	יישומים, הגדרות Windows והקבצים שלך, לפי שם
 Auto	אוטומטי
-Auto-hide	הסתרה אוטומטית
 Automatic	אוטומטי
 Background	רקע
-Battery opens	לחיצה על הסוללה פותחת
 Behaviour	התנהגות
 Black	שחור
 Bluetooth	Bluetooth
@@ -39,14 +31,12 @@ Bluetooth and devices	Bluetooth והתקנים
 Bluetooth devices	התקני Bluetooth
 Bluetooth devices disconnecting	ניתוק התקני Bluetooth
 Bluetooth is off	Bluetooth כבוי
-Bottom	למטה
 Brightness	בהירות
 Brightness can't be changed on this screen	לא ניתן לשנות את הבהירות במסך זה
 Built-in screen	מסך מובנה
 Busy	תפוס
 CPU	CPU
 Calendar	לוח שנה
-Calm	רגוע
 Camera	מצלמה
 Can't be read	לא ניתן לקרוא
 Cancel	ביטול
@@ -62,13 +52,11 @@ Clear all?	לנקות הכול?
 Clear sky	שמיים בהירים
 Clear unpinned?	לנקות את מה שלא הוצמד?
 Clear?	לנקות?
-Click to open Quick Controls on the island	Click to open Quick Controls on the island
 Clicking an item also pastes it where you were typing	לחיצה על פריט גם מדביקה אותו במקום שבו הקלדת
 Clipboard	לוח העתקה
 Clipboard history	היסטוריית לוח ההעתקה
 Clipboard settings	הגדרות לוח ההעתקה
 Clock	שעון
-Clock on the dock	שעון בתחנת העגינה
 Clock while music plays	שעון בזמן נגינת מוזיקה
 Close	סגור
 Close after leaving	סגירה אחרי יציאה
@@ -93,7 +81,6 @@ Copy the ICS link, then press Paste link.	העתק את קישור ה-ICS ולא
 Copy the link, then press Paste link.	העתק את הקישור ולאחר מכן לחץ על "הדבק קישור".
 Copy “Secret address in iCal format”, then press Paste link.	העתק את "כתובת סודית בפורמט iCal" ולאחר מכן לחץ על "הדבק קישור".
 Couldn't be opened	לא ניתן היה לפתוח
-Counts an app's new notifications on its icon	סופר את ההודעות החדשות של יישום על הסמל שלו
 Ctrl+Space	Ctrl+רווח
 DISK	דיסק
 Data & about	נתונים ואודות
@@ -103,11 +90,9 @@ Date and time	תאריך ושעה
 Default apps	יישומי ברירת מחדל
 Delete it?	למחוק?
 Delete settings and history too	מחק גם הגדרות והיסטוריה
-Desktop PCs only	למחשבים שולחניים בלבד
 Disconnect	התנתק
 Disconnected	מנותק
 Display	תצוגה
-Down and up beside the icon, every second	הורדה והעלאה ליד הסמל, בכל שנייה
 Drive {}	כונן {}
 Drives	כוננים
 Drizzle	טפטוף
@@ -115,7 +100,6 @@ Drop pictures, videos or documents here	שחרר כאן תמונות, סרטונ
 Duplicate	שכפל
 Dynamic Island and dock	אי דינמי ותחנת עגינה
 Empty pill	גלולה ריקה
-Enable Hwiniland Dock	השתמש בשורת המשימות של Hwiniland
 End	סיים
 End task	סיים משימה
 Energy saver	חיסכון באנרגיה
@@ -128,10 +112,7 @@ File Fly	File Fly
 Files	קבצים
 Find an app	חפש יישום
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	מצא את "Calendar Subscription URL" (או את "Project calendar feed" של פרויקט).
-Fit	מותאם
-Fitted to its apps, or along the whole edge like Windows' taskbar	לפי היישומים, או לאורך כל הקצה כמו ב-Windows
 Floating	צף
-Floating Dock	מעגן צף
 Floating shape only	בצורה צפה בלבד
 Fog	ערפל
 Folder	תיקייה
@@ -146,12 +127,9 @@ Forest	יער
 Found 1 event in {} ✓	נמצא אירוע אחד ב-{} ✓
 Found {} events in {} ✓	נמצאו {} אירועים ב-{} ✓
 Frequent	תכופים
-Full over maximised windows	מלא מעל חלונות מוגדלים
-Full width	רוחב מלא
 GPU	GPU
 Game Mode	מצב משחק
 Games and videos get the whole screen	משחקים וסרטונים מקבלים את כל המסך
-Gap from edge	מרווח מהקצה
 Gap from top	מרווח מלמעלה
 General	כללי
 Get LibreOffice	הורד את LibreOffice
@@ -159,7 +137,6 @@ GitHub couldn't be asked	לא ניתן היה לפנות ל-GitHub
 Glass	זכוכית
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, ‏Outlook או Todoist, לפי הקישור הסודי שלהם
 Graphite	גרפיט
-Hang from the edge like the notch, or float above it	תלויה מהקצה כמו האי, או צפה מעליו
 Hanging	תלוי
 Hanging joins the top edge like a laptop notch	תלוי מתחבר לקצה העליון כמו מגרעת במסך של מחשב נייד
 Heavy rain	גשם כבד
@@ -167,16 +144,10 @@ Hidden	מוסתר
 Hidden (password). Click to copy it again.	מוסתר (סיסמה). לחץ כדי להעתיק שוב.
 Hidden on screen and encrypted for your Windows account	מוסתרים במסך ומוצפנים עבור חשבון Windows שלך
 Hide in fullscreen	הסתר במסך מלא
-Hide the dock	הסתר את תחנת העגינה
-Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	מסתיר את שורת המשימות של Windows. לחיצה ימנית על תחנת העגינה מציגה אותה.
-How fast the dock moves	באיזו מהירות תחנת העגינה זזה
-How large the app icons are	גודל סמלי היישומים
 How long the pointer rests before it opens	כמה זמן המצביע צריך להישאר לפני שהאי נפתח
 How long volume, caps lock… popups stay	כמה זמן נשארים חלונות כמו עוצמת קול ו-Caps Lock
 How quickly the island opens and closes	באיזו מהירות האי נפתח ונסגר
-How thick the dock is	עובי תחנת העגינה
 How thick the line is over maximised windows	עובי הקו מעל חלונות מוגדלים
-Hwiniland Dock	תחנת העגינה של Hwiniland
 Hwiniland Setup	התקנת Hwiniland
 Hwiniland is removed	Hwiniland הוסר
 Hwiniland is running	Hwiniland פועל
@@ -184,9 +155,6 @@ Hwiniland is still in use: {}	Hwiniland עדיין בשימוש: {}
 Hwiniland is still running and couldn't be closed: {}	Hwiniland עדיין פועל ולא ניתן היה לסגור אותו: {}
 Hwiniland isn't in that folder any more	Hwiniland כבר לא נמצא בתיקייה זו
 Hwiniland requires Windows 10 version 2004 or later.	Hwiniland דורש Windows 10 (2004+).
-Icon size	גודל סמלים
-Icon zoom	הגדלת סמלים
-Icons grow under the pointer	סמלים גדלים מתחת למצביע
 Images	תמונות
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	בסייר הקבצים ובשולחן העבודה; מקשי החצים עוברים הלאה, רווח או Esc סוגרים
 In {} days	בעוד {} ימים
@@ -196,7 +164,6 @@ Install update	התקן עדכון
 Installed apps	יישומים מותקנים
 Installing…	מתקין…
 Into Word it needs Office or LibreOffice	להמרה ל-Word נדרש Office או LibreOffice
-Island	אי
 Island in the music's colour	האי בצבע המוזיקה
 It couldn't be put in that folder: {}	לא ניתן היה להתקין בתיקייה זו: {}
 It couldn't be started: {}	לא ניתן היה להפעיל: {}
@@ -215,13 +182,10 @@ Language	שפה
 Language and region	שפה ואזור
 Last: {}	אחרון: {}
 Last: {} · {}	אחרון: {} · {}
-Left	שמאל
-Length	אורך
 LibreOffice couldn't convert that file	LibreOffice לא הצליח להמיר את הקובץ
 LibreOffice isn't there any more	LibreOffice כבר לא מותקן
 LibreOffice took too long	LibreOffice לקח יותר מדי זמן
 Light	בהיר
-Line on Show desktop	קו ב"הצג את שולחן העבודה"
 Links	קישורים
 Live captions	כתוביות חיות
 Loading controls…	טוען פקדים…
@@ -245,7 +209,6 @@ Microphone	מיקרופון
 Microphone in use	המיקרופון בשימוש
 Microphone is muted	המיקרופון מושתק
 Microphone mute	השתקת מיקרופון
-Microphone on the dock	מיקרופון בתחנת העגינה
 Mirror Windows notifications in the island	שיקוף הודעות Windows באי
 Mobile hotspot	נקודה חמה לנייד
 Mobile hotspot isn't available on this connection	נקודה חמה לנייד אינה זמינה בחיבור זה
@@ -269,9 +232,6 @@ Nearby sharing	שיתוף בקרבת מקום
 Needs Office or LibreOffice (free)	נדרש Office או LibreOffice (חינמי)
 Needs a password: opening Windows' Wi-Fi list	נדרשת סיסמה: פותח את רשימת ה-Wi-Fi של Windows
 Network and internet	רשת ואינטרנט
-Network on the dock	רשת בתחנת העגינה
-Network speed always shown	מהירות הרשת מוצגת תמיד
-Never	אף פעם
 New note	פתק חדש
 New notifications drop down from the island	הודעות חדשות יורדות מהאי
 New notifications from your apps show up here	הודעות חדשות מהיישומים שלך יופיעו כאן
@@ -293,7 +253,6 @@ No sound device	אין התקן קול
 No wireless displays found	לא נמצאו צגים אלחוטיים
 None. Use the bell-off button on a notification to mute its app.	אין. השתמש בלחצן הפעמון המושתק בהודעה כדי להשתיק את היישום שלה.
 None. Use the button on a clipboard item to skip its app.	אין. השתמש בלחצן שבפריט בלוח ההעתקה כדי לדלג על היישום שלו.
-Normal	רגיל
 Not adjustable on this screen	לא ניתן לכוונן במסך זה
 Not all converted	לא הכול הומר
 Not available	לא זמין
@@ -304,7 +263,6 @@ Not converted: {} and {} more	לא הומרו: {} ועוד {}
 Not read yet	עדיין לא נקרא
 Not set up	לא הוגדר
 Not supported on this Windows build	לא נתמך בגרסת Windows זו
-Notch	מגרעת
 Notes	פתקים
 Nothing came out of that file	לא התקבל דבר מהקובץ
 Nothing copied yet	עדיין לא הועתק דבר
@@ -322,7 +280,6 @@ Ocean	אוקיינוס
 Of the words in the island, the dock and Settings	של המילים באי, בתחנת העגינה ובהגדרות
 Off	כבוי
 Off: nothing is counted. It never leaves your PC.	כבוי: שום דבר לא נספר. המידע לעולם לא יוצא מהמחשב שלך.
-Off: the Windows key still opens Start	כבוי: מקש Windows ממשיך לפתוח את התחל
 Office couldn't be started	לא ניתן היה להפעיל את Office
 Office couldn't convert that file	Office לא הצליח להמיר את הקובץ
 Office took too long	Office לקח יותר מדי זמן
@@ -334,7 +291,6 @@ On the left, under “Settings for my calendars”, pick a calendar.	בצד שמ
 One moment	רגע אחד
 Only icons on the buttons	סמלים בלבד על הלחצנים
 Only read: PixelPerch never changes your calendar.	קריאה בלבד: PixelPerch לעולם לא משנה את לוח השנה שלך.
-Only that screen's	רק של אותו מסך
 Opacity	אטימות
 Open	פתח
 Open Google Calendar's settings with the button below.	פתח את ההגדרות של Google Calendar באמצעות הלחצן שלמטה.
@@ -349,7 +305,6 @@ Open height	גובה במצב פתוח
 Open network	רשת פתוחה
 Open width	רוחב במצב פתוח
 Open {}	פתח את {}
-Opens Windows' search	פותח את החיפוש של Windows
 Opens the Search tab from any app	פותח את כרטיסיית החיפוש מכל יישום
 Over maximised windows	מעל חלונות מוגדלים
 PC screen only	מסך המחשב בלבד
@@ -363,7 +318,6 @@ Permission wasn't given	ההרשאה לא ניתנה
 Pin to taskbar	הצמד לשורת המשימות
 Pinned	מוצמד
 Pinned items are always kept	פריטים מוצמדים נשמרים תמיד
-PixelPerch's controls on the island, or Windows' quick settings	הפקדים של PixelPerch באי, או ההגדרות המהירות של Windows
 Player to follow	נגן למעקב
 Pop up when Windows' banners are off	הצג גם כשהבאנרים של Windows כבויים
 Popup time	משך החלון הקופץ
@@ -374,11 +328,8 @@ Preview files with Space	תצוגה מקדימה של קבצים עם רווח
 Printers and scanners	מדפסות וסורקים
 Privacy and security	פרטיות ואבטחה
 Project	הקרנה
-Push the pointer against the edge to bring the dock back	דחוף את המצביע אל הקצה כדי להחזיר את תחנת העגינה
-Quick	מהיר
 Quick Controls	פקדים מהירים
 Quick settings	הגדרות מהירות
-Quick settings button	לחצן ההגדרות המהירות
 Quit	יציאה
 RAM	RAM
 Rain	גשם
@@ -392,7 +343,6 @@ Remove Hwiniland from this PC?	להסיר את Hwiniland ממחשב זה?
 Removing. Windows may ask for your permission…	מסיר. ייתכן ש-Windows יבקש את הרשאתך…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	השאר את המצביע על האי בראש המסך כדי לפתוח אותו. הוא מופעל עם Windows; את זה ואת כל השאר אפשר לשנות בהגדרות שלו.
 Restart	הפעל מחדש
-Right	ימין
 Rose	ורד
 Same as Windows	כמו ב-Windows
 Saved as {}	נשמר בשם {}
@@ -404,7 +354,6 @@ Screen {}	מסך {}
 Screens	מסכים
 Search	חיפוש
 Search key	מקש חיפוש
-Search on the dock	חיפוש בתחנת העגינה
 Search the web for “{}”	חפש באינטרנט את "{}"
 Second screen only	מסך שני בלבד
 Secured	מאובטח
@@ -421,24 +370,16 @@ Show notch	הצג את האי
 Show notifications	הצג הודעות
 Show tray icon	הצג סמל במגש המערכת
 Showers	ממטרים
-Shown when you have more than one; a click switches	מוצגת כשיש יותר משפה אחת; לחיצה מחליפה
-Shows when it's muted or in use; a click opens its settings	מוצג כשהוא מושתק או בשימוש; לחיצה פותחת את ההגדרות שלו
 Shrink to a thin line so it never covers tabs	התכווץ לקו דק כדי לא להסתיר כרטיסיות
-Side	צד
 Sign-in options	אפשרויות כניסה
-Size	גודל
 Snow	שלג
 Solid when closed	אטום במצב סגור
 Some files are still in use: {}	חלק מהקבצים עדיין בשימוש: {}
 Song title on the closed island	שם השיר באי הסגור
 Sound	קול
-Sound on the dock	קול בתחנת העגינה
 Sound output	פלט קול
-Space between an island dock and the screen edge	המרווח בין תחנת עגינה צפה לקצה המסך
 Speakers	רמקולים
 Start	התחל
-Start button	לחצן התחל
-Start on the dock	התחל בתחנת העגינה
 Start settings	הגדרות התחל
 Start with Windows	הפעל עם Windows
 Startup apps	יישומי אתחול
@@ -473,11 +414,8 @@ That kind of file can't be converted	לא ניתן להמיר קובץ מסוג 
 That link gives a web page, not a calendar: copy the secret (iCal) address.	הקישור מוביל לדף אינטרנט ולא ללוח שנה: העתק את הכתובת הסודית (iCal).
 That picture couldn't be written	לא ניתן היה לשמור את התמונה
 That time is over	הזמן הזה כבר עבר
-The Windows logo in your accent colour, or in Windows' blue	הסמל של Windows בצבע ההדגשה שלך, או בכחול של Windows
 The closed island stays a thin line; hover it to see the music	האי הסגור נשאר קו דק; רחף מעליו כדי לראות את המוזיקה
-The dock sits in the middle of this edge	תחנת העגינה ממוקמת באמצע הקצה הזה
 The link didn't answer: check the internet connection, or copy it again.	הקישור לא הגיב: בדוק את החיבור לאינטרנט, או העתק אותו שוב.
-The notch already shows the time when nothing is playing	האי כבר מציג את השעה כששום דבר לא מתנגן
 The one playing	זה שמתנגן
 The update couldn't be put in place. Nothing has changed.	לא ניתן היה להתקין את העדכון. לא שונה דבר.
 The weather service didn't answer	שירות מזג האוויר לא הגיב
@@ -508,7 +446,6 @@ Today {} to {}	היום {} עד {}
 Todo	מטלות
 Tomorrow	מחר
 Tools	כלים
-Top	למעלה
 Touchpad	משטח מגע
 Town or city	יישוב או עיר
 Tray icons	סמלים במגש המערכת
@@ -525,7 +462,6 @@ Under the record: the apps' icons, without their names	מתחת לתקליט: ס
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	תחת "Publish a calendar", בחר לוח שנה ואת "Can view all details", ולאחר מכן Publish.
 Unknown title	כותרת לא ידועה
 Unpin from taskbar	בטל הצמדה משורת המשימות
-Unread badges	סימוני הודעות שלא נקראו
 Until {}	עד {}
 Untitled window	חלון ללא כותרת
 Up to 8 calendars can be followed.	ניתן לעקוב אחר עד 8 לוחות שנה.
@@ -541,7 +477,6 @@ Voice access	גישה קולית
 Volume	עוצמת קול
 Volume mixer	מערבל עוצמת קול
 Volume per app	עוצמת קול לכל יישום
-Volume, Wi-Fi and more in one click	עוצמת קול, Wi-Fi ועוד בלחיצה אחת
 Wait for this one first	המתן קודם לזה
 Weather	מזג אוויר
 Weather adaptive colors	Weather adaptive colors
@@ -559,22 +494,18 @@ Which tabs the open island has, and their keys	אילו כרטיסיות יש ב
 While something plays	בזמן שמשהו מתנגן
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi כבוי
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi או כבל; לחיצה מציגה את המהירות
 Wider while music plays, with the title and artist beside the cover	רחב יותר בזמן נגינת מוזיקה, עם שם השיר והאמן ליד העטיפה
 Widgets	ווידג'טים
-Windows	Windows
 Windows Security	אבטחת Windows
 Windows Update	Windows Update
 Windows accent colour	צבע ההדגשה של Windows
 Windows behind don't show through; music colours still do	חלונות מאחור לא נראים דרכו; צבעי המוזיקה עדיין כן
-Windows blue	כחול של Windows
 Windows can't read that picture	Windows לא יכול לקרוא את התמונה
 Windows couldn't join {}	Windows לא הצליח להתחבר אל {}
 Windows couldn't list Wi-Fi networks	Windows לא הצליח להציג רשתות Wi-Fi
 Windows couldn't switch the display mode	Windows לא הצליח להחליף את מצב התצוגה
 Windows didn't change the mobile hotspot	Windows לא שינה את הנקודה החמה לנייד
 Windows didn't turn {} on	Windows לא הפעיל את {}
-Windows go under the dock	חלונות נכנסים מתחת לתחנת העגינה
 Windows has no support for this file's format	Windows לא תומך בפורמט של הקובץ
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows לא מצא את התקני ה-Bluetooth שלך. אם גם דף ה-Bluetooth שלו ממשיך לחפש, Windows יכול לאתר את הבעיה.
 Windows kept {} on	Windows השאיר את {} מופעל
@@ -585,11 +516,7 @@ Windows' folder wasn't found	התיקייה של Windows לא נמצאה
 Windows' picture support is missing	התמיכה של Windows בתמונות חסרה
 Windows' search isn't running, so files are left out	החיפוש של Windows לא פועל, ולכן קבצים לא נכללים
 Wired	קווי
-With Auto-hide off: maximised windows fill the screen	כשההסתרה האוטומטית כבויה: חלונות מוגדלים ממלאים את המסך
-With Auto-hide on	כשההסתרה האוטומטית מופעלת
-With more than one screen	עם יותר ממסך אחד
 Without it, right-click the island for Settings and Quit	בלעדיו, לחץ לחיצה ימנית על האי עבור הגדרות ויציאה
-Without it, the strip lights up only under the pointer	בלעדיו, הפס מואר רק מתחת למצביע
 Working on it…	עובד על זה…
 Write something down…	רשום משהו…
 W{}	שבוע {}
@@ -632,3 +559,38 @@ under 1 min	פחות מדקה
 {}d	{} ימ'
 {}h	{} שע'
 {}m	{} דק'
++ New list	+ New list
+Add	Add
+Create	Create
+Custom RGB	Custom RGB
+Done	Done
+GameMode	GameMode
+In progress	In progress
+Inbox	Inbox
+List name	List name
+Pastel Cream	Pastel Cream
+Pastel Lavender	Pastel Lavender
+Pastel Mint	Pastel Mint
+Pastel Peach	Pastel Peach
+Pastel Rose	Pastel Rose
+Pastel Sky	Pastel Sky
+RGB — Blue	RGB — Blue
+RGB — Green	RGB — Green
+RGB — Red	RGB — Red
+Select Custom RGB to apply these sliders	Select Custom RGB to apply these sliders
+To do	To do
+Accent opacity	Accent opacity
+Accent width	Accent width
+Adds a rounded accent. Windows handles all buttons and menus.	Adds a rounded accent. Windows handles all buttons and menus.
+Alignment, auto-hide and system tray	Alignment, auto-hide and system tray
+Hide Island and taskbar decoration during fullscreen	Hide Island and taskbar decoration during fullscreen
+Native taskbar styling	Native taskbar styling
+System background, transparency and accent colour	System background, transparency and accent colour
+Windows colour settings	Windows colour settings
+Windows taskbar and appearance	Windows taskbar and appearance
+Windows taskbar settings	Windows taskbar settings
+Always Overlay	Always Overlay
+Follow Windows	Follow Windows
+Smart Hide	Smart Hide
+Smart hides for maximized and snapped apps; reveal at the screen edge.	Smart hides for maximized and snapped apps; reveal at the screen edge.
+Taskbar behaviour	Taskbar behaviour

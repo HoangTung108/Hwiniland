@@ -30,6 +30,8 @@ use crate::taskbar::winwatch::{class_of, facts};
 
 thread_local! {
     static TARGET: Cell<isize> = const { Cell::new(0) };
+    static POSTED: Cell<bool> = const { Cell::new(false) };
+    static LAST_LOC_POST: Cell<u64> = const { Cell::new(0) };
     static FG_HOOK: Cell<isize> = const { Cell::new(0) };
     static MIN_HOOK: Cell<isize> = const { Cell::new(0) };
     static LOC_HOOK: Cell<isize> = const { Cell::new(0) };
@@ -153,12 +155,14 @@ pub fn app_windows(screen: RectI) -> Vec<AppWindow> {
 
 fn post() {
     let h = TARGET.with(|t| t.get());
-    if h != 0 {
-        unsafe {
-            let _ = PostMessageW(Some(HWND(h as *mut _)), WM_APP_FOREGROUND, WPARAM(0), LPARAM(0));
+    if h != 0 && !POSTED.with(|p| p.replace(true)) {
+        if unsafe { PostMessageW(Some(HWND(h as *mut _)), WM_APP_FOREGROUND, WPARAM(0), LPARAM(0)) }.is_err() {
+            acknowledge();
         }
     }
 }
+
+pub fn acknowledge() { POSTED.with(|p| p.set(false)); }
 
 /// Re-scopes the location hook to the current foreground window's process.
 fn rehook_location() {
@@ -209,7 +213,11 @@ unsafe extern "system" fn on_event(
     }
     // Location: only the foreground window itself, not carets/cursors/children.
     if id_object == OBJID_WINDOW.0 && id_child == 0 && hwnd == unsafe { GetForegroundWindow() } {
-        post();
+        let now = unsafe { windows::Win32::System::SystemInformation::GetTickCount64() };
+        if LAST_LOC_POST.with(|last| now.saturating_sub(last.get()) >= 100) {
+            LAST_LOC_POST.with(|last| last.set(now));
+            post();
+        }
     }
 }
 
@@ -247,6 +255,7 @@ pub fn stop() {
         }
     }
     LOC_PID.with(|p| p.set(0));
+    acknowledge();
 }
 
 #[cfg(test)]

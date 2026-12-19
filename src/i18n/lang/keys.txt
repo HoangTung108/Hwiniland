@@ -1,37 +1,36 @@
++ New list
 +{} background
 +{} more
 0 min
 1 event
 7 days
 A note before events
-A thin strip at the end of the dock
 About this PC
-Accent colour
+Accent opacity
+Accent width
 Accessibility
 Activation
+Add
 Add a reminder, e.g. Meeting 15:30
 Add a task, e.g. Pay rent friday
 Add a time, like 6pm or tomorrow
+Adds a rounded accent. Windows handles all buttons and menus.
 Airplane mode
+Alignment, auto-hide and system tray
 All
-All apps
 All day
 Allow it in Windows Settings › Privacy & security › Notifications
 Alt+Space
-Always
-Animation speed
+Always Overlay
 App
 Appearance
 Apps listed in the Task Manager tab
 Apps not kept
-Apps on each screen
 Apps show up here once they play something.
 Apps, Windows settings and your files, by name
 Auto
-Auto-hide
 Automatic
 Background
-Battery opens
 Behaviour
 Black
 Bluetooth
@@ -39,14 +38,12 @@ Bluetooth and devices
 Bluetooth devices
 Bluetooth devices disconnecting
 Bluetooth is off
-Bottom
 Brightness
 Brightness can't be changed on this screen
 Built-in screen
 Busy
 CPU
 Calendar
-Calm
 Camera
 Can't be read
 Cancel
@@ -62,13 +59,11 @@ Clear all?
 Clear sky
 Clear unpinned?
 Clear?
-Click to open Quick Controls on the island
 Clicking an item also pastes it where you were typing
 Clipboard
 Clipboard history
 Clipboard settings
 Clock
-Clock on the dock
 Clock while music plays
 Close
 Close after leaving
@@ -93,8 +88,9 @@ Copy the ICS link, then press Paste link.
 Copy the link, then press Paste link.
 Copy “Secret address in iCal format”, then press Paste link.
 Couldn't be opened
-Counts an app's new notifications on its icon
+Create
 Ctrl+Space
+Custom RGB
 DISK
 Data & about
 Data folder
@@ -103,11 +99,10 @@ Date and time
 Default apps
 Delete it?
 Delete settings and history too
-Desktop PCs only
 Disconnect
 Disconnected
 Display
-Down and up beside the icon, every second
+Done
 Drive {}
 Drives
 Drizzle
@@ -115,7 +110,6 @@ Drop pictures, videos or documents here
 Duplicate
 Dynamic Island and dock
 Empty pill
-Enable Hwiniland Dock
 End
 End task
 Energy saver
@@ -128,16 +122,14 @@ File Fly
 Files
 Find an app
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).
-Fit
-Fitted to its apps, or along the whole edge like Windows' taskbar
 Floating
-Floating Dock
 Floating shape only
 Fog
 Folder
 Folder with 1 item
 Folder with 10,000 items or more
 Folder with {} items
+Follow Windows
 Follow mouse
 Fonts
 For the weather in the Widgets tab
@@ -146,12 +138,10 @@ Forest
 Found 1 event in {} ✓
 Found {} events in {} ✓
 Frequent
-Full over maximised windows
-Full width
 GPU
 Game Mode
+GameMode
 Games and videos get the whole screen
-Gap from edge
 Gap from top
 General
 Get LibreOffice
@@ -159,24 +149,18 @@ GitHub couldn't be asked
 Glass
 Google Calendar, Outlook or Todoist, by their secret link
 Graphite
-Hang from the edge like the notch, or float above it
 Hanging
 Hanging joins the top edge like a laptop notch
 Heavy rain
 Hidden
 Hidden (password). Click to copy it again.
 Hidden on screen and encrypted for your Windows account
+Hide Island and taskbar decoration during fullscreen
 Hide in fullscreen
-Hide the dock
-Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.
-How fast the dock moves
-How large the app icons are
 How long the pointer rests before it opens
 How long volume, caps lock… popups stay
 How quickly the island opens and closes
-How thick the dock is
 How thick the line is over maximised windows
-Hwiniland Dock
 Hwiniland Setup
 Hwiniland is removed
 Hwiniland is running
@@ -184,19 +168,17 @@ Hwiniland is still in use: {}
 Hwiniland is still running and couldn't be closed: {}
 Hwiniland isn't in that folder any more
 Hwiniland requires Windows 10 version 2004 or later.
-Icon size
-Icon zoom
-Icons grow under the pointer
 Images
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes
+In progress
 In {} days
+Inbox
 Install
 Install and restart
 Install update
 Installed apps
 Installing…
 Into Word it needs Office or LibreOffice
-Island
 Island in the music's colour
 It couldn't be put in that folder: {}
 It couldn't be started: {}
@@ -215,14 +197,12 @@ Language
 Language and region
 Last: {}
 Last: {} · {}
-Left
-Length
 LibreOffice couldn't convert that file
 LibreOffice isn't there any more
 LibreOffice took too long
 Light
-Line on Show desktop
 Links
+List name
 Live captions
 Loading controls…
 Location
@@ -245,7 +225,6 @@ Microphone
 Microphone in use
 Microphone is muted
 Microphone mute
-Microphone on the dock
 Mirror Windows notifications in the island
 Mobile hotspot
 Mobile hotspot isn't available on this connection
@@ -265,13 +244,11 @@ Muted
 Muted apps
 NET
 Narrator
+Native taskbar styling
 Nearby sharing
 Needs Office or LibreOffice (free)
 Needs a password: opening Windows' Wi-Fi list
 Network and internet
-Network on the dock
-Network speed always shown
-Never
 New note
 New notifications drop down from the island
 New notifications from your apps show up here
@@ -293,7 +270,6 @@ No sound device
 No wireless displays found
 None. Use the bell-off button on a notification to mute its app.
 None. Use the button on a clipboard item to skip its app.
-Normal
 Not adjustable on this screen
 Not all converted
 Not available
@@ -304,7 +280,6 @@ Not converted: {} and {} more
 Not read yet
 Not set up
 Not supported on this Windows build
-Notch
 Notes
 Nothing came out of that file
 Nothing copied yet
@@ -322,7 +297,6 @@ Ocean
 Of the words in the island, the dock and Settings
 Off
 Off: nothing is counted. It never leaves your PC.
-Off: the Windows key still opens Start
 Office couldn't be started
 Office couldn't convert that file
 Office took too long
@@ -334,7 +308,6 @@ On the left, under “Settings for my calendars”, pick a calendar.
 One moment
 Only icons on the buttons
 Only read: PixelPerch never changes your calendar.
-Only that screen's
 Opacity
 Open
 Open Google Calendar's settings with the button below.
@@ -349,7 +322,6 @@ Open height
 Open network
 Open width
 Open {}
-Opens Windows' search
 Opens the Search tab from any app
 Over maximised windows
 PC screen only
@@ -357,13 +329,18 @@ Paired
 Partly cloudy
 Paste link
 Paste on click
+Pastel Cream
+Pastel Lavender
+Pastel Mint
+Pastel Peach
+Pastel Rose
+Pastel Sky
 Pause notch
 Paused
 Permission wasn't given
 Pin to taskbar
 Pinned
 Pinned items are always kept
-PixelPerch's controls on the island, or Windows' quick settings
 Player to follow
 Pop up when Windows' banners are off
 Popup time
@@ -374,13 +351,13 @@ Preview files with Space
 Printers and scanners
 Privacy and security
 Project
-Push the pointer against the edge to bring the dock back
-Quick
 Quick Controls
 Quick settings
-Quick settings button
 Quit
 RAM
+RGB — Blue
+RGB — Green
+RGB — Red
 Rain
 Recent
 Recovery
@@ -392,7 +369,6 @@ Remove Hwiniland from this PC?
 Removing. Windows may ask for your permission…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
 Restart
-Right
 Rose
 Same as Windows
 Saved as {}
@@ -404,10 +380,10 @@ Screen {}
 Screens
 Search
 Search key
-Search on the dock
 Search the web for “{}”
 Second screen only
 Secured
+Select Custom RGB to apply these sliders
 Settings
 Settings and clipboard history live here
 Settings error
@@ -421,24 +397,18 @@ Show notch
 Show notifications
 Show tray icon
 Showers
-Shown when you have more than one; a click switches
-Shows when it's muted or in use; a click opens its settings
 Shrink to a thin line so it never covers tabs
-Side
 Sign-in options
-Size
+Smart Hide
+Smart hides for maximized and snapped apps; reveal at the screen edge.
 Snow
 Solid when closed
 Some files are still in use: {}
 Song title on the closed island
 Sound
-Sound on the dock
 Sound output
-Space between an island dock and the screen edge
 Speakers
 Start
-Start button
-Start on the dock
 Start settings
 Start with Windows
 Startup apps
@@ -450,11 +420,13 @@ Storage
 Sunset
 Support PixelPerch
 Synced lyrics
+System background, transparency and accent colour
 Tabs
 Task Manager
 Task Manager order
 Task Manager rows
 Taskbar
+Taskbar behaviour
 Taskbar settings
 Tasks
 Temperature
@@ -473,11 +445,8 @@ That kind of file can't be converted
 That link gives a web page, not a calendar: copy the secret (iCal) address.
 That picture couldn't be written
 That time is over
-The Windows logo in your accent colour, or in Windows' blue
 The closed island stays a thin line; hover it to see the music
-The dock sits in the middle of this edge
 The link didn't answer: check the internet connection, or copy it again.
-The notch already shows the time when nothing is playing
 The one playing
 The update couldn't be put in place. Nothing has changed.
 The weather service didn't answer
@@ -502,13 +471,13 @@ This needs Microsoft Office or LibreOffice
 Thunderstorm
 Time's up
 Timer
+To do
 To {}  ·  {}%
 Today
 Today {} to {}
 Todo
 Tomorrow
 Tools
-Top
 Touchpad
 Town or city
 Tray icons
@@ -525,7 +494,6 @@ Under the record: the apps' icons, without their names
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.
 Unknown title
 Unpin from taskbar
-Unread badges
 Until {}
 Untitled window
 Up to 8 calendars can be followed.
@@ -541,7 +509,6 @@ Voice access
 Volume
 Volume mixer
 Volume per app
-Volume, Wi-Fi and more in one click
 Wait for this one first
 Weather
 Weather adaptive colors
@@ -559,37 +526,32 @@ Which tabs the open island has, and their keys
 While something plays
 Wi-Fi
 Wi-Fi is off
-Wi-Fi or cable; a click shows how fast it is
 Wider while music plays, with the title and artist beside the cover
 Widgets
-Windows
 Windows Security
 Windows Update
 Windows accent colour
 Windows behind don't show through; music colours still do
-Windows blue
 Windows can't read that picture
+Windows colour settings
 Windows couldn't join {}
 Windows couldn't list Wi-Fi networks
 Windows couldn't switch the display mode
 Windows didn't change the mobile hotspot
 Windows didn't turn {} on
-Windows go under the dock
 Windows has no support for this file's format
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.
 Windows kept {} on
 Windows notifications in the island
 Windows refused the change
 Windows refused the change ({})
+Windows taskbar and appearance
+Windows taskbar settings
 Windows' folder wasn't found
 Windows' picture support is missing
 Windows' search isn't running, so files are left out
 Wired
-With Auto-hide off: maximised windows fill the screen
-With Auto-hide on
-With more than one screen
 Without it, right-click the island for Settings and Quit
-Without it, the strip lights up only under the pointer
 Working on it…
 Write something down…
 W{}

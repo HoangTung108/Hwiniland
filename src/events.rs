@@ -5,6 +5,7 @@
 //! thread drains the channel inside its normal message loop (no polling).
 
 use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
 
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_APP};
@@ -38,6 +39,10 @@ pub const WM_APP_PINS: u32 = WM_APP + 13;
 pub const WM_APP_NET: u32 = WM_APP + 14;
 /// The display's next frame, while something glides (`ui::glide::Frames`).
 pub const WM_APP_FRAME: u32 = WM_APP + 15;
+/// Coalesced native taskbar geometry/visibility change.
+pub const WM_APP_NATIVE_TASKBAR: u32 = WM_APP + 16;
+/// Apply a coalesced native Explorer auto-hide policy.
+pub const WM_APP_NATIVE_VISIBILITY: u32 = WM_APP + 17;
 
 #[derive(Debug)]
 pub enum AppEvent {
@@ -110,6 +115,7 @@ pub enum AppEvent {
 #[derive(Clone)]
 pub struct EventSender {
     tx: Sender<AppEvent>,
+    pending: Arc<AtomicBool>,
     /// Raw HWND value; HWND itself isn't `Send`.
     hwnd: isize,
 }
@@ -117,7 +123,7 @@ pub struct EventSender {
 impl EventSender {
     pub fn new(hwnd: HWND) -> (EventSender, Receiver<AppEvent>) {
         let (tx, rx) = channel();
-        (EventSender { tx, hwnd: hwnd.0 as isize }, rx)
+        (EventSender { tx, hwnd: hwnd.0 as isize, pending: Arc::new(AtomicBool::new(false)) }, rx)
     }
 
     pub fn hwnd(&self) -> HWND {
@@ -125,10 +131,17 @@ impl EventSender {
     }
 
     pub fn send(&self, e: AppEvent) {
-        if self.tx.send(e).is_ok() {
-            // If posting fails the window is gone and the app is shutting down.
-            unsafe {
-                let _ = PostMessageW(Some(self.hwnd()), WM_APP_EVENT, WPARAM(0), LPARAM(0));
+        if self.tx.send(e).is_ok() { self.wake(); }
+    }
+
+    /// One posted message per burst. Clear before reading the channel so a
+    /// concurrent sender always has a chance to wake it again.
+    pub fn begin_drain(&self) { self.pending.store(false, Ordering::Release); }
+
+    pub fn wake(&self) {
+        if !self.pending.swap(true, Ordering::AcqRel) {
+            if unsafe { PostMessageW(Some(self.hwnd()), WM_APP_EVENT, WPARAM(0), LPARAM(0)) }.is_err() {
+                self.pending.store(false, Ordering::Release);
             }
         }
     }

@@ -4,9 +4,7 @@
 1 event	1 件の予定
 7 days	7 日間
 A note before events	予定の前に通知
-A thin strip at the end of the dock	ドックの端にある細いバー
 About this PC	バージョン情報
-Accent colour	アクセントカラー
 Accessibility	アクセシビリティ
 Activation	ライセンス認証
 Add a reminder, e.g. Meeting 15:30	リマインダーを追加 (例: 会議 15:30)
@@ -14,24 +12,18 @@ Add a task, e.g. Pay rent friday	タスクを追加 (例: 家賃を払う 18:00)
 Add a time, like 6pm or tomorrow	6pm や tomorrow のように時刻を追加してください
 Airplane mode	機内モード
 All	すべて
-All apps	すべてのアプリ
 All day	終日
 Allow it in Windows Settings › Privacy & security › Notifications	Windows の設定 › プライバシーとセキュリティ › 通知 で許可してください
 Alt+Space	Alt+Space
-Always	常に
-Animation speed	アニメーションの速度
 App	アプリ
 Appearance	外観
 Apps listed in the Task Manager tab	タスク マネージャー タブに表示するアプリの数
 Apps not kept	除外するアプリ
-Apps on each screen	各画面のアプリ
 Apps show up here once they play something.	何かを再生するとアプリがここに表示されます。
 Apps, Windows settings and your files, by name	アプリ、Windows の設定、ファイルを名前で検索
 Auto	自動
-Auto-hide	自動的に隠す
 Automatic	自動
 Background	背景
-Battery opens	バッテリーのクリックで開く
 Behaviour	動作
 Black	ブラック
 Bluetooth	Bluetooth
@@ -39,14 +31,12 @@ Bluetooth and devices	Bluetooth とデバイス
 Bluetooth devices	Bluetooth デバイス
 Bluetooth devices disconnecting	Bluetooth デバイスの切断
 Bluetooth is off	Bluetooth はオフです
-Bottom	下
 Brightness	明るさ
 Brightness can't be changed on this screen	この画面では明るさを変更できません
 Built-in screen	内蔵ディスプレイ
 Busy	予定あり
 CPU	CPU
 Calendar	カレンダー
-Calm	ゆったり
 Camera	カメラ
 Can't be read	読み取れません
 Cancel	キャンセル
@@ -62,13 +52,11 @@ Clear all?	すべてクリア？
 Clear sky	快晴
 Clear unpinned?	固定以外をクリア？
 Clear?	クリア？
-Click to open Quick Controls on the island	Click to open Quick Controls on the island
 Clicking an item also pastes it where you were typing	項目をクリックすると、入力中の場所にも貼り付けます
 Clipboard	クリップボード
 Clipboard history	クリップボードの履歴
 Clipboard settings	クリップボードの設定
 Clock	時計
-Clock on the dock	ドックの時計
 Clock while music plays	音楽再生中も時計を表示
 Close	閉じる
 Close after leaving	離れてから閉じるまで
@@ -93,7 +81,6 @@ Copy the ICS link, then press Paste link.	ICS リンクをコピーして、[リ
 Copy the link, then press Paste link.	リンクをコピーして、[リンクを貼り付け] を押します。
 Copy “Secret address in iCal format”, then press Paste link.	「iCal 形式の非公開 URL」をコピーして、[リンクを貼り付け] を押します。
 Couldn't be opened	開けませんでした
-Counts an app's new notifications on its icon	アプリのアイコンに新しい通知の数を表示
 Ctrl+Space	Ctrl+Space
 DISK	ディスク
 Data & about	データと情報
@@ -103,11 +90,9 @@ Date and time	日付と時刻
 Default apps	既定のアプリ
 Delete it?	削除しますか？
 Delete settings and history too	設定と履歴も削除する
-Desktop PCs only	デスクトップ PC のみ
 Disconnect	切断
 Disconnected	切断されました
 Display	ディスプレイ
-Down and up beside the icon, every second	アイコンの横に下りと上りを毎秒表示
 Drive {}	ドライブ {}
 Drives	ドライブ
 Drizzle	霧雨
@@ -115,7 +100,6 @@ Drop pictures, videos or documents here	ここに画像、動画、ドキュメ�
 Duplicate	複製
 Dynamic Island and dock	Dynamic Island とドック
 Empty pill	空のピル
-Enable Hwiniland Dock	Hwiniland のタスクバーを使う
 End	終了
 End task	タスクの終了
 Energy saver	省エネ機能
@@ -128,10 +112,7 @@ File Fly	File Fly
 Files	ファイル
 Find an app	アプリを検索
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	「カレンダー購読 URL」（またはプロジェクトの「プロジェクト カレンダー フィード」）を探します。
-Fit	合わせる
-Fitted to its apps, or along the whole edge like Windows' taskbar	アプリに合わせるか、Windows のタスクバーのように端全体に広げます
 Floating	フローティング
-Floating Dock	フローティングDock
 Floating shape only	フローティングのみ
 Fog	霧
 Folder	フォルダー
@@ -146,12 +127,9 @@ Forest	フォレスト
 Found 1 event in {} ✓	{} で 1 件の予定が見つかりました ✓
 Found {} events in {} ✓	{1} で {0} 件の予定が見つかりました ✓
 Frequent	よく使う
-Full over maximised windows	最大化ウィンドウ上で全幅
-Full width	全幅
 GPU	GPU
 Game Mode	ゲーム モード
 Games and videos get the whole screen	ゲームや動画は画面全体に表示
-Gap from edge	端からの間隔
 Gap from top	上端からの間隔
 General	全般
 Get LibreOffice	LibreOffice を入手
@@ -159,7 +137,6 @@ GitHub couldn't be asked	GitHub に問い合わせできませんでした
 Glass	ガラス
 Google Calendar, Outlook or Todoist, by their secret link	Google カレンダー、Outlook、Todoist を非公開リンクで追加
 Graphite	グラファイト
-Hang from the edge like the notch, or float above it	ノッチのように端に付けるか、端から浮かせるか
 Hanging	吊り下げ
 Hanging joins the top edge like a laptop notch	吊り下げはノート PC のノッチのように上端につながります
 Heavy rain	大雨
@@ -167,16 +144,10 @@ Hidden	非表示
 Hidden (password). Click to copy it again.	非表示（パスワード）。クリックすると再度コピーします。
 Hidden on screen and encrypted for your Windows account	画面には表示せず、Windows アカウント用に暗号化します
 Hide in fullscreen	全画面表示で隠す
-Hide the dock	ドックを隠す
-Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	オンの間は Windows のタスクバーを隠します。ドックを右クリックすると [Windows タスクバーを表示] を選べます。
-How fast the dock moves	ドックが動く速さ
-How large the app icons are	アプリ アイコンの大きさ
 How long the pointer rests before it opens	開くまでポインターを置いておく時間
 How long volume, caps lock… popups stay	音量や Caps Lock などのポップアップの表示時間
 How quickly the island opens and closes	アイランドが開閉する速さ
-How thick the dock is	ドックの太さ
 How thick the line is over maximised windows	最大化ウィンドウ上での線の太さ
-Hwiniland Dock	Hwiniland 独自のドック
 Hwiniland Setup	Hwiniland セットアップ
 Hwiniland is removed	Hwiniland を削除しました
 Hwiniland is running	Hwiniland は実行中です
@@ -184,9 +155,6 @@ Hwiniland is still in use: {}	Hwiniland はまだ使用中です：{}
 Hwiniland is still running and couldn't be closed: {}	Hwiniland はまだ実行中で、閉じられませんでした：{}
 Hwiniland isn't in that folder any more	Hwiniland はそのフォルダーにありません
 Hwiniland requires Windows 10 version 2004 or later.	Hwiniland には Windows 10 (2004+) が必要です。
-Icon size	アイコンのサイズ
-Icon zoom	アイコンの拡大
-Icons grow under the pointer	ポインターの下のアイコンが大きくなります
 Images	画像
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	エクスプローラーとデスクトップで。矢印キーで次へ、Space または Esc で閉じる
 In {} days	{} 日後
@@ -196,7 +164,6 @@ Install update	更新をインストール
 Installed apps	インストールされているアプリ
 Installing…	インストール中…
 Into Word it needs Office or LibreOffice	Word への変換には Office か LibreOffice が必要です
-Island	アイランド
 Island in the music's colour	アイランドを音楽の色に
 It couldn't be put in that folder: {}	そのフォルダーに配置できませんでした：{}
 It couldn't be started: {}	起動できませんでした：{}
@@ -215,13 +182,10 @@ Language	言語
 Language and region	言語と地域
 Last: {}	前回：{}
 Last: {} · {}	前回：{} · {}
-Left	左
-Length	長さ
 LibreOffice couldn't convert that file	LibreOffice でそのファイルを変換できませんでした
 LibreOffice isn't there any more	LibreOffice が見つからなくなりました
 LibreOffice took too long	LibreOffice の処理に時間がかかりすぎました
 Light	ライト
-Line on Show desktop	デスクトップの表示の線
 Links	リンク
 Live captions	ライブ キャプション
 Loading controls…	コントロールを読み込み中…
@@ -245,7 +209,6 @@ Microphone	マイク
 Microphone in use	マイク使用中
 Microphone is muted	マイクはミュート中
 Microphone mute	マイクのミュート
-Microphone on the dock	ドックのマイク
 Mirror Windows notifications in the island	Windows の通知をアイランドにも表示
 Mobile hotspot	モバイル ホットスポット
 Mobile hotspot isn't available on this connection	この接続ではモバイル ホットスポットを使用できません
@@ -269,9 +232,6 @@ Nearby sharing	近距離共有
 Needs Office or LibreOffice (free)	Office または LibreOffice（無料）が必要です
 Needs a password: opening Windows' Wi-Fi list	パスワードが必要です：Windows の Wi-Fi 一覧を開きます
 Network and internet	ネットワークとインターネット
-Network on the dock	ドックにネットワーク
-Network speed always shown	ネットワーク速度を常に表示
-Never	表示しない
 New note	新しいメモ
 New notifications drop down from the island	新しい通知がアイランドから表示されます
 New notifications from your apps show up here	アプリからの新しい通知がここに表示されます
@@ -293,7 +253,6 @@ No sound device	サウンド デバイスがありません
 No wireless displays found	ワイヤレス ディスプレイが見つかりません
 None. Use the bell-off button on a notification to mute its app.	ありません。通知のベル オフ ボタンで、そのアプリをミュートできます。
 None. Use the button on a clipboard item to skip its app.	なし。クリップボードの項目にあるボタンで、コピー元のアプリを除外できます。
-Normal	標準
 Not adjustable on this screen	この画面では調整できません
 Not all converted	一部を変換できませんでした
 Not available	利用できません
@@ -304,7 +263,6 @@ Not converted: {} and {} more	変換できませんでした：{} ほか {} 件
 Not read yet	まだ読み込まれていません
 Not set up	未設定
 Not supported on this Windows build	この Windows ビルドではサポートされていません
-Notch	ノッチ
 Notes	メモ
 Nothing came out of that file	変換後のファイルが生成されませんでした
 Nothing copied yet	まだ何もコピーしていません
@@ -322,7 +280,6 @@ Ocean	オーシャン
 Of the words in the island, the dock and Settings	アイランド、ドック、設定の表示言語
 Off	オフ
 Off: nothing is counted. It never leaves your PC.	オフにするとスクリーン タイムの記録が停止します。データは PC 内にのみ保存されます。
-Off: the Windows key still opens Start	オフ: Windows キーでスタートは引き続き開きます
 Office couldn't be started	Office を起動できませんでした
 Office couldn't convert that file	Office でそのファイルを変換できませんでした
 Office took too long	Office の処理に時間がかかりすぎました
@@ -334,7 +291,6 @@ On the left, under “Settings for my calendars”, pick a calendar.	左側の�
 One moment	お待ちください
 Only icons on the buttons	ボタンにはアイコンのみ
 Only read: PixelPerch never changes your calendar.	読み取りのみ：PixelPerch がカレンダーを変更することはありません。
-Only that screen's	その画面のアプリのみ
 Opacity	不透明度
 Open	開く
 Open Google Calendar's settings with the button below.	下のボタンで Google カレンダーの設定を開きます。
@@ -349,7 +305,6 @@ Open height	開いたときの高さ
 Open network	オープン ネットワーク
 Open width	開いたときの幅
 Open {}	{} を開く
-Opens Windows' search	Windows の検索を開きます
 Opens the Search tab from any app	どのアプリからでも検索タブを開きます
 Over maximised windows	ウィンドウ最大化時
 PC screen only	PC 画面のみ
@@ -363,7 +318,6 @@ Permission wasn't given	許可されませんでした
 Pin to taskbar	タスクバーにピン留めする
 Pinned	ピン留め済み
 Pinned items are always kept	ピン留めした項目は常に保持されます
-PixelPerch's controls on the island, or Windows' quick settings	アイランドの PixelPerch コントロール、または Windows のクイック設定
 Player to follow	優先するプレーヤー
 Pop up when Windows' banners are off	Windows の通知バナーがオフでもポップアップを表示
 Popup time	ポップアップの表示時間
@@ -374,11 +328,8 @@ Preview files with Space	Space でファイルをプレビュー
 Printers and scanners	プリンターとスキャナー
 Privacy and security	プライバシーとセキュリティ
 Project	投影
-Push the pointer against the edge to bring the dock back	ポインターを端に押し当てるとドックが戻ります
-Quick	速い
 Quick Controls	クイック コントロール
 Quick settings	クイック設定
-Quick settings button	クイック設定ボタン
 Quit	終了
 RAM	RAM
 Rain	雨
@@ -392,7 +343,6 @@ Remove Hwiniland from this PC?	この PC から Hwiniland を削除しますか�
 Removing. Windows may ask for your permission…	削除しています。Windows から許可を求められる場合があります…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	画面上部のアイランドにポインターを置くと開きます。Windows と一緒に起動します。これを含むすべての項目は設定にあります。
 Restart	再起動
-Right	右
 Rose	ローズ
 Same as Windows	Windows と同じ
 Saved as {}	{} として保存しました
@@ -404,7 +354,6 @@ Screen {}	ディスプレイ {}
 Screens	複数の画面
 Search	検索
 Search key	検索のキー
-Search on the dock	ドックの検索
 Search the web for “{}”	「{}」を Web で検索
 Second screen only	セカンド スクリーンのみ
 Secured	セキュリティ保護あり
@@ -421,24 +370,16 @@ Show notch	ノッチを表示
 Show notifications	通知を表示
 Show tray icon	トレイアイコンを表示
 Showers	にわか雨
-Shown when you have more than one; a click switches	キーボードの言語が複数あるときに表示し、クリックで言語を切り替えます
-Shows when it's muted or in use; a click opens its settings	マイクのミュート中や使用中に表示し、クリックでマイクの設定を開きます
 Shrink to a thin line so it never covers tabs	細い線に縮めて、タブを隠さないようにします
-Side	位置
 Sign-in options	サインイン オプション
-Size	サイズ
 Snow	雪
 Solid when closed	閉じたときは不透明
 Some files are still in use: {}	一部のファイルはまだ使用中です：{}
 Song title on the closed island	閉じたアイランドに曲名を表示
 Sound	サウンド
-Sound on the dock	ドックのサウンド
 Sound output	サウンド出力
-Space between an island dock and the screen edge	アイランド型ドックと画面端の間隔
 Speakers	スピーカー
 Start	スタート
-Start button	スタート ボタン
-Start on the dock	ドックにスタート
 Start settings	スタートの設定
 Start with Windows	Windows と一緒に起動
 Startup apps	スタートアップ アプリ
@@ -473,11 +414,8 @@ That kind of file can't be converted	その種類のファイルは変換でき�
 That link gives a web page, not a calendar: copy the secret (iCal) address.	そのリンクはカレンダーではなく Web ページです。非公開（iCal）アドレスをコピーしてください。
 That picture couldn't be written	その画像を書き込めませんでした
 That time is over	その時刻は過ぎています
-The Windows logo in your accent colour, or in Windows' blue	Windows ロゴをアクセントカラーまたは Windows の青で表示
 The closed island stays a thin line; hover it to see the music	閉じたアイランドは細い線のままです。ポインターを合わせると音楽が表示されます
-The dock sits in the middle of this edge	ドックはこの端の中央に配置されます
 The link didn't answer: check the internet connection, or copy it again.	リンクから応答がありません。インターネット接続を確認するか、もう一度コピーしてください。
-The notch already shows the time when nothing is playing	何も再生していないときは、ノッチに時刻が表示されます
 The one playing	再生中のアプリ
 The update couldn't be put in place. Nothing has changed.	更新を適用できませんでした。何も変更されていません。
 The weather service didn't answer	天気サービスから応答がありません
@@ -508,7 +446,6 @@ Today {} to {}	今日 {}～{}
 Todo	ToDo
 Tomorrow	明日
 Tools	ツール
-Top	上
 Touchpad	タッチパッド
 Town or city	市区町村
 Tray icons	トレイアイコン
@@ -525,7 +462,6 @@ Under the record: the apps' icons, without their names	レコードの下：ア�
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	「予定表を公開する」で予定表と「すべての詳細を閲覧可能」を選び、[公開] を押します。
 Unknown title	不明なタイトル
 Unpin from taskbar	タスクバーからピン留めを外す
-Unread badges	未読バッジ
 Until {}	{} まで
 Untitled window	無題のウィンドウ
 Up to 8 calendars can be followed.	フォローできるカレンダーは最大 8 個です。
@@ -541,7 +477,6 @@ Voice access	音声アクセス
 Volume	音量
 Volume mixer	音量ミキサー
 Volume per app	アプリごとの音量
-Volume, Wi-Fi and more in one click	音量、Wi-Fi などをワンクリックで
 Wait for this one first	この処理が終わるまでお待ちください
 Weather	天気
 Weather adaptive colors	Weather adaptive colors
@@ -559,22 +494,18 @@ Which tabs the open island has, and their keys	開いたアイランドのタブ
 While something plays	再生中
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi はオフです
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi または有線の接続を表示し、クリックで通信速度を表示します
 Wider while music plays, with the title and artist beside the cover	音楽の再生中は幅を広げ、ジャケットの横に曲名とアーティストを表示
 Widgets	ウィジェット
-Windows	Windows
 Windows Security	Windows セキュリティ
 Windows Update	Windows Update
 Windows accent colour	Windows のアクセントカラー
 Windows behind don't show through; music colours still do	背後のウィンドウは透けません。音楽の色は表示されます
-Windows blue	Windows の青
 Windows can't read that picture	Windows でその画像を読み取れません
 Windows couldn't join {}	Windows は {} に接続できませんでした
 Windows couldn't list Wi-Fi networks	Windows で Wi-Fi ネットワークを一覧表示できませんでした
 Windows couldn't switch the display mode	Windows で表示モードを切り替えられませんでした
 Windows didn't change the mobile hotspot	Windows でモバイル ホットスポットを変更できませんでした
 Windows didn't turn {} on	Windows で {} をオンにできませんでした
-Windows go under the dock	ウィンドウをドックの下まで広げる
 Windows has no support for this file's format	Windows はこのファイル形式をサポートしていません
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows で Bluetooth デバイスが見つかりません。Windows の Bluetooth ページでも検索が続く場合は、Windows で問題を調べることができます。
 Windows kept {} on	Windows で {} がオンのままです
@@ -585,11 +516,7 @@ Windows' folder wasn't found	Windows フォルダーが見つかりません
 Windows' picture support is missing	Windows の画像サポートがありません
 Windows' search isn't running, so files are left out	Windows Search が実行されていないため、ファイルは含まれません
 Wired	有線
-With Auto-hide off: maximised windows fill the screen	自動的に隠すがオフのとき: 最大化したウィンドウが画面全体に広がります
-With Auto-hide on	自動的に隠すがオンのとき
-With more than one screen	複数の画面があるとき
 Without it, right-click the island for Settings and Quit	オフのときは、アイランドを右クリックして設定と終了
-Without it, the strip lights up only under the pointer	オフにすると、ポインターを合わせたときだけ光ります
 Working on it…	処理中…
 Write something down…	何か書き留めましょう…
 W{}	第 {} 週
@@ -632,3 +559,38 @@ under 1 min	1 分未満
 {}d	{}日
 {}h	{}時間
 {}m	{}分
++ New list	+ New list
+Add	Add
+Create	Create
+Custom RGB	Custom RGB
+Done	Done
+GameMode	GameMode
+In progress	In progress
+Inbox	Inbox
+List name	List name
+Pastel Cream	Pastel Cream
+Pastel Lavender	Pastel Lavender
+Pastel Mint	Pastel Mint
+Pastel Peach	Pastel Peach
+Pastel Rose	Pastel Rose
+Pastel Sky	Pastel Sky
+RGB — Blue	RGB — Blue
+RGB — Green	RGB — Green
+RGB — Red	RGB — Red
+Select Custom RGB to apply these sliders	Select Custom RGB to apply these sliders
+To do	To do
+Accent opacity	Accent opacity
+Accent width	Accent width
+Adds a rounded accent. Windows handles all buttons and menus.	Adds a rounded accent. Windows handles all buttons and menus.
+Alignment, auto-hide and system tray	Alignment, auto-hide and system tray
+Hide Island and taskbar decoration during fullscreen	Hide Island and taskbar decoration during fullscreen
+Native taskbar styling	Native taskbar styling
+System background, transparency and accent colour	System background, transparency and accent colour
+Windows colour settings	Windows colour settings
+Windows taskbar and appearance	Windows taskbar and appearance
+Windows taskbar settings	Windows taskbar settings
+Always Overlay	Always Overlay
+Follow Windows	Follow Windows
+Smart Hide	Smart Hide
+Smart hides for maximized and snapped apps; reveal at the screen edge.	Smart hides for maximized and snapped apps; reveal at the screen edge.
+Taskbar behaviour	Taskbar behaviour

@@ -296,7 +296,10 @@ impl SearchPanel {
             right = b.x - 4.0;
         }
         let name_st = TextStyle { size: 13.0, weight: if here { 600 } else { 400 }, color: theme.text, ..TextStyle::default() };
-        let name_w = if f.detail.is_empty() { right - x } else { (right - x - DETAIL_W).max(120.0).max((p.text_width(f.shown_name(), &name_st) + 2.0).min(right - x - 60.0)) };
+        let room = (right - x).max(0.0);
+        // Keep one consistent name/detail boundary instead of moving it for
+        // every result. The detail column contracts on narrower screens.
+        let name_w = if f.detail.is_empty() { room } else { (room - DETAIL_W.min(room * 0.36) - 10.0).max(0.0) };
         p.text(f.shown_name(), RectF { x, y: r.y, w: name_w, h: r.h }, &name_st);
         let dx = x + name_w + 10.0;
         let detail = if here && self.failed { tr("Couldn't be opened") } else { f.shown_detail() };

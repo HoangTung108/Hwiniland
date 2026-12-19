@@ -209,8 +209,10 @@ impl Panel for NotesPanel {
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
         self.save(false);
         self.delete_armed = self.delete_armed.filter(|t| clear_confirmed(Some(*t), tick_ms()));
-        self.draw_list(p, RectF { w: LIST_W, ..area }, hits);
-        self.draw_note(p, RectF { x: area.x + LIST_W + GAP, w: area.w - LIST_W - GAP, ..area }, hits);
+        let (list, editor) = crate::layout::split_columns(area, crate::layout::CONTENT_GAP,
+            (area.w * 0.32).clamp(132.0, 230.0), 180.0);
+        self.draw_list(p, list, hits);
+        self.draw_note(p, editor, hits);
     }
 
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {

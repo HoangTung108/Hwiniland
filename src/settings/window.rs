@@ -104,6 +104,7 @@ enum Hit {
     Unmute(String),
     /// Keep the clipboard copies of this app again.
     Unskip(String),
+    NativeSettings(&'static str),
     OpenData,
     OpenConfig,
     Project,
@@ -560,6 +561,7 @@ impl Win {
                 let list: Vec<String> = self.view.cfg.clipboard.skip_apps.iter().filter(|a| **a != app).cloned().collect();
                 self.write("clipboard", "skip_apps", &toml_array(&list));
             }
+            Hit::NativeSettings(uri) => shell_open(uri),
             Hit::OpenData => shell_open(&config::data_dir().to_string_lossy()),
             Hit::OpenConfig => shell_open(&config::config_path().to_string_lossy()),
             Hit::Project => {},
@@ -787,8 +789,13 @@ impl View {
                 let words = p.text_width(tr("On"), &st).max(p.text_width(tr("Off"), &st)).ceil();
                 widgets::SWITCH_W + widgets::SWITCH_WORDS_GAP + words
             }
-            Control::Choice { options, .. } => widgets::equal_segments_width(p, &labels(options)).min(self.content_w() * 0.58),
-            Control::Slider { .. } => SLIDER_W + VALUE_W,
+            Control::Choice { options, .. } => {
+                if stacked_control(row, self.content_w()) {
+                    (self.content_w() - 2.0 * INSET).max(1.0)
+                } else { widgets::equal_segments_width(p, &labels(options)).min(self.content_w() * 0.52) }
+            }
+            Control::Slider { .. } => slider_track_width(self.content_w(), stacked_control(row, self.content_w())) + VALUE_W,
+            Control::NativeSettings(_) => 28.0,
             _ => 0.0,
         }
     }
@@ -810,7 +817,7 @@ impl View {
         // A switch's whole card is pressed to flip it, so the whole card lights up.
         let look = if row.control.flips() { self.ptr.look(r) } else { Look::Idle };
         self.draw_label(p, r, row);
-        let cy = r.y + r.h / 2.0;
+        let cy = if stacked_control(row, r.w) { r.y + r.h - 23.0 } else { r.y + r.h / 2.0 };
         let right = r.x + r.w - INSET;
         match &row.control {
             Control::Toggle { table, key, get } => {
@@ -833,6 +840,10 @@ impl View {
                 let x = right - width;
                 let segs = widgets::segments_bounded(p, &self.ptr, x, cy, &names, chosen, width);
                 hits.extend(segs.into_iter().zip(options.iter()).map(|(s, (v, _))| (s, Hit::Choice(table, key, v))));
+            }
+            Control::NativeSettings(uri) => {
+                p.icon('', RectF { x: right - 24.0, y: cy - 12.0, w: 24.0, h: 24.0 }, 14.0, self.cfg.active_theme().accent);
+                hits.push((r, Hit::NativeSettings(uri)));
             }
             Control::Slider { .. } => self.draw_slider(p, right, cy, i, row, hits),
             Control::Themes => self.draw_themes(p, r, hits),
@@ -862,11 +873,12 @@ impl View {
 
     /// The row's name, and what it does under it; a block's sit at its top.
     fn draw_label(&self, p: &mut Painter, r: RectF, row: &Row) {
-        let room = self.control_w(p, row);
+        let stacked = stacked_control(row, r.w);
+        let room = if stacked { 0.0 } else { self.control_w(p, row) };
         let w = (r.w - 2.0 * INSET - if room > 0.0 { room + 16.0 } else { 0.0 }).max(0.0);
         if w < 1.0 { return; }
         let has_desc = !row.desc.is_empty();
-        let top = if row.control.is_block() || has_desc { r.y + 12.0 } else { r.y + (r.h - 20.0) / 2.0 };
+        let top = if row.control.is_block() || has_desc || stacked { r.y + 12.0 } else { r.y + (r.h - 20.0) / 2.0 };
         let label = TextStyle { size: 14.0, color: WHITE, ..TextStyle::default() };
         p.text(tr(row.label), RectF { x: r.x + INSET, y: top, w, h: 20.0 }, &label);
         if has_desc {
@@ -882,7 +894,8 @@ impl View {
             Some((di, _, dv)) if di == i => dv,
             _ => get(&self.cfg),
         };
-        let track = RectF { x: right - SLIDER_W, y: cy - 10.0, w: SLIDER_W, h: 20.0 };
+        let width = slider_track_width(self.content_w(), stacked_control(row, self.content_w()));
+        let track = RectF { x: right - width, y: cy - 10.0, w: width, h: 20.0 };
         let hit = RectF { x: track.x - 10.0, y: cy - 14.0, w: track.w + 20.0, h: 28.0 };
         let look = if dragged { Look::Pressed } else { self.ptr.look(hit) };
         widgets::slider(p, track, (v - min) / (max - min), look);
@@ -1067,8 +1080,23 @@ fn themes_in_row(w: f32) -> usize {
     ((w - 2.0 * INSET + SWATCH_GAP) / (SWATCH_W + SWATCH_GAP)).max(1.0) as usize
 }
 
+/// Narrow settings cards place complex controls below their label/description.
+fn stacked_control(row: &Row, w: f32) -> bool {
+    match &row.control {
+        Control::Choice { options, .. } => w < 660.0 || (options.len() >= 4 && w < 800.0),
+        Control::Slider { .. } => w < 660.0,
+        _ => false,
+    }
+}
+fn slider_track_width(w: f32, stacked: bool) -> f32 {
+    if stacked {
+        (w - 2.0 * INSET - VALUE_W - 12.0).clamp(1.0, 360.0)
+    } else {
+        SLIDER_W.min((w * 0.48 - VALUE_W).max(1.0))
+    }
+}
 fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
-    match r.control {
+    let base = match r.control {
         Control::Themes => 66.0 + cfg.themes.len().div_ceil(themes_in_row(w)) as f32 * SWATCH_STEP,
         Control::Player => apps::player_height(cfg, w),
         Control::Muted | Control::Skipped => 100.0,
@@ -1078,7 +1106,8 @@ fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
         Control::Language => language_height(w),
         _ if r.desc.is_empty() => ROW_H,
         _ => ROW_DESC_H,
-    }
+    };
+    base + if stacked_control(r,w) { 36.0 } else { 0.0 }
 }
 
 /// The words of a choice's options, in the current language.
@@ -1157,6 +1186,13 @@ fn theme_name(name: &str) -> String {
         "sunset" => k!("Sunset"),
         "rose" => k!("Rose"),
         "violet" => k!("Violet"),
+        "pastel_sky" => k!("Pastel Sky"),
+        "pastel_mint" => k!("Pastel Mint"),
+        "pastel_rose" => k!("Pastel Rose"),
+        "pastel_lavender" => k!("Pastel Lavender"),
+        "pastel_peach" => k!("Pastel Peach"),
+        "pastel_cream" => k!("Pastel Cream"),
+        "custom_rgb" => k!("Custom RGB"),
         _ => return capitalise(name),
     };
     tr(builtin).to_string()
@@ -1257,6 +1293,16 @@ mod tests {
                 assert!(r.x >= 0.0 && r.x + r.w <= W && r.y + r.h > 0.0, "{}: {h:?} at {r:?}", page.title);
             }
         }
+    }
+
+    #[test]
+    fn narrow_settings_reserve_separate_rows_for_complex_controls() {
+        let pages = pages();
+        let row = pages.iter().flat_map(|p| p.rows.iter()).find(|r| matches!(r.control, Control::Slider { .. })).expect("slider");
+        assert!(stacked_control(row, 480.0));
+        assert!(!stacked_control(row, 900.0));
+        assert!((row_height(row,480.0,&Config::default())-row_height(row,900.0,&Config::default())-36.0).abs()<0.01);
+        assert!(slider_track_width(480.0,true) + VALUE_W + 2.0*INSET <= 480.0);
     }
 
     #[test]

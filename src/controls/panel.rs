@@ -1029,15 +1029,15 @@ fn screen_name(s: crate::controls::display::Screen) -> String {
 /// rest (#36: its slider ran into its bottom edge).
 /// Where a page's six tiles go in `r`: three across, two down, centred top
 /// to bottom, each a button with its label under it.
-fn tile_cells(r: RectF) -> Vec<RectF> {
-    let gw = r.w - DOTS_W;
-    let w = (gw - 2.0 * GAP) / 3.0;
-    let btn = ((r.h - TILE_ROW_GAP) / 2.0 - LABEL_H).min(TILE_BTN_MAX_H);
-    let h = btn + LABEL_H;
-    let top = r.y + (r.h - 2.0 * h - TILE_ROW_GAP) / 2.0;
-    (0..TILES_PER_PAGE)
-        .map(|i| RectF { x: r.x + (i % 3) as f32 * (w + GAP), y: top + (i / 3) as f32 * (h + TILE_ROW_GAP), w, h })
-        .collect()
+fn tile_cells(r: RectF) -> [RectF; TILES_PER_PAGE] {
+    let grid = RectF { w: (r.w - DOTS_W).max(0.0), ..r };
+    // Two wider columns on compact layouts; three on large/short dashboards.
+    let cols = if grid.w < 290.0 && grid.h >= 150.0 { 2 } else { 3 };
+    let rows = TILES_PER_PAGE.div_ceil(cols);
+    let height = ((TILE_BTN_MAX_H + LABEL_H) * rows as f32
+        + (rows - 1) as f32 * GAP).min(grid.h.max(0.0));
+    let grid = RectF { y: grid.y + (grid.h - height) / 2.0, h: height, ..grid };
+    std::array::from_fn(|i| crate::layout::grid_cell(grid, cols, rows, i, GAP))
 }
 
 fn left_cards(left: RectF) -> (RectF, RectF) {
@@ -1194,10 +1194,10 @@ impl Panel for ControlsPanel {
         if let Some(kind) = self.detail {
             return self.draw_detail(p, area, kind, &st, hits);
         }
-        let left_w = (area.w * 0.42).floor();
-        self.left_end_x = area.x + left_w + GAP / 2.0;
-        let left = RectF { w: left_w, h: area.h - FOOT_H - GAP, ..area };
-        let right = RectF { x: area.x + left_w + GAP + 4.0, w: area.w - left_w - GAP - 4.0, ..area };
+        let (left_col, right) = crate::layout::split_columns(area, GAP, (area.w * 0.42).max(180.0), 180.0);
+        let left_w = left_col.w;
+        self.left_end_x = left_col.x + left_w + GAP / 2.0;
+        let left = RectF { h: (area.h - FOOT_H - GAP).max(0.0), ..left_col };
         if self.apps_open {
             self.draw_apps(p, left, &st, hits);
         } else if self.outputs_open {
@@ -1215,8 +1215,8 @@ impl Panel for ControlsPanel {
         let footer = RectF { y: right.y + right.h - FOOT_H, h: FOOT_H, ..right };
         self.draw_tiles(p, RectF { h: (right.h - FOOT_H - GAP).max(1.0), ..right }, &st, hits);
         let style = TextStyle { size: 11.0, color: p.theme.text, ..TextStyle::default() };
-        let tray = RectF { w: footer.w / 2.0 - 3.0, ..footer };
-        let net = RectF { x: tray.x + tray.w + 6.0, ..tray };
+        let tray = crate::layout::grid_cell(footer, 2, 1, 0, GAP);
+        let net = crate::layout::grid_cell(footer, 2, 1, 1, GAP);
         let fg = p.theme.text;
         for r in [tray, net] {
             p.round_rect(r, TILE_RADIUS, fade(fg, 0x16));
@@ -1418,6 +1418,15 @@ mod tests {
     }
 
     #[test]
+    fn narrow_tall_dashboard_has_two_equal_columns() {
+        let r = super::RectF { x: 10.0, y: 20.0, w: 260.0, h: 180.0 };
+        let cells = super::tile_cells(r);
+        assert!(cells[1].x > cells[0].x && (cells[1].y-cells[0].y).abs()<0.01);
+        assert!((cells[2].x-cells[0].x).abs()<0.01 && cells[2].y>cells[0].y);
+        assert!(cells.iter().all(|c| c.x+c.w <= r.x+r.w+0.01 && c.y+c.h <= r.y+r.h+0.01));
+    }
+
+    #[test]
     fn quick_tiles_shrink_to_fit_a_short_island() {
         let short = super::RectF { x: 0.0, y: 0.0, w: 300.0, h: 120.0 };
         let cells = super::tile_cells(short);
@@ -1600,8 +1609,27 @@ mod tests {
         let cfg = crate::config::Config::default();
         for (name, theme) in &cfg.themes {
             assert_eq!(battery_color(false, theme), theme.text, "{name}");
-            let want = if name == "light" { CHARGING_ON_LIGHT } else { CHARGING };
+            // Custom themes can use either light or dark text.
+            let Rgba(r, g, b, _) = theme.text;
+            let brightness = 299 * u32::from(r) + 587 * u32::from(g) + 114 * u32::from(b);
+            let want = if brightness < 128_000 { CHARGING_ON_LIGHT } else { CHARGING };
             assert_eq!(battery_color(true, theme), want, "{name}");
+        }
+    }
+
+    #[test]
+    fn charging_battery_adapts_to_custom_text_brightness() {
+        let cfg = crate::config::Config::default();
+        let mut theme = cfg.themes.get("custom_rgb").expect("custom_rgb theme").clone();
+        for (text, expected) in [
+            (Rgba(0, 0, 0, 255), CHARGING_ON_LIGHT),
+            (Rgba(127, 127, 127, 255), CHARGING_ON_LIGHT),
+            (Rgba(129, 129, 129, 255), CHARGING),
+            (Rgba(255, 255, 255, 255), CHARGING),
+        ] {
+            theme.text = text;
+            assert_eq!(battery_color(true, &theme), expected);
+            assert_eq!(battery_color(false, &theme), text);
         }
     }
 

@@ -4,9 +4,7 @@
 1 event	1 evento
 7 days	7 días
 A note before events	Un aviso antes de los eventos
-A thin strip at the end of the dock	Una franja fina al final del dock
 About this PC	Acerca de este PC
-Accent colour	Color de énfasis
 Accessibility	Accesibilidad
 Activation	Activación
 Add a reminder, e.g. Meeting 15:30	Añade un recordatorio, p. ej. Reunión 15:30
@@ -14,24 +12,18 @@ Add a task, e.g. Pay rent friday	Añade una tarea, p. ej. Pagar el alquiler 18:0
 Add a time, like 6pm or tomorrow	Añade una hora, como 18:00
 Airplane mode	Modo avión
 All	Todo
-All apps	Todas las aplicaciones
 All day	Todo el día
 Allow it in Windows Settings › Privacy & security › Notifications	Permítelo en Configuración de Windows › Privacidad y seguridad › Notificaciones
 Alt+Space	Alt+Espacio
-Always	Siempre
-Animation speed	Velocidad de animación
 App	Aplicación
 Appearance	Apariencia
 Apps listed in the Task Manager tab	Aplicaciones de la pestaña Administrador de tareas
 Apps not kept	Apps excluidas
-Apps on each screen	Aplicaciones en cada pantalla
 Apps show up here once they play something.	Las apps aparecen aquí cuando reproducen algo.
 Apps, Windows settings and your files, by name	Aplicaciones, configuración de Windows y tus archivos, por nombre
 Auto	Automático
-Auto-hide	Ocultar automáticamente
 Automatic	Automático
 Background	Fondo
-Battery opens	La batería abre
 Behaviour	Comportamiento
 Black	Negro
 Bluetooth	Bluetooth
@@ -39,14 +31,12 @@ Bluetooth and devices	Bluetooth y dispositivos
 Bluetooth devices	Dispositivos Bluetooth
 Bluetooth devices disconnecting	Dispositivos Bluetooth que se desconectan
 Bluetooth is off	Bluetooth está desactivado
-Bottom	Inferior
 Brightness	Brillo
 Brightness can't be changed on this screen	No se puede cambiar el brillo de esta pantalla
 Built-in screen	Pantalla integrada
 Busy	Ocupado
 CPU	CPU
 Calendar	Calendario
-Calm	Calma
 Camera	Cámara
 Can't be read	No se puede leer
 Cancel	Cancelar
@@ -62,13 +52,11 @@ Clear all?	¿Borrar todo?
 Clear sky	Despejado
 Clear unpinned?	¿Borrar no anclados?
 Clear?	¿Borrar?
-Click to open Quick Controls on the island	Click to open Quick Controls on the island
 Clicking an item also pastes it where you were typing	Al hacer clic en un elemento, también se pega donde escribías
 Clipboard	Portapapeles
 Clipboard history	Historial del portapapeles
 Clipboard settings	Configuración del portapapeles
 Clock	Reloj
-Clock on the dock	Reloj en el dock
 Clock while music plays	Reloj mientras suena música
 Close	Cerrar
 Close after leaving	Cerrar al salir
@@ -93,7 +81,6 @@ Copy the ICS link, then press Paste link.	Copia el vínculo ICS y pulsa Pegar v�
 Copy the link, then press Paste link.	Copia el vínculo y pulsa Pegar vínculo.
 Copy “Secret address in iCal format”, then press Paste link.	Copia “Dirección secreta en formato iCal” y pulsa Pegar vínculo.
 Couldn't be opened	No se pudo abrir
-Counts an app's new notifications on its icon	Muestra en el icono las notificaciones nuevas de cada aplicación
 Ctrl+Space	Ctrl+Espacio
 DISK	DISCO
 Data & about	Datos e información
@@ -103,11 +90,9 @@ Date and time	Fecha y hora
 Default apps	Aplicaciones predeterminadas
 Delete it?	¿Eliminar?
 Delete settings and history too	Eliminar también la configuración y el historial
-Desktop PCs only	Solo PC de escritorio
 Disconnect	Desconectar
 Disconnected	Desconectado
 Display	Pantalla
-Down and up beside the icon, every second	Bajada y subida junto al icono, cada segundo
 Drive {}	Unidad {}
 Drives	Unidades
 Drizzle	Llovizna
@@ -115,7 +100,6 @@ Drop pictures, videos or documents here	Suelta imágenes, vídeos o documentos a
 Duplicate	Duplicar
 Dynamic Island and dock	Dynamic Island y dock
 Empty pill	Píldora vacía
-Enable Hwiniland Dock	Usar la barra de tareas de Hwiniland
 End	Finalizar
 End task	Finalizar tarea
 Energy saver	Ahorro de energía
@@ -128,10 +112,7 @@ File Fly	File Fly
 Files	Archivos
 Find an app	Buscar una app
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Busca “URL de suscripción al calendario” (o el “Feed del calendario del proyecto” de un proyecto).
-Fit	Ajustar
-Fitted to its apps, or along the whole edge like Windows' taskbar	Ajustado a sus aplicaciones o a todo el borde como la barra de tareas de Windows
 Floating	Flotante
-Floating Dock	Dock flotante
 Floating shape only	Solo con forma flotante
 Fog	Niebla
 Folder	Carpeta
@@ -146,12 +127,9 @@ Forest	Bosque
 Found 1 event in {} ✓	1 evento encontrado en {} ✓
 Found {} events in {} ✓	{} eventos encontrados en {} ✓
 Frequent	Frecuentes
-Full over maximised windows	Completo sobre ventanas maximizadas
-Full width	Ancho completo
 GPU	GPU
 Game Mode	Modo de juego
 Games and videos get the whole screen	Los juegos y vídeos ocupan toda la pantalla
-Gap from edge	Margen del borde
 Gap from top	Margen superior
 General	General
 Get LibreOffice	Obtener LibreOffice
@@ -159,7 +137,6 @@ GitHub couldn't be asked	No se pudo consultar GitHub
 Glass	Cristal
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook o Todoist, con su vínculo secreto
 Graphite	Grafito
-Hang from the edge like the notch, or float above it	Pegado al borde como la muesca, o flotando sobre él
 Hanging	Colgante
 Hanging joins the top edge like a laptop notch	Colgante se une al borde superior como la muesca de un portátil
 Heavy rain	Lluvia intensa
@@ -167,16 +144,10 @@ Hidden	Oculta
 Hidden (password). Click to copy it again.	Oculto (contraseña). Haz clic para volver a copiarlo.
 Hidden on screen and encrypted for your Windows account	Ocultas en pantalla y cifradas para tu cuenta de Windows
 Hide in fullscreen	Ocultar en pantalla completa
-Hide the dock	Ocultar el dock
-Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	Oculta la barra de tareas de Windows mientras está activado. Haz clic derecho en el dock para Mostrar barra de tareas de Windows.
-How fast the dock moves	Lo rápido que se mueve el dock
-How large the app icons are	El tamaño de los iconos de las aplicaciones
 How long the pointer rests before it opens	Cuánto tiempo descansa el puntero antes de abrirse
 How long volume, caps lock… popups stay	Cuánto duran los avisos de volumen, Bloq Mayús…
 How quickly the island opens and closes	Lo rápido que se abre y se cierra la isla
-How thick the dock is	El grosor del dock
 How thick the line is over maximised windows	El grosor de la línea sobre ventanas maximizadas
-Hwiniland Dock	El propio dock de Hwiniland
 Hwiniland Setup	Instalación de Hwiniland
 Hwiniland is removed	Hwiniland se ha quitado
 Hwiniland is running	Hwiniland se está ejecutando
@@ -184,9 +155,6 @@ Hwiniland is still in use: {}	Hwiniland aún está en uso: {}
 Hwiniland is still running and couldn't be closed: {}	Hwiniland sigue en ejecución y no se pudo cerrar: {}
 Hwiniland isn't in that folder any more	Hwiniland ya no está en esa carpeta
 Hwiniland requires Windows 10 version 2004 or later.	Hwiniland requiere Windows 10 (2004+).
-Icon size	Tamaño de iconos
-Icon zoom	Zoom de iconos
-Icons grow under the pointer	Los iconos crecen bajo el puntero
 Images	Imágenes
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	En el Explorador y el escritorio; las flechas avanzan, Espacio o Esc cierra
 In {} days	En {} días
@@ -196,7 +164,6 @@ Install update	Instalar actualización
 Installed apps	Aplicaciones instaladas
 Installing…	Instalando…
 Into Word it needs Office or LibreOffice	A Word necesita Office o LibreOffice
-Island	Isla
 Island in the music's colour	Isla del color de la música
 It couldn't be put in that folder: {}	No se pudo poner en esa carpeta: {}
 It couldn't be started: {}	No se pudo iniciar: {}
@@ -215,13 +182,10 @@ Language	Idioma
 Language and region	Idioma y región
 Last: {}	Última: {}
 Last: {} · {}	Última: {} · {}
-Left	Izquierda
-Length	Longitud
 LibreOffice couldn't convert that file	LibreOffice no pudo convertir ese archivo
 LibreOffice isn't there any more	LibreOffice ya no está instalado
 LibreOffice took too long	LibreOffice tardó demasiado
 Light	Claro
-Line on Show desktop	Línea en Mostrar escritorio
 Links	Vínculos
 Live captions	Subtítulos en directo
 Loading controls…	Cargando controles…
@@ -245,7 +209,6 @@ Microphone	Micrófono
 Microphone in use	Micrófono en uso
 Microphone is muted	El micrófono está silenciado
 Microphone mute	Micrófono silenciado
-Microphone on the dock	Micrófono en el dock
 Mirror Windows notifications in the island	Reflejar las notificaciones de Windows en la isla
 Mobile hotspot	Punto de acceso móvil
 Mobile hotspot isn't available on this connection	El punto de acceso móvil no está disponible en esta conexión
@@ -269,9 +232,6 @@ Nearby sharing	Uso compartido en proximidad
 Needs Office or LibreOffice (free)	Necesita Office o LibreOffice (gratis)
 Needs a password: opening Windows' Wi-Fi list	Requiere contraseña: abriendo la lista Wi-Fi de Windows
 Network and internet	Red e Internet
-Network on the dock	Red en el dock
-Network speed always shown	Velocidad de red siempre visible
-Never	Nunca
 New note	Nueva nota
 New notifications drop down from the island	Las notificaciones nuevas bajan desde la isla
 New notifications from your apps show up here	Las notificaciones nuevas de tus aplicaciones aparecen aquí
@@ -293,7 +253,6 @@ No sound device	Ningún dispositivo de sonido
 No wireless displays found	No se encontraron pantallas inalámbricas
 None. Use the bell-off button on a notification to mute its app.	Ninguna. Usa el botón de campana tachada de una notificación para silenciar su aplicación.
 None. Use the button on a clipboard item to skip its app.	Ninguna. Para excluir una app, usa el botón de uno de sus elementos en el portapapeles.
-Normal	Normal
 Not adjustable on this screen	No ajustable en esta pantalla
 Not all converted	No se convirtió todo
 Not available	No disponible
@@ -304,7 +263,6 @@ Not converted: {} and {} more	No convertidos: {} y {} más
 Not read yet	Aún no leído
 Not set up	No configurado
 Not supported on this Windows build	No compatible con esta compilación de Windows
-Notch	Muesca
 Notes	Notas
 Nothing came out of that file	La conversión no generó ningún archivo
 Nothing copied yet	Aún no has copiado nada
@@ -322,7 +280,6 @@ Ocean	Océano
 Of the words in the island, the dock and Settings	De los textos de la isla, el dock y Configuración
 Off	Desactivado
 Off: nothing is counted. It never leaves your PC.	Si desactivas la pestaña, no se registra el tiempo de pantalla. Los datos se quedan en tu PC.
-Off: the Windows key still opens Start	Desactivado: la tecla Windows sigue abriendo Inicio
 Office couldn't be started	No se pudo iniciar Office
 Office couldn't convert that file	Office no pudo convertir ese archivo
 Office took too long	Office tardó demasiado
@@ -334,7 +291,6 @@ On the left, under “Settings for my calendars”, pick a calendar.	A la izquie
 One moment	Un momento
 Only icons on the buttons	Solo iconos en los botones
 Only read: PixelPerch never changes your calendar.	Solo lectura: PixelPerch nunca cambia tu calendario.
-Only that screen's	Solo las de esa pantalla
 Opacity	Opacidad
 Open	Abrir
 Open Google Calendar's settings with the button below.	Abre la configuración de Google Calendar con el botón de abajo.
@@ -349,7 +305,6 @@ Open height	Alto (abierta)
 Open network	Red abierta
 Open width	Ancho (abierta)
 Open {}	Abrir {}
-Opens Windows' search	Abre la búsqueda de Windows
 Opens the Search tab from any app	Abre la pestaña Buscar desde cualquier aplicación
 Over maximised windows	Sobre ventanas maximizadas
 PC screen only	Solo pantalla de PC
@@ -363,7 +318,6 @@ Permission wasn't given	No se concedió el permiso
 Pin to taskbar	Anclar a la barra de tareas
 Pinned	Anclados
 Pinned items are always kept	Los elementos anclados siempre se guardan
-PixelPerch's controls on the island, or Windows' quick settings	Los controles de PixelPerch en la isla o la configuración rápida de Windows
 Player to follow	Reproductor preferido
 Pop up when Windows' banners are off	Mostrar avisos aunque Windows no muestre banners
 Popup time	Duración de los avisos
@@ -374,11 +328,8 @@ Preview files with Space	Vista previa de archivos con Espacio
 Printers and scanners	Impresoras y escáneres
 Privacy and security	Privacidad y seguridad
 Project	Proyectar
-Push the pointer against the edge to bring the dock back	Empuja el puntero contra el borde para que vuelva el dock
-Quick	Rápida
 Quick Controls	Controles rápidos
 Quick settings	Configuración rápida
-Quick settings button	Botón de configuración rápida
 Quit	Salir
 RAM	RAM
 Rain	Lluvia
@@ -392,7 +343,6 @@ Remove Hwiniland from this PC?	¿Quitar Hwiniland de este PC?
 Removing. Windows may ask for your permission…	Quitando. Windows puede pedirte permiso…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Deja el puntero sobre la isla en la parte superior de la pantalla para abrirla. Se inicia con Windows; eso y todo lo demás está en su Configuración.
 Restart	Reiniciar
-Right	Derecha
 Rose	Rosa
 Same as Windows	Igual que Windows
 Saved as {}	Guardado como {}
@@ -404,7 +354,6 @@ Screen {}	Pantalla {}
 Screens	Pantallas
 Search	Buscar
 Search key	Tecla de búsqueda
-Search on the dock	Búsqueda en el dock
 Search the web for “{}”	Buscar “{}” en la web
 Second screen only	Solo segunda pantalla
 Secured	Segura
@@ -421,24 +370,16 @@ Show notch	Mostrar muesca
 Show notifications	Mostrar notificaciones
 Show tray icon	Mostrar icono de bandeja
 Showers	Chubascos
-Shown when you have more than one; a click switches	Aparece si hay varios idiomas de teclado. Haz clic para cambiar de idioma
-Shows when it's muted or in use; a click opens its settings	Aparece si el micrófono está silenciado o en uso. Haz clic para configurarlo
 Shrink to a thin line so it never covers tabs	Reducir a una línea fina para no tapar pestañas
-Side	Lado
 Sign-in options	Opciones de inicio de sesión
-Size	Tamaño
 Snow	Nieve
 Solid when closed	Opaca al cerrarse
 Some files are still in use: {}	Algunos archivos siguen en uso: {}
 Song title on the closed island	Título de la canción en la isla cerrada
 Sound	Sonido
-Sound on the dock	Sonido en el dock
 Sound output	Salida de sonido
-Space between an island dock and the screen edge	Espacio entre un dock en isla y el borde de la pantalla
 Speakers	Altavoces
 Start	Inicio
-Start button	Botón Inicio
-Start on the dock	Inicio en el dock
 Start settings	Configuración de Inicio
 Start with Windows	Iniciar con Windows
 Startup apps	Aplicaciones de arranque
@@ -473,11 +414,8 @@ That kind of file can't be converted	Ese tipo de archivo no se puede convertir
 That link gives a web page, not a calendar: copy the secret (iCal) address.	Ese vínculo lleva a una página web, no a un calendario: copia la dirección secreta (iCal).
 That picture couldn't be written	No se pudo escribir esa imagen
 That time is over	Esa hora ya pasó
-The Windows logo in your accent colour, or in Windows' blue	El logotipo de Windows en tu color de énfasis o en el azul de Windows
 The closed island stays a thin line; hover it to see the music	La isla cerrada sigue siendo una línea fina; pasa el puntero para ver la música
-The dock sits in the middle of this edge	El dock se sitúa en el centro de este borde
 The link didn't answer: check the internet connection, or copy it again.	El vínculo no respondió: comprueba la conexión a Internet o vuelve a copiarlo.
-The notch already shows the time when nothing is playing	La muesca ya muestra la hora cuando no suena nada
 The one playing	En reproducción
 The update couldn't be put in place. Nothing has changed.	No se pudo aplicar la actualización. No ha cambiado nada.
 The weather service didn't answer	El servicio del tiempo no respondió
@@ -508,7 +446,6 @@ Today {} to {}	Hoy de {} a {}
 Todo	Tareas
 Tomorrow	Mañana
 Tools	Herramientas
-Top	Superior
 Touchpad	Panel táctil
 Town or city	Pueblo o ciudad
 Tray icons	Iconos de bandeja
@@ -525,7 +462,6 @@ Under the record: the apps' icons, without their names	Bajo el disco: los iconos
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	En “Publicar un calendario”, elige un calendario y “Puede ver todos los detalles” y luego Publicar.
 Unknown title	Título desconocido
 Unpin from taskbar	Desanclar de la barra de tareas
-Unread badges	Distintivos de no leídos
 Until {}	Hasta {}
 Untitled window	Ventana sin título
 Up to 8 calendars can be followed.	Puedes seguir hasta 8 calendarios.
@@ -541,7 +477,6 @@ Voice access	Acceso por voz
 Volume	Volumen
 Volume mixer	Mezclador de volumen
 Volume per app	Volumen por aplicación
-Volume, Wi-Fi and more in one click	Volumen, Wi-Fi y más en un clic
 Wait for this one first	Espera a que termine este
 Weather	Tiempo
 Weather adaptive colors	Weather adaptive colors
@@ -559,22 +494,18 @@ Which tabs the open island has, and their keys	Qué pestañas tiene la isla abie
 While something plays	Mientras suena algo
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi está desactivado
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi o cable. Haz clic para ver la velocidad de la red
 Wider while music plays, with the title and artist beside the cover	Más ancha mientras suena música, con el título y el artista junto a la portada
 Widgets	Widgets
-Windows	Windows
 Windows Security	Seguridad de Windows
 Windows Update	Windows Update
 Windows accent colour	Color de énfasis de Windows
 Windows behind don't show through; music colours still do	Las ventanas de detrás no se transparentan; los colores de la música sí
-Windows blue	Azul de Windows
 Windows can't read that picture	Windows no puede leer esa imagen
 Windows couldn't join {}	Windows no pudo conectarse a {}
 Windows couldn't list Wi-Fi networks	Windows no pudo mostrar las redes Wi-Fi
 Windows couldn't switch the display mode	Windows no pudo cambiar el modo de pantalla
 Windows didn't change the mobile hotspot	Windows no cambió el punto de acceso móvil
 Windows didn't turn {} on	Windows no activó {}
-Windows go under the dock	Las ventanas pasan bajo el dock
 Windows has no support for this file's format	Windows no admite el formato de este archivo
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows no ha encontrado tus dispositivos Bluetooth. Si su propia página de Bluetooth también sigue buscando, Windows puede buscar el problema.
 Windows kept {} on	Windows mantuvo {} activado
@@ -585,11 +516,7 @@ Windows' folder wasn't found	No se encontró la carpeta de Windows
 Windows' picture support is missing	Falta la compatibilidad con imágenes de Windows
 Windows' search isn't running, so files are left out	La búsqueda de Windows no se está ejecutando, así que se omiten los archivos
 Wired	Cable
-With Auto-hide off: maximised windows fill the screen	Con Ocultar automáticamente desactivado: las ventanas maximizadas ocupan toda la pantalla
-With Auto-hide on	Con Ocultar automáticamente activado
-With more than one screen	Con más de una pantalla
 Without it, right-click the island for Settings and Quit	Sin él, haz clic derecho en la isla para Configuración y Salir
-Without it, the strip lights up only under the pointer	Sin ella, la franja solo se ilumina bajo el puntero
 Working on it…	Trabajando en ello…
 Write something down…	Escribe algo…
 W{}	S{}
@@ -632,3 +559,38 @@ under 1 min	menos de 1 min
 {}d	{} d
 {}h	{} h
 {}m	{} min
++ New list	+ New list
+Add	Add
+Create	Create
+Custom RGB	Custom RGB
+Done	Done
+GameMode	GameMode
+In progress	In progress
+Inbox	Inbox
+List name	List name
+Pastel Cream	Pastel Cream
+Pastel Lavender	Pastel Lavender
+Pastel Mint	Pastel Mint
+Pastel Peach	Pastel Peach
+Pastel Rose	Pastel Rose
+Pastel Sky	Pastel Sky
+RGB — Blue	RGB — Blue
+RGB — Green	RGB — Green
+RGB — Red	RGB — Red
+Select Custom RGB to apply these sliders	Select Custom RGB to apply these sliders
+To do	To do
+Accent opacity	Accent opacity
+Accent width	Accent width
+Adds a rounded accent. Windows handles all buttons and menus.	Adds a rounded accent. Windows handles all buttons and menus.
+Alignment, auto-hide and system tray	Alignment, auto-hide and system tray
+Hide Island and taskbar decoration during fullscreen	Hide Island and taskbar decoration during fullscreen
+Native taskbar styling	Native taskbar styling
+System background, transparency and accent colour	System background, transparency and accent colour
+Windows colour settings	Windows colour settings
+Windows taskbar and appearance	Windows taskbar and appearance
+Windows taskbar settings	Windows taskbar settings
+Always Overlay	Always Overlay
+Follow Windows	Follow Windows
+Smart Hide	Smart Hide
+Smart hides for maximized and snapped apps; reveal at the screen edge.	Smart hides for maximized and snapped apps; reveal at the screen edge.
+Taskbar behaviour	Taskbar behaviour

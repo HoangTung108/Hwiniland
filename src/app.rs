@@ -118,7 +118,7 @@ const LIVE_PAD: f32 = 7.0;
 const WM_INPUT: u32 = 0x00FF;
 const WM_POWERBROADCAST: u32 = 0x0218;
 /// Cursor poll while the island is visible: hover dwell and monitor follow.
-const POLL_MS: u32 = 16;
+const POLL_MS: u32 = 48; // Cursor dwell only; compositor/marquee keep their own frame cadence.
 /// From Win32_UI_Controls; defined here to avoid pulling in that whole feature.
 const WM_MOUSELEAVE: u32 = 0x02A3;
 /// One wheel notch: a finger's swipe turns the tabs by this much.
@@ -150,6 +150,7 @@ pub struct App {
     size: SizeClass,
     presence: Presence,
     fullscreen_reveal: bool,
+    game_active: bool,
     fullscreen_checked_at: u64,
     fullscreen_left_at: Option<u64>,
     dwell: HoverDwell,
@@ -648,6 +649,7 @@ impl App {
             size: SizeClass::Collapsed,
             presence: Presence::Normal,
             fullscreen_reveal: false,
+            game_active: false,
             fullscreen_checked_at: 0,
             fullscreen_left_at: None,
             dwell: HoverDwell::default(),
@@ -702,6 +704,8 @@ impl App {
         app.resize_content()?;
         overlay::set_click_through(hwnd, true);
         app.update_foreground_watch();
+        app.game_active = app.cfg.current.island.game_mode && monitors::game_mode_active();
+        taskbar::set_game_lock(app.game_active);
         app.presence = app.compute_presence();
         app.place(app.rest_size(), false)?;
         app.redraw();
@@ -892,6 +896,10 @@ impl App {
     /// Queues a popup and shows it unless the island is open, hidden or paused.
     fn push_popup(&mut self, k: PopupKind) {
         let fullscreen_notification = self.presence == Presence::Hidden && matches!(&k, PopupKind::Notification { .. });
+        if self.game_active {
+            if k.can_wait() && self.waiting.len() < 32 { self.waiting.push(k); }
+            return;
+        }
         if self.paused || (self.presence == Presence::Hidden && !fullscreen_notification) || self.size == SizeClass::Expanded {
             if k.can_wait() {
                 self.waiting.push(k);
@@ -920,6 +928,7 @@ impl App {
     /// Shows the current popup (growing into popup size if needed) or, when
     /// none is left, returns to the closed island (or opens it if hovered).
     fn show_current_popup(&mut self) {
+        if self.game_active { return; }
         let now = Self::now_ms();
         let was_notification = matches!(self.size, SizeClass::Notification | SizeClass::MicroNotification);
         let current = self.popups.current(now);
@@ -1132,6 +1141,7 @@ impl App {
 
     /// Redraws the content surface for the current state.
     fn redraw(&mut self) {
+        if self.game_active { return; }
         let theme = self.cfg.current.active_theme().clone();
         let (cw, ch) = crate::layout::fitted_size_dip(self.island_area(), self.monitor.scale, &self.cfg.current.island, self.size);
         // Draw inside the body: a hanging notch's shoulders take the outer columns.
@@ -1233,7 +1243,7 @@ impl App {
                         if size == SizeClass::MicroMusic {
                             if let Some(l) = &live {
                                 let art = RectF { x: lane.x, y: lane.y + 2.0, w: 14.0, h: 14.0 };
-                                if let Some(bmp) = &l.art { p.rotated_image(bmp, art, 7.0, (now % 6000) as f32 / 6000.0 * std::f32::consts::TAU); }
+                                if let Some(bmp) = &l.art { p.image(bmp, art, 4.0); }
                                 else { p.icon('\u{E8D6}', art, 11.0, l.color); }
                                 let wave_w = (lane.w * 0.44).min(104.0).max(0.0);
                                 let wave = RectF { x: lane.x + lane.w - wave_w, y: lane.y + 1.0, w: wave_w, h: (lane.h - 2.0).max(0.0) };
@@ -1282,11 +1292,10 @@ impl App {
                         let r = RectF { x: full.x + LIVE_PAD, y: full.y + (full.h - LIVE_ART) / 2.0, w: LIVE_ART, h: LIVE_ART };
                         match &l.art {
                             Some(bmp) => {
-                                p.image(bmp, r, r.w / 2.0);
-                                p.circle(r.x + r.w / 2.0, r.y + r.h / 2.0, 1.8, crate::config::Rgba(18, 18, 22, 230));
+                                p.image(bmp, r, (r.w * 0.24).min(7.0));
                             }
                             None => {
-                                p.round_rect(r, r.w / 2.0, crate::config::Rgba(l.color.0, l.color.1, l.color.2, 32));
+                                p.round_rect(r, (r.w * 0.24).min(7.0), crate::config::Rgba(l.color.0, l.color.1, l.color.2, 32));
                                 p.icon('\u{E8D6}', r, 13.0, l.color);
                             }
                         }
@@ -1619,6 +1628,7 @@ impl App {
     /// The dock's battery was clicked: the notch's Quick Controls, or
     /// Windows' own quick settings when the notch can't show them.
     fn open_controls(&mut self) {
+        if self.game_active { return; }
         let tab = self.panels.iter().position(|p| p.id() == PanelId::Controls);
         let can = tab.is_some() && !self.paused && self.presence != Presence::Hidden;
         let open = self.size == SizeClass::Expanded;
@@ -1808,8 +1818,10 @@ impl App {
         taskbar::on_event(&e);
         if let AppEvent::Media(ref snap) = e {
             crate::window::pip::media(snap.as_ref());
-            unsafe { SetTimer(Some(self.hwnd()), TIMER_PIP, 1000, None); }
-            crate::window::pip::refresh(self.hwnd(), !self.paused && self.presence != Presence::Hidden);
+            if !self.game_active {
+                unsafe { SetTimer(Some(self.hwnd()), TIMER_PIP, 1000, None); }
+                crate::window::pip::refresh(self.hwnd(), !self.paused && self.presence != Presence::Hidden);
+            }
         }
         // The Quick Controls tab shows these too.
         if matches!(e, AppEvent::Volume { .. } | AppEvent::MicMuted(_) | AppEvent::Brightness(_)) {
@@ -1942,6 +1954,7 @@ impl App {
     /// while it plays (with that option on).
     fn island_theme(&self) -> crate::config::Theme {
         let theme = self.cfg.current.active_theme().clone();
+        if self.cfg.current.theme == "custom_rgb" || self.cfg.current.theme.starts_with("pastel_") { return solid_of(theme); }
         let theme = match self.tinted {
             Some(c) => crate::config::Theme { tint: crate::render::music_tint(theme.tint, c), ..theme },
             None => theme,
@@ -1996,6 +2009,7 @@ impl App {
         self.update_foreground_watch();
         self.tell_tabs();
         self.fullscreen_reveal = false;
+        self.update_game_lock();
         self.presence = self.compute_presence();
         if self.size != SizeClass::Expanded && !self.size.is_popup() {
             self.size = self.rest_size();
@@ -2028,7 +2042,7 @@ impl App {
     /// Shows/hides the window for pause and fullscreen, and runs the poll only
     /// while the island is visible.
     fn apply_visibility(&mut self) {
-        let show = !self.paused && (self.presence != Presence::Hidden || self.popups.showing_notification());
+        let show = !self.game_active && !self.paused && (self.presence != Presence::Hidden || self.popups.showing_notification());
         self.update_volume_keys();
         let _ = self.visual.set_visible(show);
         unsafe {
@@ -2049,7 +2063,7 @@ impl App {
         self.polling = on;
         unsafe {
             if on {
-                SetTimer(Some(self.hwnd()), TIMER_POLL, POLL_MS, None);
+                SetTimer(Some(self.hwnd()), TIMER_POLL, if self.game_active { 750 } else { POLL_MS }, None);
             } else {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_POLL);
             }
@@ -2079,7 +2093,36 @@ impl App {
         foreground::start(self.hwnd());
     }
 
+    fn update_game_lock(&mut self) -> bool {
+        let active = self.cfg.current.island.game_mode && monitors::game_mode_active();
+        if active == self.game_active { return false; }
+        self.game_active = active;
+        taskbar::set_game_lock(active);
+        self.set_polling(false);
+        self.fullscreen_reveal = false;
+        self.fullscreen_left_at = None;
+        if active {
+            self.presence = Presence::Hidden;
+            unsafe { let _ = ShowWindow(self.hwnd(), SW_HIDE); let _ = ReleaseCapture(); }
+            crate::window::pip::close();
+            unsafe { let _ = KillTimer(Some(self.hwnd()), TIMER_PIP); }
+            self.touch = None;
+            self.waiting.extend(self.popups.clear());
+            self.waiting.truncate(32);
+            unsafe { let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP); }
+            if self.size.is_popup() { self.close_popup(); }
+            self.collapse();
+            overlay::set_click_through(self.hwnd(), true);
+            self.apply_visibility();
+        } else {
+            // Restart the normal video-preview lifecycle only after leaving fullscreen.
+            unsafe { SetTimer(Some(self.hwnd()), TIMER_PIP, 1000, None); }
+        }
+        true
+    }
+
     fn compute_presence(&self) -> Presence {
+        if self.game_active { return Presence::Hidden; }
         let cfg = &self.cfg.current.island;
         let screen = self.monitor.rect;
         let windows = foreground::app_windows(screen);
@@ -2088,6 +2131,8 @@ impl App {
     }
 
     fn on_foreground(&mut self) {
+        let game_changed = self.update_game_lock();
+        if self.game_active { return; }
         if !self.fullscreen_reveal && self.cfg.current.general.follow == FollowMode::Auto && self.monitor_count > 1
             && self.size != SizeClass::Expanded && !self.size.is_popup() && !self.pressed_in
             && self.dragging.is_none() && self.bar_drag.is_none() && self.tab_drag.is_none()
@@ -2109,7 +2154,7 @@ impl App {
             self.fullscreen_left_at = None;
         }
         let new = if self.fullscreen_reveal { Presence::Normal } else { raw };
-        if new == self.presence {
+        if new == self.presence && !game_changed {
             self.keep_room();
             return;
         }
@@ -2157,13 +2202,18 @@ impl App {
         }
         if self.paused { return; }
         let now = Self::now_ms();
+        if self.game_active {
+            self.on_foreground();
+            return;
+        }
         // Some borderless players change style without a foreground event.
         // Reuse the cursor timer, but enumerate windows at most twice a second.
-        if now.saturating_sub(self.fullscreen_checked_at) >= 500 {
+        if now.saturating_sub(self.fullscreen_checked_at) >= 1500 {
             self.fullscreen_checked_at = now;
+            if self.update_game_lock() { return; }
             let raw = self.compute_presence();
             let expected = if self.fullscreen_reveal { Presence::Hidden } else { self.presence };
-            if raw != expected { self.on_foreground(); }
+            if raw != expected { self.on_foreground(); taskbar::on_foreground(); }
         }
         if self.presence == Presence::Hidden {
             self.follow_cursor();
@@ -2395,14 +2445,21 @@ impl App {
     pub fn handle_message(&mut self, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
         match msg {
             WM_APP_EVENT => {
-                while let Ok(e) = self.rx.try_recv() {
+                self.tx.begin_drain();
+                let start = Self::now_ms();
+                for _ in 0..32 {
+                    let Ok(e) = self.rx.try_recv() else { return Some(LRESULT(0)); };
                     self.on_event(e);
+                    if Self::now_ms().saturating_sub(start) >= 6 { break; }
                 }
+                // Yield to input; if more events arrived they share this wake.
+                self.tx.wake();
                 Some(LRESULT(0))
             }
             WM_SETTINGCHANGE => {
                 // Transparency effects switched on/off: glass or dense tint.
                 self.set_island_theme();
+                taskbar::native::settings_changed();
                 // The colours changed (the accent too): look again in a moment.
                 if colours_changed(lparam) {
                     if self.cfg.current.general.windows_accent {
@@ -2432,7 +2489,16 @@ impl App {
                 self.finish_shrink();
                 Some(LRESULT(0))
             }
+            crate::events::WM_APP_NATIVE_VISIBILITY => {
+                taskbar::visibility::on_message();
+                Some(LRESULT(0))
+            }
+            crate::events::WM_APP_NATIVE_TASKBAR => {
+                taskbar::native::on_message();
+                Some(LRESULT(0))
+            }
             WM_APP_FOREGROUND => {
+                foreground::acknowledge();
                 // Once more in a moment: some change after they have said so.
                 self.recheck_looks = RECHECK_LOOKS;
                 unsafe {
@@ -2877,7 +2943,7 @@ impl App {
                 Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == TIMER_PIP => {
-                if !crate::window::pip::refresh(self.hwnd(), !self.paused && self.presence != Presence::Hidden) {
+                if !self.game_active && !crate::window::pip::refresh(self.hwnd(), !self.paused && self.presence != Presence::Hidden) {
                     unsafe { let _ = KillTimer(Some(self.hwnd()), TIMER_PIP); }
                 }
                 Some(LRESULT(0))
@@ -2912,6 +2978,7 @@ impl App {
                 Some(LRESULT(0))
             }
             m if m == self.taskbar_created && m != 0 => {
+                taskbar::on_displays_changed();
                 self.tray.readd();
                 popup::osd::watch();
                 Some(LRESULT(0))

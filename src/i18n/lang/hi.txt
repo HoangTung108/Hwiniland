@@ -4,9 +4,7 @@
 1 event	1 इवेंट
 7 days	7 दिन
 A note before events	इवेंट से पहले रिमाइंडर
-A thin strip at the end of the dock	डॉक के अंत में एक पतली पट्टी
 About this PC	इस PC के बारे में
-Accent colour	एक्सेंट रंग
 Accessibility	पहुँच-योग्यता
 Activation	सक्रियण
 Add a reminder, e.g. Meeting 15:30	रिमाइंडर जोड़ें, जैसे मीटिंग 15:30
@@ -14,24 +12,18 @@ Add a task, e.g. Pay rent friday	कार्य जोड़ें, जैस�
 Add a time, like 6pm or tomorrow	समय जोड़ें, जैसे 6pm या tomorrow
 Airplane mode	हवाई जहाज़ मोड
 All	सभी
-All apps	सभी ऐप्स
 All day	पूरे दिन
 Allow it in Windows Settings › Privacy & security › Notifications	इसे Windows सेटिंग्स › गोपनीयता और सुरक्षा › सूचनाएँ में अनुमति दें
 Alt+Space	Alt+Space
-Always	हमेशा
-Animation speed	एनिमेशन गति
 App	ऐप
 Appearance	रूप
 Apps listed in the Task Manager tab	कार्य प्रबंधक टैब में दिखने वाले ऐप्स
 Apps not kept	बाहर रखे गए ऐप
-Apps on each screen	हर स्क्रीन पर ऐप्स
 Apps show up here once they play something.	कुछ चलाते ही ऐप यहाँ दिखते हैं।
 Apps, Windows settings and your files, by name	ऐप्स, Windows सेटिंग्स और आपकी फ़ाइलें, नाम से
 Auto	स्वतः
-Auto-hide	स्वतः छिपाएँ
 Automatic	अपने-आप
 Background	पृष्ठभूमि
-Battery opens	बैटरी क्लिक पर खुले
 Behaviour	व्यवहार
 Black	काला
 Bluetooth	Bluetooth
@@ -39,14 +31,12 @@ Bluetooth and devices	Bluetooth और डिवाइस
 Bluetooth devices	Bluetooth डिवाइस
 Bluetooth devices disconnecting	ब्लूटूथ डिवाइस डिस्कनेक्ट होने पर
 Bluetooth is off	Bluetooth बंद है
-Bottom	नीचे
 Brightness	चमक
 Brightness can't be changed on this screen	इस स्क्रीन पर चमक नहीं बदली जा सकती
 Built-in screen	बिल्ट-इन स्क्रीन
 Busy	व्यस्त
 CPU	CPU
 Calendar	कैलेंडर
-Calm	शांत
 Camera	कैमरा
 Can't be read	पढ़ा नहीं जा सकता
 Cancel	रद्द करें
@@ -62,13 +52,11 @@ Clear all?	सभी साफ़ करें?
 Clear sky	साफ़ आसमान
 Clear unpinned?	अनपिन किए गए साफ़ करें?
 Clear?	साफ़ करें?
-Click to open Quick Controls on the island	Click to open Quick Controls on the island
 Clicking an item also pastes it where you were typing	आइटम पर क्लिक करने से वह वहीं पेस्ट भी हो जाता है जहाँ आप टाइप कर रहे थे
 Clipboard	क्लिपबोर्ड
 Clipboard history	क्लिपबोर्ड इतिहास
 Clipboard settings	क्लिपबोर्ड सेटिंग्स
 Clock	घड़ी
-Clock on the dock	डॉक पर घड़ी
 Clock while music plays	संगीत चलते समय घड़ी
 Close	बंद करें
 Close after leaving	हटने के बाद बंद करें
@@ -93,7 +81,6 @@ Copy the ICS link, then press Paste link.	ICS लिंक कॉपी कर�
 Copy the link, then press Paste link.	लिंक कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 Copy “Secret address in iCal format”, then press Paste link.	“Secret address in iCal format” कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 Couldn't be opened	खोला नहीं जा सका
-Counts an app's new notifications on its icon	ऐप के आइकन पर उसकी नई सूचनाओं की गिनती दिखाता है
 Ctrl+Space	Ctrl+Space
 DISK	डिस्क
 Data & about	डेटा और परिचय
@@ -103,11 +90,9 @@ Date and time	दिनांक और समय
 Default apps	डिफ़ॉल्ट ऐप्स
 Delete it?	हटाएँ?
 Delete settings and history too	सेटिंग्स और इतिहास भी हटाएँ
-Desktop PCs only	सिर्फ़ डेस्कटॉप PC
 Disconnect	डिस्कनेक्ट करें
 Disconnected	डिस्कनेक्ट हुआ
 Display	डिस्प्ले
-Down and up beside the icon, every second	आइकन के पास डाउनलोड और अपलोड, हर सेकंड
 Drive {}	ड्राइव {}
 Drives	ड्राइव
 Drizzle	बूँदाबाँदी
@@ -115,7 +100,6 @@ Drop pictures, videos or documents here	चित्र, वीडियो य�
 Duplicate	डुप्लिकेट
 Dynamic Island and dock	डायनामिक आइलैंड और डॉक
 Empty pill	खाली कैप्सूल
-Enable Hwiniland Dock	Hwiniland का टास्कबार उपयोग करें
 End	समाप्त करें
 End task	कार्य समाप्त करें
 Energy saver	ऊर्जा बचतकर्ता
@@ -128,10 +112,7 @@ File Fly	File Fly
 Files	फ़ाइलें
 Find an app	ऐप ढूँढें
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” (या किसी प्रोजेक्ट का “Project calendar feed”) ढूँढें।
-Fit	फ़िट
-Fitted to its apps, or along the whole edge like Windows' taskbar	ऐप्स जितना, या Windows टास्कबार की तरह पूरे किनारे पर
 Floating	तैरता हुआ
-Floating Dock	फ़्लोटिंग डॉक
 Floating shape only	केवल तैरते आकार के लिए
 Fog	कोहरा
 Folder	फ़ोल्डर
@@ -146,12 +127,9 @@ Forest	वन
 Found 1 event in {} ✓	{} में 1 इवेंट मिला ✓
 Found {} events in {} ✓	{1} में {0} इवेंट मिले ✓
 Frequent	बार-बार
-Full over maximised windows	बड़ी विंडो पर पूरी चौड़ाई
-Full width	पूरी चौड़ाई
 GPU	GPU
 Game Mode	गेम मोड
 Games and videos get the whole screen	गेम और वीडियो को पूरी स्क्रीन मिलती है
-Gap from edge	किनारे से दूरी
 Gap from top	ऊपर से दूरी
 General	सामान्य
 Get LibreOffice	LibreOffice पाएँ
@@ -159,7 +137,6 @@ GitHub couldn't be asked	GitHub से पूछा नहीं जा सक�
 Glass	ग्लास
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook या Todoist, उनके गुप्त लिंक से
 Graphite	ग्रेफ़ाइट
-Hang from the edge like the notch, or float above it	नॉच की तरह किनारे से लटकाएँ या उसके ऊपर तैराएँ
 Hanging	लटका हुआ
 Hanging joins the top edge like a laptop notch	लटका हुआ आकार लैपटॉप नॉच की तरह ऊपरी किनारे से जुड़ता है
 Heavy rain	भारी बारिश
@@ -167,16 +144,10 @@ Hidden	छिपा हुआ
 Hidden (password). Click to copy it again.	छिपा है (पासवर्ड)। फिर से कॉपी करने के लिए क्लिक करें।
 Hidden on screen and encrypted for your Windows account	स्क्रीन पर छिपा और आपके Windows खाते के लिए एन्क्रिप्ट किया हुआ
 Hide in fullscreen	फ़ुल स्क्रीन में छिपाएँ
-Hide the dock	डॉक छिपाएँ
-Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	चालू होने पर Windows का टास्कबार छिपाता है। Windows टास्कबार दिखाएँ के लिए डॉक पर राइट-क्लिक करें।
-How fast the dock moves	डॉक कितनी तेज़ी से चलता है
-How large the app icons are	ऐप आइकन कितने बड़े हों
 How long the pointer rests before it opens	खुलने से पहले पॉइंटर कितनी देर रुके
 How long volume, caps lock… popups stay	वॉल्यूम, Caps Lock… पॉपअप कितनी देर दिखें
 How quickly the island opens and closes	आइलैंड कितनी जल्दी खुलता और बंद होता है
-How thick the dock is	डॉक कितना मोटा हो
 How thick the line is over maximised windows	अधिकतम विंडो पर लाइन कितनी मोटी हो
-Hwiniland Dock	Hwiniland का अपना डॉक
 Hwiniland Setup	Hwiniland सेटअप
 Hwiniland is removed	Hwiniland हटा दिया गया
 Hwiniland is running	Hwiniland चल रहा है
@@ -184,9 +155,6 @@ Hwiniland is still in use: {}	Hwiniland अभी भी उपयोग मे�
 Hwiniland is still running and couldn't be closed: {}	Hwiniland अभी भी चल रहा है और बंद नहीं हो सका: {}
 Hwiniland isn't in that folder any more	Hwiniland अब उस फ़ोल्डर में नहीं है
 Hwiniland requires Windows 10 version 2004 or later.	Hwiniland के लिए Windows 10 (2004+) चाहिए।
-Icon size	आइकन का आकार
-Icon zoom	आइकन ज़ूम
-Icons grow under the pointer	पॉइंटर के नीचे आइकन बड़े होते हैं
 Images	चित्र
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Explorer और डेस्कटॉप में; तीर कुंजियों से आगे बढ़ें, Space या Esc से बंद करें
 In {} days	{} दिन में
@@ -196,7 +164,6 @@ Install update	अपडेट इंस्टॉल करें
 Installed apps	इंस्टॉल किए गए ऐप्स
 Installing…	इंस्टॉल हो रहा है…
 Into Word it needs Office or LibreOffice	Word में बदलने के लिए Office या LibreOffice चाहिए
-Island	आइलैंड
 Island in the music's colour	संगीत के रंग में आइलैंड
 It couldn't be put in that folder: {}	उस फ़ोल्डर में नहीं रखा जा सका: {}
 It couldn't be started: {}	प्रारंभ नहीं किया जा सका: {}
@@ -215,13 +182,10 @@ Language	भाषा
 Language and region	भाषा और क्षेत्र
 Last: {}	पिछला: {}
 Last: {} · {}	पिछला: {} · {}
-Left	बाएँ
-Length	लंबाई
 LibreOffice couldn't convert that file	LibreOffice वह फ़ाइल कन्वर्ट नहीं कर सका
 LibreOffice isn't there any more	LibreOffice अब मौजूद नहीं है
 LibreOffice took too long	LibreOffice ने बहुत समय लिया
 Light	हल्का
-Line on Show desktop	डेस्कटॉप दिखाएँ पर लाइन
 Links	लिंक
 Live captions	लाइव कैप्शन
 Loading controls…	नियंत्रण लोड हो रहे हैं…
@@ -245,7 +209,6 @@ Microphone	माइक्रोफ़ोन
 Microphone in use	माइक्रोफ़ोन उपयोग में है
 Microphone is muted	माइक्रोफ़ोन म्यूट है
 Microphone mute	माइक्रोफ़ोन म्यूट
-Microphone on the dock	डॉक पर माइक्रोफ़ोन
 Mirror Windows notifications in the island	आइलैंड में Windows सूचनाएँ दिखाएँ
 Mobile hotspot	मोबाइल हॉटस्पॉट
 Mobile hotspot isn't available on this connection	इस कनेक्शन पर मोबाइल हॉटस्पॉट उपलब्ध नहीं है
@@ -269,9 +232,6 @@ Nearby sharing	आस-पास साझाकरण
 Needs Office or LibreOffice (free)	Office या LibreOffice (निःशुल्क) चाहिए
 Needs a password: opening Windows' Wi-Fi list	पासवर्ड चाहिए: Windows की Wi-Fi सूची खोली जा रही है
 Network and internet	नेटवर्क और इंटरनेट
-Network on the dock	डॉक पर नेटवर्क
-Network speed always shown	नेटवर्क स्पीड हमेशा दिखाएँ
-Never	कभी नहीं
 New note	नया नोट
 New notifications drop down from the island	नई सूचनाएँ आइलैंड से नीचे आती हैं
 New notifications from your apps show up here	आपके ऐप्स की नई सूचनाएँ यहाँ दिखती हैं
@@ -293,7 +253,6 @@ No sound device	कोई ध्वनि डिवाइस नहीं
 No wireless displays found	कोई वायरलेस डिस्प्ले नहीं मिला
 None. Use the bell-off button on a notification to mute its app.	कोई नहीं। किसी ऐप को म्यूट करने के लिए उसकी सूचना पर घंटी-बंद बटन का उपयोग करें।
 None. Use the button on a clipboard item to skip its app.	कोई नहीं। किसी ऐप को बाहर रखने के लिए उससे कॉपी किए गए आइटम के बटन पर क्लिक करें।
-Normal	सामान्य
 Not adjustable on this screen	इस स्क्रीन पर समायोजित नहीं किया जा सकता
 Not all converted	सभी कन्वर्ट नहीं हुए
 Not available	उपलब्ध नहीं
@@ -304,7 +263,6 @@ Not converted: {} and {} more	कन्वर्ट नहीं हुए: {} �
 Not read yet	अभी पढ़ा नहीं गया
 Not set up	सेट अप नहीं है
 Not supported on this Windows build	इस Windows बिल्ड पर समर्थित नहीं
-Notch	नॉच
 Notes	नोट्स
 Nothing came out of that file	रूपांतरण से कोई फ़ाइल नहीं बनी
 Nothing copied yet	अभी तक कुछ कॉपी नहीं किया गया
@@ -322,7 +280,6 @@ Ocean	समुद्र
 Of the words in the island, the dock and Settings	आइलैंड, डॉक और सेटिंग्स में दिखने वाले शब्दों की
 Off	बंद
 Off: nothing is counted. It never leaves your PC.	टैब बंद होने पर स्क्रीन टाइम दर्ज नहीं होता। डेटा आपके PC पर ही रहता है।
-Off: the Windows key still opens Start	बंद: Windows कुंजी से Start अब भी खुलता है
 Office couldn't be started	Office प्रारंभ नहीं हो सका
 Office couldn't convert that file	Office वह फ़ाइल कन्वर्ट नहीं कर सका
 Office took too long	Office ने बहुत समय लिया
@@ -334,7 +291,6 @@ On the left, under “Settings for my calendars”, pick a calendar.	बाई�
 One moment	एक क्षण
 Only icons on the buttons	बटनों पर केवल आइकन
 Only read: PixelPerch never changes your calendar.	केवल पढ़ता है: PixelPerch आपका कैलेंडर कभी नहीं बदलता।
-Only that screen's	केवल उस स्क्रीन के
 Opacity	अपारदर्शिता
 Open	खोलें
 Open Google Calendar's settings with the button below.	नीचे दिए बटन से Google Calendar की सेटिंग्स खोलें।
@@ -349,7 +305,6 @@ Open height	खुलने पर ऊँचाई
 Open network	खुला नेटवर्क
 Open width	खुलने पर चौड़ाई
 Open {}	{} खोलें
-Opens Windows' search	Windows खोज खोलता है
 Opens the Search tab from any app	किसी भी ऐप से खोज टैब खोलता है
 Over maximised windows	अधिकतम विंडो पर
 PC screen only	केवल PC स्क्रीन
@@ -363,7 +318,6 @@ Permission wasn't given	अनुमति नहीं दी गई
 Pin to taskbar	टास्कबार पर पिन करें
 Pinned	पिन किए गए
 Pinned items are always kept	पिन किए गए आइटम हमेशा रखे जाते हैं
-PixelPerch's controls on the island, or Windows' quick settings	आइलैंड पर PixelPerch के नियंत्रण या Windows की त्वरित सेटिंग्स
 Player to follow	पसंदीदा प्लेयर
 Pop up when Windows' banners are off	Windows के बैनर बंद होने पर भी सूचनाएँ दिखाएँ
 Popup time	पॉपअप समय
@@ -374,11 +328,8 @@ Preview files with Space	Space से फ़ाइलों का पूर्�
 Printers and scanners	प्रिंटर और स्कैनर
 Privacy and security	गोपनीयता और सुरक्षा
 Project	प्रोजेक्ट
-Push the pointer against the edge to bring the dock back	डॉक वापस लाने के लिए पॉइंटर को किनारे पर ले जाएँ
-Quick	तेज़
 Quick Controls	त्वरित नियंत्रण
 Quick settings	त्वरित सेटिंग्स
-Quick settings button	त्वरित सेटिंग्स बटन
 Quit	बाहर निकलें
 RAM	RAM
 Rain	बारिश
@@ -392,7 +343,6 @@ Remove Hwiniland from this PC?	इस PC से Hwiniland हटाएँ?
 Removing. Windows may ask for your permission…	हटाया जा रहा है। Windows आपकी अनुमति माँग सकता है…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	इसे खोलने के लिए स्क्रीन के ऊपर आइलैंड पर पॉइंटर रखें। यह Windows के साथ शुरू होता है; यह और बाकी सब इसकी सेटिंग्स में है।
 Restart	पुनः प्रारंभ करें
-Right	दाएँ
 Rose	गुलाबी
 Same as Windows	Windows के समान
 Saved as {}	{} के रूप में सहेजा गया
@@ -404,7 +354,6 @@ Screen {}	स्क्रीन {}
 Screens	स्क्रीन
 Search	खोज
 Search key	खोज कुंजी
-Search on the dock	डॉक पर खोज
 Search the web for “{}”	वेब पर “{}” खोजें
 Second screen only	केवल दूसरी स्क्रीन
 Secured	सुरक्षित
@@ -421,24 +370,16 @@ Show notch	नॉच दिखाएँ
 Show notifications	सूचनाएँ दिखाएँ
 Show tray icon	ट्रे आइकन दिखाएँ
 Showers	बौछारें
-Shown when you have more than one; a click switches	एक से ज़्यादा कीबोर्ड भाषाएँ होने पर दिखता है। भाषा बदलने के लिए क्लिक करें
-Shows when it's muted or in use; a click opens its settings	माइक्रोफ़ोन म्यूट या इस्तेमाल में होने पर दिखता है। इसकी सेटिंग्स खोलने के लिए क्लिक करें
 Shrink to a thin line so it never covers tabs	पतली लाइन में सिमट जाए ताकि टैब कभी न ढकें
-Side	किनारा
 Sign-in options	साइन-इन विकल्प
-Size	आकार
 Snow	बर्फ़
 Solid when closed	बंद होने पर ठोस
 Some files are still in use: {}	कुछ फ़ाइलें अभी भी उपयोग में हैं: {}
 Song title on the closed island	बंद आइलैंड पर गाने का नाम
 Sound	ध्वनि
-Sound on the dock	डॉक पर ध्वनि
 Sound output	ध्वनि आउटपुट
-Space between an island dock and the screen edge	आइलैंड डॉक और स्क्रीन के किनारे के बीच की दूरी
 Speakers	स्पीकर
 Start	प्रारंभ
-Start button	स्टार्ट बटन
-Start on the dock	डॉक पर Start
 Start settings	प्रारंभ सेटिंग्स
 Start with Windows	Windows के साथ प्रारंभ करें
 Startup apps	स्टार्टअप ऐप्स
@@ -473,11 +414,8 @@ That kind of file can't be converted	इस प्रकार की फ़ा�
 That link gives a web page, not a calendar: copy the secret (iCal) address.	वह लिंक कैलेंडर नहीं, वेब पेज देता है: गुप्त (iCal) पता कॉपी करें।
 That picture couldn't be written	वह चित्र लिखा नहीं जा सका
 That time is over	वह समय बीत चुका है
-The Windows logo in your accent colour, or in Windows' blue	Windows लोगो आपके एक्सेंट रंग में या Windows के नीले रंग में
 The closed island stays a thin line; hover it to see the music	बंद आइलैंड पतली लाइन ही रहता है; संगीत देखने के लिए पॉइंटर ले जाएँ
-The dock sits in the middle of this edge	डॉक इस किनारे के बीच में रहता है
 The link didn't answer: check the internet connection, or copy it again.	लिंक ने जवाब नहीं दिया: इंटरनेट कनेक्शन जाँचें या इसे फिर से कॉपी करें।
-The notch already shows the time when nothing is playing	कुछ न चलने पर नॉच पहले से समय दिखाता है
 The one playing	सक्रिय प्लेयर
 The update couldn't be put in place. Nothing has changed.	अपडेट लागू नहीं किया जा सका। कुछ नहीं बदला।
 The weather service didn't answer	मौसम सेवा ने जवाब नहीं दिया
@@ -508,7 +446,6 @@ Today {} to {}	आज {} से {}
 Todo	कार्य सूची
 Tomorrow	कल
 Tools	टूल्स
-Top	ऊपर
 Touchpad	टचपैड
 Town or city	कस्बा या शहर
 Tray icons	ट्रे आइकन
@@ -525,7 +462,6 @@ Under the record: the apps' icons, without their names	रिकॉर्ड क
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	“Publish a calendar” के नीचे, एक कैलेंडर और “Can view all details” चुनें, फिर Publish दबाएँ।
 Unknown title	अज्ञात शीर्षक
 Unpin from taskbar	टास्कबार से अनपिन करें
-Unread badges	अपठित बैज
 Until {}	{} तक
 Untitled window	बिना शीर्षक की विंडो
 Up to 8 calendars can be followed.	अधिकतम 8 कैलेंडर फ़ॉलो किए जा सकते हैं।
@@ -541,7 +477,6 @@ Voice access	वॉइस एक्सेस
 Volume	वॉल्यूम
 Volume mixer	वॉल्यूम मिक्सर
 Volume per app	हर ऐप का वॉल्यूम
-Volume, Wi-Fi and more in one click	वॉल्यूम, Wi-Fi और बहुत कुछ एक क्लिक में
 Wait for this one first	पहले इसके पूरा होने की प्रतीक्षा करें
 Weather	मौसम
 Weather adaptive colors	Weather adaptive colors
@@ -559,22 +494,18 @@ Which tabs the open island has, and their keys	खुले आइलैंड �
 While something plays	कुछ चलने के दौरान
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi बंद है
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi या केबल कनेक्शन की गति देखने के लिए क्लिक करें
 Wider while music plays, with the title and artist beside the cover	संगीत चलते समय चौड़ा, कवर के पास गाने का नाम और कलाकार के साथ
 Widgets	विजेट
-Windows	Windows
 Windows Security	Windows सुरक्षा
 Windows Update	Windows अपडेट
 Windows accent colour	Windows का एक्सेंट रंग
 Windows behind don't show through; music colours still do	पीछे की विंडो नहीं झलकतीं; संगीत के रंग फिर भी दिखते हैं
-Windows blue	Windows नीला
 Windows can't read that picture	Windows वह चित्र नहीं पढ़ सकता
 Windows couldn't join {}	Windows {} से कनेक्ट नहीं हो सका
 Windows couldn't list Wi-Fi networks	Windows Wi-Fi नेटवर्क की सूची नहीं बना सका
 Windows couldn't switch the display mode	Windows डिस्प्ले मोड नहीं बदल सका
 Windows didn't change the mobile hotspot	Windows ने मोबाइल हॉटस्पॉट नहीं बदला
 Windows didn't turn {} on	Windows ने {} चालू नहीं किया
-Windows go under the dock	विंडो डॉक के नीचे तक जाएँ
 Windows has no support for this file's format	Windows इस फ़ाइल के फ़ॉर्मेट का समर्थन नहीं करता
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows को आपके Bluetooth डिवाइस नहीं मिले। अगर उसका अपना Bluetooth पेज भी खोजता रहता है, तो Windows समस्या का पता लगा सकता है।
 Windows kept {} on	Windows ने {} चालू रखा
@@ -585,11 +516,7 @@ Windows' folder wasn't found	Windows का फ़ोल्डर नहीं �
 Windows' picture support is missing	Windows में चित्र समर्थन नहीं है
 Windows' search isn't running, so files are left out	Windows खोज नहीं चल रही, इसलिए फ़ाइलें छोड़ दी गई हैं
 Wired	केबल
-With Auto-hide off: maximised windows fill the screen	स्वतः छिपाएँ बंद होने पर: अधिकतम विंडो पूरी स्क्रीन भरती हैं
-With Auto-hide on	स्वतः छिपाएँ चालू होने पर
-With more than one screen	एक से अधिक स्क्रीन होने पर
 Without it, right-click the island for Settings and Quit	इसके बिना, सेटिंग्स और बंद करने के लिए आइलैंड पर राइट-क्लिक करें
-Without it, the strip lights up only under the pointer	इसके बिना पट्टी सिर्फ़ पॉइंटर के नीचे चमकती है
 Working on it…	काम चल रहा है…
 Write something down…	कुछ लिखें…
 W{}	सप्ताह {}
@@ -632,3 +559,38 @@ under 1 min	1 मिनट से कम
 {}d	{}दि
 {}h	{}घं
 {}m	{}मि
++ New list	+ New list
+Add	Add
+Create	Create
+Custom RGB	Custom RGB
+Done	Done
+GameMode	GameMode
+In progress	In progress
+Inbox	Inbox
+List name	List name
+Pastel Cream	Pastel Cream
+Pastel Lavender	Pastel Lavender
+Pastel Mint	Pastel Mint
+Pastel Peach	Pastel Peach
+Pastel Rose	Pastel Rose
+Pastel Sky	Pastel Sky
+RGB — Blue	RGB — Blue
+RGB — Green	RGB — Green
+RGB — Red	RGB — Red
+Select Custom RGB to apply these sliders	Select Custom RGB to apply these sliders
+To do	To do
+Accent opacity	Accent opacity
+Accent width	Accent width
+Adds a rounded accent. Windows handles all buttons and menus.	Adds a rounded accent. Windows handles all buttons and menus.
+Alignment, auto-hide and system tray	Alignment, auto-hide and system tray
+Hide Island and taskbar decoration during fullscreen	Hide Island and taskbar decoration during fullscreen
+Native taskbar styling	Native taskbar styling
+System background, transparency and accent colour	System background, transparency and accent colour
+Windows colour settings	Windows colour settings
+Windows taskbar and appearance	Windows taskbar and appearance
+Windows taskbar settings	Windows taskbar settings
+Always Overlay	Always Overlay
+Follow Windows	Follow Windows
+Smart Hide	Smart Hide
+Smart hides for maximized and snapped apps; reveal at the screen edge.	Smart hides for maximized and snapped apps; reveal at the screen edge.
+Taskbar behaviour	Taskbar behaviour

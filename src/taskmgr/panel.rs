@@ -420,9 +420,9 @@ impl Panel for TaskPanel {
             return;
         };
         let tiles = self.tiles(s, theme.accent);
-        let tw = (area.w - GAP * 4.0) / 5.0;
+        let metrics = RectF { h: TILE_H, ..area };
         for (i, t) in tiles.iter().enumerate() {
-            let r = RectF { x: area.x + i as f32 * (tw + GAP), y: area.y, w: tw, h: TILE_H };
+            let r = crate::layout::grid_cell(metrics, 5, 1, i, GAP);
             draw_tile(p, r, t);
         }
         let head = RectF { x: area.x, y: area.y + TILE_H + GAP, w: area.w, h: LIST_HEAD_H };
@@ -433,7 +433,7 @@ impl Panel for TaskPanel {
             p.text(tr("No app matches"), RectF { y: top, h: ROW_H * 2.0, ..area }, &st);
         }
         let n = rows_that_fit(area.y + area.h - top, s.apps.len());
-        let list = RectF { x: area.x - 4.0, y: top, w: area.w + 8.0, h: n as f32 * ROW_H };
+        let list = RectF { y: top, h: n as f32 * ROW_H, ..area };
         let (first, into, scroll) = rows_from(self.scroll, s.apps.len(), n);
         self.scroll = scroll;
         crate::ui::scroll::report(list, scroll, s.apps.len() as f32 * ROW_H, false, WHEEL_STEP);

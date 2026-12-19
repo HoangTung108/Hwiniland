@@ -50,13 +50,18 @@ impl Panel for FlyPanel {
         };
         p.round_rect(drop, 12.0, Rgba(theme.accent.0, theme.accent.1, theme.accent.2, 22));
         p.round_rect_stroke(drop.inset(0.75), 11.0, 1.0, Rgba(theme.accent.0, theme.accent.1, theme.accent.2, 105));
-        let icon = RectF { y: drop.y + (drop.h * 0.22).max(8.0), h: 34.0, ..drop };
-        p.icon('\u{E898}', icon, 27.0, theme.accent);
-        p.text("Drop files here", RectF { y: icon.y + 36.0, h: 23.0, ..drop }, &TextStyle { size: 16.0, weight: 600, ..center.clone() });
-        p.text("Drag photos, videos or folders to send", RectF { y: icon.y + 60.0, h: 20.0, ..drop }, &center);
-        p.text("Choose the receiving device when prompted", RectF { y: icon.y + 82.0, h: 18.0, ..drop }, &small);
+        let status_h = if self.status.is_empty() { 0.0 } else { 26.0 };
+        let available = (drop.h - status_h - 12.0).max(0.0);
+        let scale = (available / 104.0).clamp(0.0, 1.0);
+        let group_h = 104.0 * scale;
+        let y = drop.y + 6.0 + (available - group_h) / 2.0;
+        let line = |dy: f32, h: f32| RectF { y: y + dy * scale, h: h * scale, ..drop };
+        p.icon('\u{E898}', line(0.0, 34.0), 27.0 * scale, theme.accent);
+        p.text("Drop files here", line(36.0, 23.0), &TextStyle { size: 16.0, weight: 600, ..center.clone() });
+        p.text("Drag photos, videos or folders to send", line(60.0, 20.0), &center);
+        p.text("Choose the receiving device when prompted", line(82.0, 18.0), &small);
         if !self.status.is_empty() {
-            p.text(self.status, RectF { y: drop.y + drop.h - 25.0, h: 18.0, ..drop }, &small);
+            p.text(self.status, RectF { y: drop.y + (drop.h - 25.0).max(0.0), h: 18.0, ..drop }, &small);
         }
         p.pop_clip();
     }

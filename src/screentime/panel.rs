@@ -102,31 +102,24 @@ impl TimePanel {
 
     fn draw_head(&self, p: &mut Painter, r: RectF, today: i64, hits: &mut Vec<HitRegion>) {
         let theme = p.theme.clone();
-        let mut x = r.x;
-        let pills = [(tr("Today"), TimeAction::Today, self.shown == Shown::Today || self.shown == Shown::Day(today)), (tr("7 days"), TimeAction::Week, self.shown == Shown::Week)];
-        for (label, action, on) in pills {
+        let pills = [(tr("Today"), TimeAction::Today, self.shown == Shown::Today), (tr("7 days"), TimeAction::Week, self.shown == Shown::Week)];
+        let confirm = clear_confirmed(self.clear_armed, tick_ms());
+        let danger = TextStyle { size: 12.0, weight: 600, color: DANGER, align: Align::Center, ..TextStyle::default() };
+        let bin_w = if confirm { (p.text_width(tr("Clear?"), &danger).ceil() + 20.0).max(66.0) } else { 26.0 };
+        let bin_w = bin_w.min((r.w * 0.42).max(0.0));
+        let bin = RectF { x: r.x + r.w - bin_w, w: bin_w, h: PILL_H, ..r };
+        let choices = RectF { w: (bin.x-r.x-4.0).max(0.0), h: PILL_H, ..r };
+        for (i, (label, action, on)) in pills.into_iter().enumerate() {
             let st = TextStyle { size: 12.0, weight: 600, color: if on { theme.text } else { theme.subtext }, align: Align::Center, ..TextStyle::default() };
-            let b = RectF { x, w: p.text_width(label, &st).ceil() + 24.0, h: PILL_H, ..r };
-            if on {
-                p.round_rect(b, b.h / 2.0, faint(theme.text, 0x1F));
-            }
+            let b = crate::layout::grid_cell(choices, 2, 1, i, 4.0);
+            if on { p.round_rect(b, b.h / 2.0, faint(theme.text, 0x1F)); }
             p.text(label, b, &st);
             hits.push(HitRegion { rect: b, action: Action::Time(action), drag: false });
-            x += b.w + 4.0;
         }
-        let end = r.x + r.w;
-        let bin = if clear_confirmed(self.clear_armed, tick_ms()) {
-            let st = TextStyle { size: 12.0, weight: 600, color: DANGER, align: Align::Center, ..TextStyle::default() };
-            let w = (p.text_width(tr("Clear?"), &st).ceil() + 20.0).max(66.0);
-            let b = RectF { x: end - w, w, h: PILL_H, ..r };
-            p.round_rect(b, b.h / 2.0, faint(DANGER, 0x33));
-            p.text(tr("Clear?"), b, &st);
-            b
-        } else {
-            let b = RectF { x: end - 26.0, w: 26.0, h: PILL_H, ..r };
-            p.icon(GLYPH_DELETE, b, 12.0, theme.subtext);
-            b
-        };
+        if confirm {
+            p.round_rect(bin, bin.h / 2.0, faint(DANGER, 0x33));
+            p.text(tr("Clear?"), bin, &danger);
+        } else { p.icon(GLYPH_DELETE, bin, 12.0, theme.subtext); }
         hits.push(HitRegion { rect: bin, action: Action::Time(TimeAction::Clear), drag: false });
     }
 
@@ -153,7 +146,8 @@ impl TimePanel {
             let cell = RectF { x: r.x + i as f32 * w, w, ..r };
             let on = self.days(today).contains(&d);
             let h = (ms as f32 / most * room).max(3.0);
-            let bar = RectF { x: cell.x + (w - BAR_W) / 2.0, y: r.y + room - h, w: BAR_W, h };
+            let bar_w = BAR_W.min((w-2.0).max(0.0));
+            let bar = RectF { x: cell.x + (w - bar_w) / 2.0, y: r.y + room - h, w: bar_w, h };
             let color = if ms == 0 { faint(theme.text, 0x1C) } else if on { theme.accent } else { faint(theme.text, 0x40) };
             p.round_rect(bar, (BAR_W / 3.0).min(h / 2.0), color);
             let st = TextStyle { size: 11.0, weight: if on { 600 } else { 400 }, color: if on { theme.text } else { theme.subtext }, align: Align::Center, ..TextStyle::default() };
@@ -227,13 +221,13 @@ impl Panel for TimePanel {
             self.log = c.log();
         }
         self.clear_armed = self.clear_armed.filter(|t| clear_confirmed(Some(*t), tick_ms()));
-        let left = RectF { w: LEFT_W, ..area };
+        let (left, right) = crate::layout::split_columns(area, crate::layout::CONTENT_GAP,
+            (area.w * 0.40).clamp(150.0, 260.0), 180.0);
         self.draw_head(p, left, today, hits);
         self.draw_total(p, RectF { x: left.x + 2.0, y: left.y + PILL_H + 8.0, w: left.w - 2.0, ..left }, today);
         let top = PILL_H + 8.0 + 58.0;
         self.draw_days(p, RectF { y: left.y + top, h: left.h - top, ..left }, today, hits);
-        let x = area.x + LEFT_W + GAP;
-        self.draw_apps(p, RectF { x, w: area.x + area.w - x, ..area }, today);
+        self.draw_apps(p, right, today);
     }
 
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {

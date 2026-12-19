@@ -144,6 +144,14 @@ fn see(hwnd: HWND) -> Option<(String, Seen)> {
 impl Host {
     /// The windows changed: docks go or come back as `hide` says.
     pub(super) fn refresh_hiding(&mut self) {
+        if super::game_locked() {
+            for i in 0..self.bars.len() {
+                let next = self.bars[i].hiding.lock(true);
+                self.apply_hiding(i, next);
+            }
+            if !self.fading.is_empty() { self.drop_faded(); }
+            return;
+        }
         let mut wanted: HashSet<isize> = self.tasks.handles().collect();
         // Fullscreen video/game windows need not have a task button.
         if let Some(h) = winwatch::foreground() {
@@ -163,7 +171,7 @@ impl Host {
             let here: Vec<Seen> = windows.iter().filter(|(id, s)| *id == screen.id || monitors::is_desktop(&s.class)).map(|(_, s)| s.clone()).collect();
             let cover = cover_of(&here, screen.rect, dock, self.cfg.hiding(), game);
             let busy = self.in_use(i);
-            let next = self.bars[i].hiding.set_cover(cover, busy).set_panel(panel_here(&screen.id), busy);
+            let next = self.bars[i].hiding.lock(false).set_cover(cover, busy).set_panel(panel_here(&screen.id), busy);
             self.apply_hiding(i, next);
             let full = wants_full(self.cfg.width, here.iter().any(|s| s.maximised));
             if self.bars[i].full != full {
@@ -221,6 +229,14 @@ impl Host {
         }
         if was.place() == next.place() {
             return;
+        }
+        if next.place() == Place::Gone {
+            self.press = None;
+            self.flyout_press = None;
+            unsafe { let _ = windows::Win32::UI::Input::KeyboardAndMouse::ReleaseCapture(); }
+            let b = &mut self.bars[i];
+            unsafe { let _ = KillTimer(Some(b.hwnd), TIMER_EDGE); }
+            b.edge_touched = false;
         }
         let done = if next.place() == Place::Out {
             // Drawn before it slides in: it may be out of date.

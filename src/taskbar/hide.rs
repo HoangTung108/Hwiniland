@@ -83,10 +83,12 @@ pub struct Hiding {
     /// Start or Search is open: the dock is out with it, as Windows' own
     /// taskbar is, even over a game.
     panel: bool,
+    locked: bool,
 }
 
 impl Hiding {
     pub fn place(&self) -> Place {
+        if self.locked { return Place::Gone; }
         if self.panel {
             return Place::Out;
         }
@@ -102,7 +104,12 @@ impl Hiding {
     /// Whether the dock is out over a window, and so must notice the
     /// pointer leaving.
     pub fn watching(&self) -> bool {
-        self.cover != Cover::Clear && self.called && !self.panel
+        !self.locked && self.cover != Cover::Clear && self.called && !self.panel
+    }
+
+    pub fn lock(self, locked: bool) -> Hiding {
+        if self.locked == locked { return self; }
+        Hiding { locked, called: false, panel: false, away: 0, ..self }
     }
 
     /// The windows changed. A dock in use (`busy`: the pointer is on it, or
@@ -126,7 +133,7 @@ impl Hiding {
 
     /// The pointer pushed against the edge.
     pub fn call(self) -> Hiding {
-        Hiding { called: self.cover != Cover::Clear, away: 0, ..self }
+        Hiding { called: !self.locked && self.cover != Cover::Clear, away: 0, ..self }
     }
 
     /// A look at the pointer while the dock is out over a window.
@@ -323,4 +330,14 @@ mod tests {
         let top = RectI { left: 700, top: 0, right: 1200, bottom: 50 };
         assert_eq!(strip_rect(top, SCREEN, 2, Side::Top), RectI { bottom: 2, ..top });
     }
+}
+
+#[cfg(test)]
+#[test]
+fn game_lock_ignores_edges_and_shell_panels() {
+    let h = Hiding::default().set_cover(Cover::Fullscreen, true).lock(true);
+    assert_eq!(h.place(), Place::Gone);
+    assert_eq!(h.call().set_panel(true, true).place(), Place::Gone);
+    assert!(!h.watching());
+    assert_eq!(h.lock(false).place(), Place::Tucked);
 }

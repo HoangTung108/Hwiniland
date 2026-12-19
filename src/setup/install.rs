@@ -153,7 +153,7 @@ fn seed_dock(dir: &Path) -> io::Result<()> {
     std::fs::create_dir_all(&data)?;
     let path = data.join("config.toml");
     match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
-        Ok(mut file) => file.write_all(b"[taskbar]\nenabled = true\npreview = false\nautohide = true\nhide = \"maximized\"\n"),
+        Ok(mut file) => file.write_all(b"[taskbar]\nenabled = true\nnative_width = 40.0\nnative_opacity = 80.0\nnative_behavior = \"smart\"\n"),
         Err(e) if e.kind() == io::ErrorKind::AlreadyExists => Ok(()),
         Err(e) => Err(e),
     }
@@ -349,8 +349,10 @@ mod tests {
         seed_dock(&d).unwrap();
         let path = d.join("data/config.toml");
         let cfg = crate::config::parse(&std::fs::read_to_string(&path).unwrap()).unwrap();
-        assert!(cfg.taskbar.enabled && !cfg.taskbar.preview && cfg.taskbar.autohide);
-        assert_eq!(cfg.taskbar.hiding(), crate::config::BarHide::Maximized);
+        assert!(cfg.taskbar.enabled && !cfg.taskbar.preview);
+        assert_eq!(cfg.taskbar.native_width, 40.0);
+        assert_eq!(cfg.taskbar.native_opacity, 80.0);
+        assert_eq!(cfg.taskbar.native_behavior, crate::config::NativeTaskbarBehavior::Smart);
         let old = "[taskbar]\nenabled = false\n";
         std::fs::write(&path, old).unwrap();
         seed_dock(&d).unwrap();

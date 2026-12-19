@@ -10,7 +10,7 @@ use crate::ui::painter::{Align, Painter, TextStyle};
 pub const TAB_ROW_HEIGHT: f32 = 40.0;
 const TAB_SIZE: f32 = 32.0;
 /// The room between a tab's content and the island's sides and bottom.
-const PANEL_INSET: f32 = 10.0;
+const PANEL_INSET: f32 = 12.0;
 const TAB_GAP: f32 = 4.0;
 /// The corners of the light around a tab's icon.
 const TAB_LIGHT_R: f32 = 9.0;
@@ -26,7 +26,8 @@ const INK: Rgba = Rgba(0x10, 0x10, 0x12, 0xFF);
 /// one to the next. Many move closer together.
 fn row(full: RectF, tabs: usize) -> (f32, f32) {
     let n = tabs.max(1) as f32;
-    let step = ((full.w - 2.0 * SIDE) / n).min(TAB_SIZE + TAB_GAP);
+    let side = SIDE.min(full.w.max(0.0) * 0.15);
+    let step = ((full.w - 2.0 * side).max(0.0) / n).min(TAB_SIZE + TAB_GAP);
     (full.x + (full.w - n * step) / 2.0, step)
 }
 
@@ -136,7 +137,7 @@ pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelI
         x += step;
     }
     // The same room at the sides and below (#22).
-    RectF { x: full.x + PANEL_INSET, y: full.y + TAB_ROW_HEIGHT + 4.0, w: (full.w - 2.0 * PANEL_INSET).max(0.0), h: (full.h - TAB_ROW_HEIGHT - 4.0 - PANEL_INSET).max(0.0) }
+    RectF { x: full.x + PANEL_INSET, y: full.y + TAB_ROW_HEIGHT + 4.0, w: full.w - 2.0 * PANEL_INSET, h: full.h - TAB_ROW_HEIGHT - 4.0 - PANEL_INSET }
 }
 
 /// One wheel notch (Windows' WHEEL_DELTA).

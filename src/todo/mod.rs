@@ -17,6 +17,8 @@ pub struct Todo {
     /// Minutes of local time since 1970, as in the calendar's reminders.
     pub due: Option<i64>,
     pub done: bool,
+    #[serde(default)]
+    pub started: bool,
     pub added_ms: u64,
 }
 
@@ -39,7 +41,7 @@ pub fn parse(text: &str, now: i64) -> Option<(String, Option<i64>)> {
 pub fn ordered(list: &[Todo]) -> Vec<Todo> {
     let mut out = list.to_vec();
     // Open before done, dated before undated, then by time or newest.
-    out.sort_by_key(|t| (t.done, t.done || t.due.is_none(), if t.done { 0 } else { t.due.unwrap_or(0) }, std::cmp::Reverse(t.added_ms)));
+    out.sort_by_key(|t| (t.done, !t.started, t.done || t.due.is_none(), if t.done { 0 } else { t.due.unwrap_or(0) }, std::cmp::Reverse(t.added_ms)));
     out
 }
 
@@ -61,7 +63,13 @@ mod tests {
     }
 
     fn task(text: &str, due: Option<i64>, done: bool, added_ms: u64) -> Todo {
-        Todo { text: text.into(), due, done, added_ms }
+        Todo { text: text.into(), due, done, started: false, added_ms }
+    }
+
+    #[test]
+    fn old_tasks_without_started_still_load() {
+        let t: Todo = serde_json::from_str(r#"{"text":"old","due":null,"done":false,"added_ms":1}"#).unwrap();
+        assert!(!t.started);
     }
 
     #[test]

@@ -2,7 +2,7 @@
 //! taskbar and Start show), cached per app.
 
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::{E_FAIL, HWND, LPARAM, SIZE, WPARAM};
@@ -31,7 +31,7 @@ const WINDOW_PREFIX: &str = "window:";
 /// browser profile's window asks for).
 const FILE_PREFIX: &str = "iconfile:";
 /// How long a window gets to hand over its icon.
-const WINDOW_ASK_MS: u32 = 50;
+const WINDOW_ASK_MS: u32 = 15;
 /// A window with no icon yet (an app sets it a moment after it opens) is
 /// asked again this often, this many times.
 const WINDOW_RETRY_MS: u64 = 2000;
@@ -82,7 +82,7 @@ fn window_of(source: &str) -> Option<isize> {
 }
 
 /// How often a window's own icon is looked at again: an app may change it.
-const CUSTOM_CHECK: Duration = Duration::from_secs(2);
+const CUSTOM_CHECK: Duration = Duration::from_secs(8);
 /// Icons are told apart at this size.
 const COMPARE_PX: i32 = 32;
 /// Closer than this on average, per colour channel (0-255), is the same
@@ -634,6 +634,7 @@ pub struct IconCache {
     /// Apps whose window had no icon yet: when it was last asked, and how
     /// often before.
     waiting: HashMap<(String, i32), (Instant, u32)>,
+    recent: VecDeque<(String, i32)>,
 }
 
 impl IconCache {
@@ -645,7 +646,9 @@ impl IconCache {
         {
             let again = self.waiting.get(&k).is_some_and(|&(at, tries)| retry_due(tries, at.elapsed()));
             if !again {
-                return v.clone();
+                let cached = v.clone();
+                self.touch(&k);
+                return cached;
             }
         }
         let mut no_window_icon = false;
@@ -678,7 +681,9 @@ impl IconCache {
         if let Some((was, v)) = self.map.get(&k)
             && was.as_slice() == sources
         {
-            return v.clone();
+            let cached = v.clone();
+            self.touch(&k);
+            return cached;
         }
         // Only the shell's icons come in sizes of their own; a window's
         // icon, the other kinds, are what `get` gives.
@@ -696,18 +701,25 @@ impl IconCache {
         }
     }
 
+    fn touch(&mut self, key: &(String, i32)) {
+        self.recent.retain(|k| k != key);
+        self.recent.push_back(key.clone());
+    }
+
     fn make_room(&mut self, key: &(String, i32)) {
         if self.map.len() >= 48 && !self.map.contains_key(key) {
-            if let Some(old) = self.map.keys().next().cloned() {
+            if let Some(old) = self.recent.pop_front() {
                 self.map.remove(&old);
                 self.waiting.remove(&old);
             }
         }
+        self.touch(key);
     }
 
     /// Forgets every icon (the device or the pins changed).
     pub fn clear(&mut self) {
         self.map.clear();
         self.waiting.clear();
+        self.recent.clear();
     }
 }

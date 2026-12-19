@@ -426,12 +426,15 @@ impl Host {
     }
 
     /// The app in front has shown what it had to say.
-    pub(super) fn saw_active(&mut self) {
+    pub(super) fn saw_active(&mut self) -> bool {
         let g = self.tasks.active().and_then(|a| self.tasks.group_of(a)).map(|k| self.tasks.groups()[k].clone());
         if let Some(g) = g {
             let ids = self.app_ids(&g);
+            let changed = self.badges.count(&ids) != 0;
             self.badges.saw(&ids);
+            return changed;
         }
+        false
     }
 
     /// Win and a digit: app `n`, on the main dock.

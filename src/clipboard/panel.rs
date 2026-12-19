@@ -27,7 +27,7 @@ use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 const HEAD_H: f32 = 26.0;
-const CARD_W: f32 = 132.0;
+const CARD_W: f32 = 150.0;
 const CARD_GAP: f32 = 10.0;
 const CARD_R: f32 = 14.0;
 const FOOT_H: f32 = 26.0;
@@ -425,8 +425,10 @@ impl ClipPanel {
         };
         p.icon(glyph, RectF { w: 14.0, ..foot }, 10.0, theme.subtext);
         let age = TextStyle { size: 10.5, weight: 600, color: theme.subtext, ..TextStyle::default() };
-        p.text(&relative_time(now, it.at_ms), RectF { x: foot.x + 18.0, w: 40.0, ..foot }, &age);
         let del = RectF { x: foot.x + foot.w - 22.0, w: 22.0, ..foot };
+        let button_left = del.x - if it.app.is_some() { 48.0 } else { 24.0 };
+        let age_x = foot.x + 18.0;
+        p.text(&relative_time(now, it.at_ms), RectF { x: age_x, w: (button_left-age_x-4.0).clamp(0.0,40.0), ..foot }, &age);
         p.icon(GLYPH_DELETE, del, 11.0, theme.subtext);
         hits.push(HitRegion { rect: del, action: Action::Clip(ClipAction::Delete(it.id)), drag: false });
         let pin = RectF { x: del.x - 24.0, ..del };
@@ -486,20 +488,27 @@ impl Panel for ClipPanel {
             self.draw_empty(p, strip);
             return;
         }
-        self.scroll = clamp_scroll(self.scroll, shown.len(), CARD_W, CARD_GAP, strip.w);
-        crate::ui::scroll::report(strip, self.scroll, shown.len() as f32 * (CARD_W + CARD_GAP) - CARD_GAP, true, WHEEL_STEP);
+        // Fill an integral number of slots across the available width.
+        let slots = ((strip.w + CARD_GAP) / (CARD_W + CARD_GAP)).floor().max(1.0);
+        let card_w = ((strip.w + CARD_GAP) / slots - CARD_GAP).max(1.0);
+        self.scroll = clamp_scroll(self.scroll, shown.len(), card_w, CARD_GAP, strip.w);
+        crate::ui::scroll::report(strip, self.scroll, shown.len() as f32 * (card_w + CARD_GAP) - CARD_GAP, true, WHEEL_STEP);
         let now = now_unix_ms();
+        let first_hit = hits.len();
         p.push_clip(strip);
         for (i, it) in shown.iter().enumerate() {
-            let x = strip.x + i as f32 * (CARD_W + CARD_GAP) - self.scroll;
-            if x + CARD_W < strip.x || x > strip.x + strip.w {
-                continue;
-            }
-            self.draw_card(p, RectF { x, w: CARD_W, ..strip }, it, now, hits);
+            let x = strip.x + i as f32 * (card_w + CARD_GAP) - self.scroll;
+            if x + card_w < strip.x || x > strip.x + strip.w { continue; }
+            self.draw_card(p, RectF { x, w: card_w, ..strip }, it, now, hits);
         }
         p.pop_clip();
-        // Cards cut off at the edges must not take clicks outside the strip.
-        hits.retain(|h| !matches!(h.action, Action::Clip(_)) || h.rect.y < strip.y || overlaps(h.rect, strip));
+        // Only the visible part of a card can take input.
+        let mut i = first_hit;
+        while i < hits.len() {
+            if let Some(r) = hits[i].rect.intersection(strip) {
+                hits[i].rect = r; i += 1;
+            } else { hits.remove(i); }
+        }
     }
 
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {

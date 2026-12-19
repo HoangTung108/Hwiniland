@@ -131,6 +131,31 @@ pub fn game_holds_screen() -> bool {
     unsafe { SHQueryUserNotificationState() }.is_ok_and(|s| s == QUNS_RUNNING_D3D_FULL_SCREEN)
 }
 
+/// Exclusive Direct3D or a foreground borderless fullscreen window.
+pub fn game_mode_active() -> bool {
+    use windows::Win32::Graphics::Gdi::{MonitorFromWindow, MONITOR_DEFAULTTONEAREST, MONITORINFO};
+    use windows::Win32::System::Threading::GetCurrentProcessId;
+    use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId, GetWindowLongW, IsIconic, IsZoomed, GWL_STYLE, WS_CAPTION, WS_THICKFRAME};
+    if game_holds_screen() { return true; }
+    unsafe {
+        let hwnd = GetForegroundWindow();
+        if hwnd.is_invalid() || IsIconic(hwnd).as_bool() { return false; }
+        let mut pid = 0;
+        GetWindowThreadProcessId(hwnd, Some(&mut pid));
+        if pid == GetCurrentProcessId() { return false; }
+        let mut r = RECT::default();
+        if GetWindowRect(hwnd, &mut r).is_err() { return false; }
+        let mut mi = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
+        if !GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &mut mi).as_bool() { return false; }
+        let w = RectI { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+        let m = mi.rcMonitor;
+        let screen = RectI { left: m.left, top: m.top, right: m.right, bottom: m.bottom };
+        let framed = GetWindowLongW(hwnd, GWL_STYLE) as u32 & (WS_CAPTION.0 | WS_THICKFRAME.0) != 0;
+        let class = crate::taskbar::winwatch::class_of(hwnd);
+        !is_desktop(&class) && is_fullscreen(w, screen, &class) && (!framed || (!IsZoomed(hwnd).as_bool() && w == screen))
+    }
+}
+
 /// The monitor under the mouse cursor, if any.
 pub fn cursor_monitor() -> Option<MonitorInfo> {
     use windows::Win32::Foundation::POINT;

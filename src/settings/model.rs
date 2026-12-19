@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use crate::config::{Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLogo, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, with_panel};
+use crate::config::{Backdrop, Rgba, BarMonitors, NativeTaskbarBehavior, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, with_panel};
 use crate::i18n::Lang;
 use crate::layout::{OPEN_WIDTH_MIN, SLIM_H_MAX, SLIM_H_MIN};
 use crate::panels::PanelId;
@@ -28,6 +28,8 @@ pub enum Control {
     Toggle { table: &'static str, key: &'static str, get: fn(&Config) -> bool },
     Choice { table: &'static str, key: &'static str, options: &'static [(&'static str, &'static str)], get: fn(&Config) -> &'static str },
     Slider { table: &'static str, key: &'static str, min: f32, max: f32, step: f32, unit: &'static str, get: fn(&Config) -> f32 },
+    /// Opens the supported Windows Settings page.
+    NativeSettings(&'static str),
     /// One tab on or off (the top-level `panels` list).
     Panel(&'static str),
     /// Theme cards with colour swatches (top-level `theme`).
@@ -156,6 +158,7 @@ pub fn pages() -> Vec<Page> {
                     },
                 ).apart(),
                 row(k!("Hide in fullscreen"), k!("Games and videos get the whole screen"), toggle("island", "hide_in_fullscreen", |c| c.island.hide_in_fullscreen)),
+                row(k!("GameMode"), k!("Hide Island and taskbar decoration during fullscreen"), toggle("island", "game_mode", |c| c.island.game_mode)),
                 row(
                     k!("Over maximised windows"),
                     k!("Shrink to a thin line so it never covers tabs"),
@@ -203,6 +206,9 @@ pub fn pages() -> Vec<Page> {
             colour: Rgba(0xC9, 0x4F, 0xE0, 0xFF),
             rows: vec![
                 row(k!("Theme"), k!("Colours of the island"), Control::Themes),
+                row(k!("RGB — Red"), k!("Select Custom RGB to apply these sliders"), slider("island", "custom_red", 0.0, 255.0, 1.0, "", |c| f32::from(c.island.custom_red))),
+                row(k!("RGB — Green"), "", slider("island", "custom_green", 0.0, 255.0, 1.0, "", |c| f32::from(c.island.custom_green))),
+                row(k!("RGB — Blue"), "", slider("island", "custom_blue", 0.0, 255.0, 1.0, "", |c| f32::from(c.island.custom_blue))),
                 row(
                     k!("Windows accent colour"),
                     k!("Themes without an accent of their own use it, and follow when it changes"),
@@ -264,178 +270,34 @@ pub fn pages() -> Vec<Page> {
         Page {
             title: k!("Taskbar"),
             glyph: '\u{E75B}',
-            subtitle: k!("Hwiniland Dock"),
+            subtitle: k!("Windows taskbar and appearance"),
             colour: Rgba(0x2F, 0x7F, 0xEA, 0xFF),
             rows: vec![
-                row(
-                    k!("Enable Hwiniland Dock"),
-                    k!("Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar."),
-                    toggle("taskbar", "enabled", |c| c.taskbar.enabled),
-                ),
-                row(
-                    k!("Shape"),
-                    k!("Hang from the edge like the notch, or float above it"),
+                row(k!("Native taskbar styling"), k!("Adds a rounded accent. Windows handles all buttons and menus."),
+                    toggle("taskbar", "enabled", |c| c.taskbar.enabled)),
+                row(k!("Taskbar behaviour"), k!("Smart hides for maximized and snapped apps; reveal at the screen edge."),
                     Control::Choice {
-                        table: "taskbar",
-                        key: "shape",
-                        options: &[("notch", k!("Notch")), ("island", k!("Floating Dock"))],
-                        get: |c| match c.taskbar.shape {
-                            BarShape::Notch => "notch",
-                            BarShape::Island => "island",
+                        table: "taskbar", key: "native_behavior",
+                        options: &[("smart", k!("Smart Hide")), ("overlay", k!("Always Overlay")), ("windows", k!("Follow Windows"))],
+                        get: |c| match c.taskbar.native_behavior {
+                            NativeTaskbarBehavior::Smart => "smart",
+                            NativeTaskbarBehavior::Overlay => "overlay",
+                            NativeTaskbarBehavior::Windows => "windows",
                         },
+                    }),
+                row(k!("Accent width"), "", slider("taskbar", "native_width", 20.0, 70.0, 5.0, "%", |c| c.taskbar.native_width.clamp(20.0, 70.0))),
+                row(k!("Accent opacity"), "", slider("taskbar", "native_opacity", 0.0, 100.0, 5.0, "%", |c| c.taskbar.native_opacity.clamp(0.0, 100.0))),
+                row(k!("Screens"), "", Control::Choice {
+                    table: "taskbar", key: "monitors",
+                    options: &[("all", k!("Every screen")), ("primary", k!("Main screen"))],
+                    get: |c| match c.taskbar.monitors {
+                        BarMonitors::All => "all", BarMonitors::Primary => "primary",
                     },
-                ).apart(),
-                row(
-                    k!("Length"),
-                    k!("Fitted to its apps, or along the whole edge like Windows' taskbar"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "width",
-                        options: &[("fit", k!("Fit")), ("full", k!("Full width")), ("maximized", k!("Full over maximised windows"))],
-                        get: |c| match c.taskbar.width {
-                            BarWidth::Fit => "fit",
-                            BarWidth::Full => "full",
-                            BarWidth::Maximized => "maximized",
-                        },
-                    },
-                ),
-                row(
-                    k!("Side"),
-                    k!("The dock sits in the middle of this edge"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "edge",
-                        options: &[("auto", k!("Same as Windows")), ("bottom", k!("Bottom")), ("left", k!("Left")), ("right", k!("Right")), ("top", k!("Top"))],
-                        get: |c| match c.taskbar.edge {
-                            BarEdge::Auto => "auto",
-                            BarEdge::Bottom => "bottom",
-                            BarEdge::Left => "left",
-                            BarEdge::Right => "right",
-                            BarEdge::Top => "top",
-                        },
-                    },
-                ),
-                row(
-                    k!("Auto-hide"),
-                    k!("Push the pointer against the edge to bring the dock back"),
-                    toggle("taskbar", "autohide", |c| c.taskbar.hiding() != BarHide::Off),
-                ).apart(),
-                row(
-                    k!("Hide the dock"),
-                    k!("With Auto-hide on"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "hide",
-                        options: &[("maximized", k!("Over maximised windows")), ("fullscreen", k!("Hide in fullscreen"))],
-                        get: |c| match c.taskbar.hide {
-                            BarHide::Fullscreen => "fullscreen",
-                            BarHide::Always | BarHide::Maximized | BarHide::Off => "maximized",
-                        },
-                    },
-                ),
-                row(k!("Windows go under the dock"), k!("With Auto-hide off: maximised windows fill the screen"), toggle("taskbar", "under", |c| c.taskbar.under)),
-                row(
-                    k!("Screens"),
-                    "",
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "monitors",
-                        options: &[("all", k!("Every screen")), ("primary", k!("Main screen"))],
-                        get: |c| match c.taskbar.monitors {
-                            BarMonitors::All => "all",
-                            BarMonitors::Primary => "primary",
-                        },
-                    },
-                ).apart(),
-                row(
-                    k!("Apps on each screen"),
-                    k!("With more than one screen"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "apps",
-                        options: &[("all", k!("All apps")), ("screen", k!("Only that screen's"))],
-                        get: |c| match c.taskbar.apps {
-                            BarApps::All => "all",
-                            BarApps::Screen => "screen",
-                        },
-                    },
-                ),
-                row(
-                    k!("Tray icons"),
-                    k!("With more than one screen"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "tray",
-                        options: &[("primary", k!("Main screen")), ("all", k!("Every screen"))],
-                        get: |c| match c.taskbar.tray {
-                            BarMonitors::Primary => "primary",
-                            BarMonitors::All => "all",
-                        },
-                    },
-                ),
-                row(k!("Unread badges"), k!("Counts an app's new notifications on its icon"), toggle("taskbar", "badges", |c| c.taskbar.badges)).apart(),
-                row(
-                    k!("Start button"),
-                    k!("The Windows logo in your accent colour, or in Windows' blue"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "start_logo",
-                        options: &[("accent", k!("Accent colour")), ("windows", k!("Windows blue"))],
-                        get: |c| if c.taskbar.start_logo == StartLogo::Windows { "windows" } else { "accent" },
-                    },
-                ),
-                row(k!("Start on the dock"), k!("Off: the Windows key still opens Start"), toggle("taskbar", "start", |c| c.taskbar.start)),
-                row(k!("Search on the dock"), k!("Opens Windows' search"), toggle("taskbar", "search", |c| c.taskbar.search)),
-                row(k!("Microphone on the dock"), k!("Shows when it's muted or in use; a click opens its settings"), toggle("taskbar", "mic", |c| c.taskbar.mic)),
-                row(k!("Network on the dock"), k!("Wi-Fi or cable; a click shows how fast it is"), toggle("taskbar", "network", |c| c.taskbar.network)),
-                row(k!("Network speed always shown"), k!("Down and up beside the icon, every second"), toggle("taskbar", "net_speed", |c| c.taskbar.net_speed)),
-                row(k!("Sound on the dock"), k!("Click to open Quick Controls on the island"), toggle("taskbar", "sound", |c| c.taskbar.sound)),
-                row(k!("Keyboard language"), k!("Shown when you have more than one; a click switches"), toggle("taskbar", "language", |c| c.taskbar.language)),
-                row(
-                    k!("Battery opens"),
-                    k!("PixelPerch's controls on the island, or Windows' quick settings"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "battery",
-                        options: &[("island", k!("Island")), ("windows", k!("Windows"))],
-                        get: |c| if c.taskbar.battery == BatteryOpens::Windows { "windows" } else { "island" },
-                    },
-                ),
-                row(
-                    k!("Quick settings button"),
-                    k!("Volume, Wi-Fi and more in one click"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "quick",
-                        options: &[("auto", k!("Desktop PCs only")), ("always", k!("Always")), ("never", k!("Never"))],
-                        get: |c| match c.taskbar.quick {
-                            QuickButton::Auto => "auto",
-                            QuickButton::Always => "always",
-                            QuickButton::Never => "never",
-                        },
-                    },
-                ),
-                row(k!("Clock on the dock"), k!("The notch already shows the time when nothing is playing"), toggle("taskbar", "clock", |c| c.taskbar.clock)),
-                row(k!("Show desktop"), k!("A thin strip at the end of the dock"), toggle("taskbar", "desktop", |c| c.taskbar.desktop)),
-                row(k!("Line on Show desktop"), k!("Without it, the strip lights up only under the pointer"), toggle("taskbar", "desktop_line", |c| c.taskbar.desktop_line)),
-                row(k!("Icon zoom"), k!("Icons grow under the pointer"), toggle("taskbar", "zoom", |c| c.taskbar.zoom)).apart(),
-                row(
-                    k!("Animation speed"),
-                    k!("How fast the dock moves"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "speed",
-                        options: &[("calm", k!("Calm")), ("normal", k!("Normal")), ("quick", k!("Quick"))],
-                        get: |c| match c.taskbar.speed {
-                            BarSpeed::Calm => "calm",
-                            BarSpeed::Normal => "normal",
-                            BarSpeed::Quick => "quick",
-                        },
-                    },
-                ),
-                row(k!("Size"), k!("How thick the dock is"), slider("taskbar", "height", 32.0, 72.0, 2.0, "", |c| c.taskbar.height_dip())),
-                row(k!("Icon size"), k!("How large the app icons are"), slider("taskbar", "icons", 100.0, 150.0, 10.0, "%", |c| c.taskbar.icons.clamp(100.0, 150.0))),
-                row(k!("Gap from edge"), k!("Space between an island dock and the screen edge"), slider("taskbar", "gap", 0.0, 24.0, 1.0, "", |c| c.taskbar.gap.clamp(0.0, 24.0))),
+                }),
+                row(k!("Windows taskbar settings"), k!("Alignment, auto-hide and system tray"),
+                    Control::NativeSettings("ms-settings:taskbar")).apart(),
+                row(k!("Windows colour settings"), k!("System background, transparency and accent colour"),
+                    Control::NativeSettings("ms-settings:colors")),
             ],
         },
         Page {
@@ -619,7 +481,7 @@ mod tests {
             .collect();
         assert_eq!(
             keys,
-            ["enabled", "shape", "width", "edge", "autohide", "hide", "under", "monitors", "apps", "tray", "badges", "start_logo", "start", "search", "mic", "network", "net_speed", "sound", "language", "battery", "quick", "clock", "desktop", "desktop_line", "zoom", "speed", "height", "icons", "gap"]
+            ["enabled", "native_behavior", "native_width", "native_opacity", "monitors"]
         );
     }
 
@@ -654,9 +516,9 @@ mod tests {
 
     #[test]
     fn rows_are_grouped_into_cards() {
-        assert_eq!(cards_of("General"), [0..3, 3..8, 8..11, 11..12]);
+        assert_eq!(cards_of("General"), [0..3, 3..9, 9..12, 12..13]);
         // The theme cards stand alone; sizes and corners each have their own card.
-        assert_eq!(cards_of("Appearance"), [0..1, 1..6, 6..10, 10..13]);
+        assert_eq!(cards_of("Appearance"), [0..1, 1..9, 9..13, 13..16]);
         let behaviour = cards_of("Behaviour");
         assert_eq!((behaviour.len(), behaviour[0].clone()), (1, 0..3));
         assert_eq!(cards_of("Data & about"), [0..1, 1..2]);

@@ -65,6 +65,58 @@ impl RectF {
     }
 }
 
+/// Shared spacing for content panels. Geometry only: never paints a surface.
+pub const CONTENT_GAP: f32 = 8.0;
+
+/// Split the usable area into a sidebar and a flexible detail pane. Clamp
+/// both panes to the available room, including on a small/scaled screen.
+pub fn split_columns(area: RectF, gap: f32, preferred_left: f32, minimum_right: f32) -> (RectF, RectF) {
+    let w = area.w.max(0.0);
+    let gap = gap.max(0.0).min(w);
+    let room = w - gap;
+    let left_w = preferred_left.max(0.0).min((room - minimum_right.max(0.0)).max(0.0));
+    let left = RectF { w: left_w, ..area };
+    let right = RectF { x: area.x + left_w + gap, w: room - left_w, ..area };
+    (left, right)
+}
+
+/// A grid with consistent gutters, calculated directly (no allocations).
+/// All tiles stay within the rect; the last row/column ends at its edge.
+pub fn grid_cell(area: RectF, cols: usize, rows: usize, index: usize, gap: f32) -> RectF {
+    let cols = cols.max(1);
+    let rows = rows.max(1);
+    let gx = gap.max(0.0).min(area.w.max(0.0) / cols as f32);
+    let gy = gap.max(0.0).min(area.h.max(0.0) / rows as f32);
+    let w = (area.w.max(0.0) - (cols - 1) as f32 * gx) / cols as f32;
+    let h = (area.h.max(0.0) - (rows - 1) as f32 * gy) / rows as f32;
+    let index = index.min(cols.saturating_mul(rows).saturating_sub(1));
+    RectF { x: area.x + (index % cols) as f32 * (w + gx),
+        y: area.y + (index / cols) as f32 * (h + gy), w, h }
+}
+
+#[cfg(test)]
+mod panel_layout_tests {
+    use super::*;
+    #[test]
+    fn adaptive_columns_and_grids_stay_inside() {
+        for w in [0.0, 20.0, 320.0, 480.0, 640.0, 900.0] {
+            for h in [0.0, 10.0, 120.0, 180.0, 360.0] {
+                let a = RectF { x: 12.0, y: 34.0, w, h };
+                let (l,r) = split_columns(a, CONTENT_GAP, w*0.4, 180.0);
+                assert!(l.w>=0.0 && r.w>=0.0 && l.x+l.w<=r.x+0.001);
+                assert!((r.x+r.w-a.x-w).abs()<0.01);
+                for (cols,rows) in [(2,3),(3,2),(5,1)] {
+                    for i in 0..cols*rows {
+                        let c=grid_cell(a,cols,rows,i,CONTENT_GAP);
+                        assert!(c.w>=0.0 && c.h>=0.0 && c.x>=a.x && c.y>=a.y);
+                        assert!(c.x+c.w<=a.x+a.w+0.01 && c.y+c.h<=a.y+a.h+0.01);
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Which size the island is showing.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum SizeClass {

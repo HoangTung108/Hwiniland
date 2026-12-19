@@ -190,9 +190,11 @@ impl ToolsPanel {
         let trouble = self.trouble.as_deref();
         match &self.work {
             Work::Empty => {
-                p.icon(GLYPH_FILES, RectF { h: 30.0, ..inner }, 20.0, theme.subtext);
+                let body = (inner.h - BUTTON_H - GAP).max(0.0);
+                let offset = ((body - 52.0) / 2.0).max(0.0);
+                p.icon(GLYPH_FILES, RectF { y: inner.y + offset, h: 30.0, ..inner }, 20.0, theme.subtext);
                 let mid = TextStyle { align: Align::Center, ..soft };
-                p.text(trouble.unwrap_or(tr("Drop pictures, videos or documents here")), line(34.0), &mid);
+                p.text(trouble.unwrap_or(tr("Drop pictures, videos or documents here")), line(offset + 34.0), &mid);
                 let label = tr("Choose files");
                 let w = fit(p, label, 124.0).min(foot.w);
                 button(p, RectF { x: foot.x + (foot.w - w) / 2.0, w, ..foot }, None, label, ToolAction::Choose, hits);
@@ -208,15 +210,18 @@ impl ToolsPanel {
                     _ => tr("Make it…"),
                 };
                 p.text(trouble.unwrap_or(hint), line(20.0), &soft);
-                let (mut x, mut y) = (inner.x, inner.y + 46.0);
-                let offers = convert::offers(*kind, files, self.engine).into_iter().map(|to| (to.label(), ToolAction::Convert(to)));
-                for (label, action) in offers.chain(missing.then_some((tr("Get LibreOffice"), ToolAction::GetLibre))) {
-                    let w = p.text_width(label, &name).ceil() + 2.0 * CHIP_PAD;
-                    if x + w > inner.x + inner.w {
-                        (x, y) = (inner.x, y + CHIP_H + 6.0);
-                    }
-                    button(p, RectF { x, y, w, h: CHIP_H }, None, label, action, hits);
-                    x += w + 6.0;
+                let offers = convert::offers(*kind, files, self.engine);
+                let count = offers.len() + missing as usize;
+                let cols = ((inner.w + GAP) / 94.0).floor().max(1.0) as usize;
+                let cols = cols.min(count.max(1));
+                let rows = count.max(1).div_ceil(cols);
+                let room = (inner.h - 44.0).max(0.0);
+                let height = (rows as f32 * CHIP_H + (rows - 1) as f32 * GAP).min(room);
+                let grid = RectF { y: inner.y + 44.0, h: height, ..inner };
+                for (i, (label, action)) in offers.into_iter().map(|to| (to.label(), ToolAction::Convert(to)))
+                    .chain(missing.then_some((tr("Get LibreOffice"), ToolAction::GetLibre))).enumerate() {
+                    let cell = crate::layout::grid_cell(grid, cols, rows, i, GAP);
+                    if cell.w > 1.0 && cell.h > 1.0 { button(p, cell, None, label, action, hits); }
                 }
             }
             Work::Running { to, part, kind, files, .. } => {

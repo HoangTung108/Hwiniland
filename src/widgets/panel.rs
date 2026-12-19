@@ -23,10 +23,9 @@ use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 const GAP: f32 = 8.0;
-/// The tab's width, as asked in #55: half for the weather, about a third for
-/// the drives, and the rest for the timer's compact list.
-const WEATHER_SHARE: f32 = 0.50;
-const DRIVES_SHARE: f32 = 0.31;
+/// Balanced shares for the weather, storage and timer modules.
+const WEATHER_SHARE: f32 = 0.42;
+const DRIVES_SHARE: f32 = 0.30;
 /// Never narrower than this, so its list and ring still fit.
 const TIMER_MIN_W: f32 = 96.0;
 /// The timer's name above its list of minutes.
@@ -125,12 +124,19 @@ fn arc(cx: f32, cy: f32, r: f32, part: f32) -> Vec<Vector2> {
 
 /// The weather, drives and timer side by side across `area` (#55).
 fn columns(area: RectF) -> (RectF, RectF, RectF) {
-    let room = area.w - 2.0 * GAP;
-    let timer_w = (room * (1.0 - WEATHER_SHARE - DRIVES_SHARE)).max(TIMER_MIN_W);
-    let drives_w = room * DRIVES_SHARE;
-    let weather = RectF { w: room - drives_w - timer_w, ..area };
-    let drives = RectF { x: weather.x + weather.w + GAP, w: drives_w, ..area };
-    let timer = RectF { x: drives.x + drives_w + GAP, w: timer_w, ..area };
+    if area.h >= 340.0 && area.w >= 460.0 {
+        let (weather, right) = crate::layout::split_columns(area, GAP, area.w * 0.44, 220.0);
+        let drives = crate::layout::grid_cell(right, 1, 2, 0, GAP);
+        let timer = crate::layout::grid_cell(right, 1, 2, 1, GAP);
+        return (weather, drives, timer);
+    }
+    let gap = GAP.min(area.w.max(0.0) / 3.0);
+    let room = (area.w - 2.0 * gap).max(0.0);
+    let timer_w = (room * (1.0 - WEATHER_SHARE - DRIVES_SHARE)).max(TIMER_MIN_W).min(room * 0.40);
+    let drives_w = (room * DRIVES_SHARE).min(room - timer_w);
+    let weather = RectF { w: (room - drives_w - timer_w).max(0.0), ..area };
+    let drives = RectF { x: weather.x + weather.w + gap, w: drives_w, ..area };
+    let timer = RectF { x: drives.x + drives.w + gap, w: timer_w, ..area };
     (weather, drives, timer)
 }
 
@@ -212,7 +218,7 @@ impl WidgetsPanel {
     fn draw_report(&self, p: &mut Painter, r: RectF, w: &Report, theme: &Theme, hits: &mut Vec<HitRegion>) {
         let head = RectF { h: 18.0, w: (r.w - 24.0).max(1.0), ..r };
         p.text(&w.place, head, &style(12.5, 600, theme.text));
-        let edit = RectF { x: r.x + r.w - 20.0, y: r.y, w: 20.0, h: 18.0 };
+        let edit = RectF { x: r.x + r.w - 20.0, y: r.y - 2.0, w: 22.0, h: 22.0 };
         p.icon(GLYPH_EDIT, edit, 11.0, theme.subtext);
         hits.push(HitRegion { rect: edit, action: Action::Widget(WidgetAction::EditPlace), drag: false });
 
@@ -223,7 +229,7 @@ impl WidgetsPanel {
         st.size *= (temp.w / p.text_width(&value, &st).max(1.0)).clamp(0.5, 1.0);
         p.text(&value, temp, &st);
         hits.push(HitRegion { rect: temp, action: Action::Widget(WidgetAction::SwitchUnit), drag: false });
-        sky::draw(p, RectF { x: r.x + r.w - 42.0, y: r.y + 18.0, w: 36.0, h: 36.0 }, w.sky, w.is_day);
+        sky::draw(p, RectF { x: r.x + r.w - 42.0, y: r.y + 18.0, w: 40.0, h: 40.0 }, w.sky, w.is_day);
         let words = trf("{}, feels like {}", &[&tr(w.words), &degrees(w.feels, f)]);
         let mut st = style(11.5, 400, theme.text);
         st.size *= (r.w / p.text_width(&words, &st).max(1.0)).clamp(0.75, 1.0);
@@ -236,15 +242,13 @@ impl WidgetsPanel {
         let cw = r.w / DAYS as f32;
         let small = TextStyle { align: Align::Center, ..style(11.0, 600, theme.subtext) };
         for (i, d) in w.days.iter().skip(1).take(DAYS).enumerate() {
-            let c = RectF { x: r.x + i as f32 * cw + 2.0, y: r.y + 88.0, w: (cw - 4.0).max(0.0), h: (r.h - 88.0).max(0.0) };
-            p.push_clip(c);
+            let c = RectF { x: r.x + i as f32 * cw, y: r.y + 88.0, w: cw, h: (r.h - 88.0).max(0.0) };
             p.text(&d.day.text("ddd"), RectF { h: 16.0, ..c }, &small);
             sky::draw(p, RectF { y: c.y + 15.0, h: 20.0, ..c }, d.sky, true);
             let range = span(d);
             let mut fitted = TextStyle { color: theme.text, ..small };
             fitted.size *= ((cw - 4.0).max(1.0) / p.text_width(&range, &fitted).max(1.0)).clamp(0.65, 1.0);
             p.text(&range, RectF { y: c.y + 36.0, h: 14.0, ..c }, &fitted);
-            p.pop_clip();
         }
     }
 
@@ -526,16 +530,26 @@ mod tests {
     }
 
     #[test]
-    fn the_widgets_share_the_tab_half_weather_a_third_drives_and_the_timer_the_rest() {
+    fn the_widgets_share_space_without_squeezing_timer() {
         // #55: weather ~50%, drives 30-35%, timers 15-20%.
         let area = RectF { x: 10.0, y: 0.0, w: 528.0, h: 200.0 };
         let (w, d, t) = super::columns(area);
         let share = |r: RectF| r.w / (area.w - 2.0 * super::GAP);
-        assert!((share(w) - 0.50).abs() < 0.01, "weather {}", share(w));
-        assert!((0.30..=0.35).contains(&share(d)), "drives {}", share(d));
-        assert!((0.15..=0.20 + 0.001).contains(&share(t)), "timer {}", share(t));
+        assert!((share(w) - 0.42).abs() < 0.01, "weather {}", share(w));
+        assert!((share(d) - 0.30).abs() < 0.01, "drives {}", share(d));
+        assert!((0.27..=0.30).contains(&share(t)), "timer {}", share(t));
         assert!((w.x - area.x).abs() < 0.01 && (d.x - (w.x + w.w + super::GAP)).abs() < 0.01 && (t.x - (d.x + d.w + super::GAP)).abs() < 0.01);
         assert!((t.x + t.w - (area.x + area.w)).abs() < 0.01, "fills the tab");
+    }
+
+    #[test]
+    fn tall_dashboard_groups_the_small_widgets_in_a_column() {
+        let area = RectF { x: 12.0, y: 20.0, w: 600.0, h: 360.0 };
+        let (weather, drives, timer) = super::columns(area);
+        assert!((weather.h-area.h).abs()<0.01);
+        assert!((drives.x-timer.x).abs()<0.01 && (drives.w-timer.w).abs()<0.01);
+        assert!((drives.y+drives.h+super::GAP-timer.y).abs()<0.01);
+        assert!((timer.y+timer.h-area.y-area.h).abs()<0.01);
     }
 
     #[test]

@@ -291,6 +291,7 @@ impl Panel for NotifPanel {
         crate::ui::scroll::report(list, self.scroll, list_height(&groups), false, WHEEL_STEP);
         let now = now_unix_ms();
         let theme = p.theme.clone();
+        let first_hit = hits.len();
         p.push_clip(list);
         let mut y = list.y - self.scroll;
         for (app, items) in &groups {
@@ -308,9 +309,13 @@ impl Panel for NotifPanel {
             }
         }
         p.pop_clip();
-        // Rows scrolled out of view must not take clicks.
-        hits.retain(|h| !matches!(h.action, Action::Notif(NotifAction::Open(_) | NotifAction::Dismiss(_) | NotifAction::Mute(_)))
-            || (h.rect.y + h.rect.h > list.y && h.rect.y < list.y + list.h));
+        // Clip hit rectangles to the same list geometry as the renderer.
+        let mut i = first_hit;
+        while i < hits.len() {
+            if let Some(r) = hits[i].rect.intersection(list) {
+                hits[i].rect = r; i += 1;
+            } else { hits.remove(i); }
+        }
     }
 
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
