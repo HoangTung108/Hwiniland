@@ -1171,7 +1171,7 @@ impl Panel for ControlsPanel {
             card(p, back);
             p.icon('\u{E72B}', back, 14.0, fg);
             hits.push(HitRegion { rect: back, action: Action::Ctl(CtlAction::TrayPage), drag: false });
-            p.text(tr("Tray icons"), RectF { x: area.x + 36.0, w: (area.w - 72.0).max(1.0), h: 26.0, ..area }, &st);
+            p.icon('\u{E7C3}', RectF { x: area.x + 36.0, w: (area.w - 72.0).max(1.0), h: 26.0, ..area }, 17.0, fg);
             if self.tray_more {
                 let next = RectF { x: area.x + area.w - 32.0, ..back };
             card(p, next);
@@ -1190,8 +1190,7 @@ impl Panel for ControlsPanel {
                     ('\u{E8A7}', CtlAction::TrayWindow),
                 ];
                 let n = if item.exe.is_empty() { 3 } else { 4 };
-                let start = area.x + area.w - cell * n as f32;
-                p.text(&item.tip, RectF { x: area.x + 5.0, y, w: (start - area.x - 10.0).max(1.0), h: footer }, &st);
+                let start = area.x + (area.w - cell * n as f32) / 2.0;
                 for (i, (glyph, action)) in actions.into_iter().take(n).enumerate() {
                     let r = RectF { x: start + i as f32 * cell, y, w: cell, h: footer }.inset(2.0);
                     card(p, r);
@@ -1258,7 +1257,6 @@ impl Panel for ControlsPanel {
         self.draw_footer(p, RectF { y: area.y + area.h - FOOT_H, h: FOOT_H, ..RectF { w: left_w, ..area } }, &st, hits);
         let footer = RectF { y: right.y + right.h - FOOT_H, h: FOOT_H, ..right };
         self.draw_tiles(p, RectF { h: (right.h - FOOT_H - GAP).max(1.0), ..right }, &st, hits);
-        let style = TextStyle { size: 11.0, color: p.theme.text, ..TextStyle::default() };
         let tray = crate::layout::grid_cell(footer, 2, 1, 0, GAP);
         let net = crate::layout::grid_cell(footer, 2, 1, 1, GAP);
         let fg = p.theme.text;
@@ -1266,20 +1264,13 @@ impl Panel for ControlsPanel {
             p.round_rect(r, TILE_RADIUS, fade(fg, 0x16));
             p.round_rect_stroke(r, TILE_RADIUS, 1.0, fade(fg, 0x24));
         }
-        p.icon('\u{E70E}', RectF { w: 24.0, ..tray }, 14.0, fg);
-        p.text(tr("Tray icons"), RectF { x: tray.x + 24.0, w: (tray.w - 26.0).max(1.0), ..tray }, &style);
-        let label = match crate::taskbar::island_network() {
-            crate::taskbar::bar::Net::Wired => tr("Wired"),
-            crate::taskbar::bar::Net::Wifi(_) => tr("Wi-Fi"),
-            _ => tr("Network and internet"),
-        };
+        p.icon('\u{E70E}', tray, 18.0, fg);
         let glyph = match crate::taskbar::island_network() {
             crate::taskbar::bar::Net::Wired => '\u{E839}',
             crate::taskbar::bar::Net::Wifi(_) => '\u{E701}',
             _ => '\u{E774}',
         };
-        p.icon(glyph, RectF { w: 24.0, ..net }, 14.0, fg);
-        p.text(label, RectF { x: net.x + 24.0, w: (net.w - 26.0).max(1.0), ..net }, &style);
+        p.icon(glyph, net, 18.0, fg);
         hits.push(HitRegion { rect: tray, action: Action::Ctl(CtlAction::TrayPage), drag: false });
         hits.push(HitRegion { rect: net, action: Action::Ctl(CtlAction::NetworkSettings), drag: false });
     }

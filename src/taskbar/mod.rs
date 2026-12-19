@@ -418,6 +418,10 @@ pub fn sync(cfg: &Config, dev: &RenderDevice, tx: &EventSender) {
         bar.edge = BarEdge::Bottom;
         bar.width = BarWidth::Fit;
         bar.autohide = true;
+        bar.speed = crate::config::BarSpeed::Normal;
+        bar.zoom = false;
+        bar.gap = 8.0;
+        bar.height = 54.0;
         bar.under = true;
         bar.hide = if bar.native_behavior == NativeTaskbarBehavior::Overlay { BarHide::Always } else { BarHide::Maximized };
         bar.start = false;
@@ -809,7 +813,7 @@ impl Host {
             hover: self.hover.filter(|(h, _)| *h == hwnd.0 as isize).map(|(_, p)| p),
             search: self.cfg.search,
             mic: self.mic_button(),
-            lang: self.lang.clone(),
+            lang: if self.mode == Mode::Floating { None } else { self.lang.clone() },
             start_logo: self.cfg.start_logo,
             start: self.cfg.start,
             battery: None,

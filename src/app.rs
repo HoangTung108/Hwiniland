@@ -597,7 +597,10 @@ fn draw_activity_progress(p: &mut Painter, area: RectF, value: f32, color: crate
 
 fn draw_mini_music_progress(p: &mut Painter, area: RectF, value: f32, playing: bool) {
     if area.w > 0.0 && area.h >= 24.0 {
-        p.music_progress(RectF { y: area.y + area.h - MINI_WAVE_H, h: MINI_WAVE_H, ..area }, value, playing);
+        let wave = RectF { x: area.x + 2.0, y: area.y + area.h - MINI_WAVE_H - 2.0, w: (area.w - 4.0).max(0.0), h: MINI_WAVE_H - 2.0 };
+        p.push_clip(area);
+        p.music_progress(wave, value, playing);
+        p.pop_clip();
     }
 }
 
@@ -1456,9 +1459,9 @@ impl App {
                         marquee.progress = progress;
                         marquee.playing = l.playing;
                         // The partial repaint must stay inside the glass, too.
-                        let mut title_area = live_title_area(RectF { y: full.y + 2.0, h: (full.h - 7.0).max(0.0), ..full });
+                        let mut title_area = live_title_area(RectF { y: full.y + 2.0, h: (full.h - 10.0).max(0.0), ..full });
                         if let Some(v) = progress {
-                            title_area.w = (full.x + full.w - radius.max(12.0) - title_area.x).max(0.0);
+                            title_area.w = (full.x + full.w - radius.max(16.0) - title_area.x).max(0.0);
                             draw_mini_music_progress(p, title_area, v, l.playing);
                         } else {
                             p.aurora_bars(RectF { x: full.x + full.w - LIVE_PAD - 4.0 - LIVE_BARS_W, y: full.y + (full.h - LIVE_BARS_H) / 2.0, w: LIVE_BARS_W, h: LIVE_BARS_H }, l.playing);

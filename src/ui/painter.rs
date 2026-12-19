@@ -651,7 +651,7 @@ impl Painter<'_> {
         let (level, history) = if playing { rhythm_level(now) } else { (0.0, [0.0; 16]) };
         let n = ((r.w / 4.0).floor() as usize).clamp(1, 12);
         let step = r.w / n as f32;
-        let width = (step * 0.48).min(3.0);
+        let width = (step * 0.48).min(3.0).min(r.h);
         let phase = (now % 1600) as f32 / 1600.0 * std::f32::consts::TAU;
         for i in 0..n {
             let t = i as f32 / (n.saturating_sub(1).max(1)) as f32;
@@ -679,7 +679,7 @@ impl Painter<'_> {
         let (level, history) = if playing { rhythm_level(now) } else { (0.0, [0.0; 16]) };
         let n = ((r.w / 6.0).floor() as usize).clamp(1, 48);
         let step = r.w / n as f32;
-        let width = (step * 0.72).min(6.0);
+        let width = (step * 0.72).min(6.0).min(r.h);
         let phase = if playing { (now % 1600) as f32 / 1600.0 * std::f32::consts::TAU } else { 0.0 };
         for i in 0..n {
             let t = (i as f32 + 0.5) / n as f32;
