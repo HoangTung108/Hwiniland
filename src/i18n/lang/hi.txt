@@ -446,7 +446,6 @@ Tomorrow	कल
 Tools	टूल्स
 Touchpad	टचपैड
 Town or city	कस्बा या शहर
-Tray icons	ट्रे आइकन
 Troubleshoot	समस्या निवारण
 Try another word, or another tab	कोई दूसरा शब्द या दूसरा टैब आज़माएँ
 Turn auto-hide off	स्वतः छिपाना बंद करें
@@ -577,17 +576,17 @@ RGB — Green	RGB — Green
 RGB — Red	RGB — Red
 Select Custom RGB to apply these sliders	Select Custom RGB to apply these sliders
 To do	To do
-Accent opacity	Accent opacity
-Accent width	Accent width
-Adds a rounded accent. Windows handles all buttons and menus.	Adds a rounded accent. Windows handles all buttons and menus.
 Alignment, auto-hide and system tray	Alignment, auto-hide and system tray
-Native taskbar styling	Native taskbar styling
 System background, transparency and accent colour	System background, transparency and accent colour
 Windows colour settings	Windows colour settings
 Windows taskbar and appearance	Windows taskbar and appearance
 Windows taskbar settings	Windows taskbar settings
-Always Overlay	Always Overlay
-Follow Windows	Follow Windows
-Smart Hide	Smart Hide
-Smart hides for maximized and snapped apps; reveal at the screen edge.	Smart hides for maximized and snapped apps; reveal at the screen edge.
-Taskbar behaviour	Taskbar behaviour
+Floating Dock	फ़्लोटिंग डॉक
+Dock position	डॉक की स्थिति
+Bottom	नीचे
+Top	ऊपर
+Left	बाएँ
+Right	दाएँ
+Dock size	डॉक का आकार
+Icon size	आइकन का आकार
+Edge gap	किनारे से दूरी

@@ -6,22 +6,18 @@
 7 days
 A note before events
 About this PC
-Accent opacity
-Accent width
 Accessibility
 Activation
 Add
 Add a reminder, e.g. Meeting 15:30
 Add a task, e.g. Pay rent friday
 Add a time, like 6pm or tomorrow
-Adds a rounded accent. Windows handles all buttons and menus.
 Airplane mode
 Alignment, auto-hide and system tray
 All
 All day
 Allow it in Windows Settings › Privacy & security › Notifications
 Alt+Space
-Always Overlay
 App
 Appearance
 Apps listed in the Task Manager tab
@@ -38,6 +34,7 @@ Bluetooth and devices
 Bluetooth devices
 Bluetooth devices disconnecting
 Bluetooth is off
+Bottom
 Brightness
 Brightness can't be changed on this screen
 Built-in screen
@@ -102,6 +99,8 @@ Delete settings and history too
 Disconnect
 Disconnected
 Display
+Dock position
+Dock size
 Done
 Drive {}
 Drives
@@ -109,6 +108,7 @@ Drizzle
 Drop pictures, videos or documents here
 Duplicate
 Dynamic Island and dock
+Edge gap
 Empty pill
 End
 End task
@@ -123,13 +123,13 @@ Files
 Find an app
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).
 Floating
+Floating Dock
 Floating shape only
 Fog
 Folder
 Folder with 1 item
 Folder with 10,000 items or more
 Folder with {} items
-Follow Windows
 Follow mouse
 Fonts
 For the weather in the Widgets tab
@@ -164,6 +164,7 @@ Hwiniland is still in use: {}
 Hwiniland is still running and couldn't be closed: {}
 Hwiniland isn't in that folder any more
 Hwiniland requires Windows 10 version 2004 or later.
+Icon size
 Images
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes
 In progress
@@ -193,6 +194,7 @@ Language
 Language and region
 Last: {}
 Last: {} · {}
+Left
 LibreOffice couldn't convert that file
 LibreOffice isn't there any more
 LibreOffice took too long
@@ -240,7 +242,6 @@ Muted
 Muted apps
 NET
 Narrator
-Native taskbar styling
 Nearby sharing
 Needs Office or LibreOffice (free)
 Needs a password: opening Windows' Wi-Fi list
@@ -366,6 +367,7 @@ Remove Hwiniland from this PC?
 Removing. Windows may ask for your permission…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
 Restart
+Right
 Rose
 Same as Windows
 Saved as {}
@@ -396,8 +398,6 @@ Show tray icon
 Showers
 Shrink to a thin line so it never covers tabs
 Sign-in options
-Smart Hide
-Smart hides for maximized and snapped apps; reveal at the screen edge.
 Snow
 Solid when closed
 Some files are still in use: {}
@@ -423,7 +423,6 @@ Task Manager
 Task Manager order
 Task Manager rows
 Taskbar
-Taskbar behaviour
 Taskbar settings
 Tasks
 Temperature
@@ -475,9 +474,9 @@ Today {} to {}
 Todo
 Tomorrow
 Tools
+Top
 Touchpad
 Town or city
-Tray icons
 Troubleshoot
 Try another word, or another tab
 Turn auto-hide off

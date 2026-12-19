@@ -446,7 +446,6 @@ Tomorrow	Ngày mai
 Tools	Công cụ
 Touchpad	Bàn di chuột
 Town or city	Thị trấn hoặc thành phố
-Tray icons	Biểu tượng khay hệ thống
 Troubleshoot	Khắc phục sự cố
 Try another word, or another tab	Thử từ khác, hoặc tab khác
 Turn auto-hide off	Tắt tự động ẩn
@@ -577,17 +576,17 @@ RGB — Green	RGB — Xanh lá
 RGB — Red	RGB — Đỏ
 Select Custom RGB to apply these sliders	Chọn RGB tùy chỉnh để áp dụng thanh màu
 To do	Chưa làm
-Accent opacity	Độ đậm viền nhấn
-Accent width	Chiều dài viền nhấn
-Adds a rounded accent. Windows handles all buttons and menus.	Thêm viền nhấn bo tròn. Windows xử lý tất cả nút và menu.
 Alignment, auto-hide and system tray	Căn lề, tự ẩn và khay hệ thống
-Native taskbar styling	Trang trí thanh tác vụ gốc
 System background, transparency and accent colour	Màu nền hệ thống, độ trong suốt, màu nhấn
 Windows colour settings	Cài đặt màu Windows
 Windows taskbar and appearance	Thanh tác vụ Windows và giao diện
 Windows taskbar settings	Cài đặt thanh tác vụ Windows
-Always Overlay	Luôn tự ẩn
-Follow Windows	Theo Windows
-Smart Hide	Ẩn thông minh
-Smart hides for maximized and snapped apps; reveal at the screen edge.	Tự ẩn khi ứng dụng tối đa hóa hoặc chia màn hình; hiện khi chạm mép.
-Taskbar behaviour	Cơ chế ẩn hiện
+Floating Dock	Dock nổi
+Dock position	Vị trí Dock
+Bottom	Dưới
+Top	Trên
+Left	Trái
+Right	Phải
+Dock size	Kích thước Dock
+Icon size	Kích thước biểu tượng
+Edge gap	Khoảng cách mép

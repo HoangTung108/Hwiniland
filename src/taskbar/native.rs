@@ -116,9 +116,7 @@ impl Decoration {
             let c = theme.tint;
             // Explorer paints the icons underneath this transparent window.
             // Stronger edge colour keeps their centres readable.
-            p.round_rect(body, radius, Rgba(c.0, c.1, c.2, c.3 / 2));
-            p.round_rect_stroke(body.inset(1.0), (radius - 1.0).max(0.0), 2.0, c);
-            super::bar::dock_finish(p, body, radius, 1.0 / scale, crate::render::island::island_rim(c));
+            p.round_rect_stroke(body.inset(1.0), (radius - 1.0).max(0.0), 1.0, c);
         })?;
         unsafe {
             SetLayeredWindowAttributes(self.hwnd, COLORREF(0), alpha, LWA_ALPHA)?;
@@ -237,120 +235,16 @@ impl Style {
 
     fn refresh_layout(&mut self, force: bool) {
         if !self.enabled { return; }
-        let Some((dev, theme, tx)) = &self.render else { return };
-        // Fullscreen visibility is controlled by Explorer auto-hide. Keep
-        // the shape applied during the slide so side clusters never flash.
-        let blocked = self.paused || self.opacity <= 0.0;
-        let alpha = (self.opacity.clamp(0.0,100.0)*2.55).round() as u8;
+        let Some(_) = &self.render else { return };
+        // Only hide the shell surface while a working floating dock exists.
+        // Explorer remains alive; the watchdog restores its region on exit.
         for (shell, decoration) in &mut self.bars {
-            let mut hidden = false;
-            let mut sliding = false;
-            let b = if blocked { None } else { unsafe {
-                let mut r = RECT::default();
-                let mut m = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
-                if !IsWindowVisible(*shell).as_bool() || GetWindowRect(*shell,&mut r).is_err() ||
-                    !GetMonitorInfoW(MonitorFromWindow(*shell,MONITOR_DEFAULTTONEAREST),&mut m).as_bool() {
-                    None
-                } else {
-                    if self.watchdog.is_some() && super::floating_here(m.rcMonitor.left, m.rcMonitor.top) {
-                        if let Some(d) = decoration { d.hide(); }
-                        if region::suppress(*shell, r).is_none() { region::restore(*shell); }
-                        continue;
-                    }
-                    hidden = r.top >= m.rcMonitor.bottom - 2;
-                    sliding = !hidden && r.bottom > m.rcMonitor.bottom;
-                    // Explorer can lower its bar behind a fullscreen player
-                    // without moving it. Do not leave our topmost glass over
-                    // the video. The real bar wins hit testing on edge reveal.
-                    if !hidden && !sliding {
-                        let screen = m.rcMonitor;
-                        let front = GetForegroundWindow();
-                        let mut bounds = RECT::default();
-                        if front != *shell && GetWindowRect(front, &mut bounds).is_ok()
-                            && bounds.left <= screen.left + 1 && bounds.top <= screen.top + 1
-                            && bounds.right >= screen.right - 1 && bounds.bottom >= screen.bottom - 1
-                        {
-                            let center = POINT { x: r.left + (r.right - r.left) / 2, y: r.top + (r.bottom - r.top) / 2 };
-                            let hit = WindowFromPoint(center);
-                            hidden = !hit.is_invalid() && GetAncestor(hit, GA_ROOT) == front;
-                        }
-                    }
-                    rail(r,m.rcMonitor,GetDpiForWindow(*shell),self.width).map(|b| (b, r))
-                }
-            }};
-            match b {
-                Some((mut b, bar)) => {
-                    let id = shell.0 as isize;
-                    let dpi = unsafe { GetDpiForWindow(*shell) };
-                    // A vertical slide does not change the window-local clip.
-                    // Recheck Explorer's buttons and region at both endpoints.
-                    if sliding && !force && b.w > b.h && self.watchdog.is_some()
-                        && let Some(d) = decoration
-                        && let Some((old, _, _, old_dpi)) = d.last
-                        && old_dpi == dpi && old.h == b.h
-                        && old.x >= bar.left && old.x + old.w <= bar.right
-                        && old.x + old.w / 2 == bar.left + (bar.right - bar.left) / 2
-                    {
-                        if let Err(e) = d.show(Bounds { y: b.y, ..old }, theme, alpha, dpi, dev) {
-                            d.hide();
-                            d.last = None;
-                            crate::log::debug(&format!("dock slide: {e}"));
-                        }
-                        continue;
-                    }
-                    let mut clip = false;
-                    if b.w > b.h {
-                        let stale = force || self.spans.get(&id).is_none_or(|(at, _)| at.elapsed().as_secs() >= 2);
-                        if !hidden && stale && self.pending.insert(id) {
-                            let sender = tx.clone();
-                            if std::thread::Builder::new().name("dock-bounds".into()).spawn(move || {
-                                sender.send(AppEvent::NativeButtons(id, button_groups(id).unwrap_or_default()));
-                            }).is_err() { self.pending.remove(&id); }
-                        }
-                        let groups = self.spans.get(&id).map_or(&[][..], |(_, groups)| groups.as_slice());
-                        // Use one Explorer position throughout this frame of the slide.
-                        {
-                            let center = bar.left + (bar.right - bar.left) / 2;
-                            let span = groups.iter().copied()
-                                .filter(|&(l, r)| l <= center && r >= center)
-                                .max_by_key(|(l, r)| r - l)
-                                .or_else(|| region::pane_span(*shell, bar));
-                            if let Some((left, right)) = span.filter(|&(l,r)| l >= bar.left && r <= bar.right && l < r) {
-                                let pad = b.h / 3;
-                                let needed = (center - left).max(right - center);
-                                let end = region::tray_limit(*shell, bar);
-                                let max_half = (end - center).min(center - bar.left);
-                                if needed <= max_half && needed > 0 {
-                                    let half = (needed + pad).min(max_half);
-                                    b.w = 2 * half;
-                                    b.x = center - half;
-                                    clip = true;
-                                }
-                            }
-                        }
-                    }
-                    if !clip || self.watchdog.is_none() || region::apply(*shell, bar, b).is_none() {
-                        region::restore(*shell);
-                        if let Some(d) = decoration { d.hide(); d.last = None; }
-                        continue;
-                    }
-                    if hidden {
-                        if let Some(d) = decoration { d.hide(); }
-                        continue;
-                    }
-                    if decoration.is_none() { *decoration = Decoration::new(dev); }
-                    if let Some(d) = decoration {
-                        if let Err(e) = d.show(b, theme, alpha, dpi, dev) {
-                            d.hide();
-                            d.last = None;
-                            crate::log::debug(&format!("dock glass: {e}"));
-                        }
-                    }
-                }
-                None => {
-                    region::restore(*shell);
-                    if let Some(d) = decoration { d.hide(); d.last = None; }
-                }
+            if let Some(d) = decoration { d.hide(); }
+            let mut rect = RECT::default();
+            if self.paused || self.watchdog.is_none() || !super::floating()
+                || unsafe { GetWindowRect(*shell, &mut rect) }.is_err()
+                || region::suppress(*shell, rect).is_none() {
+                region::restore(*shell);
             }
         }
     }

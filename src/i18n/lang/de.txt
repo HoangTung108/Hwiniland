@@ -446,7 +446,6 @@ Tomorrow	Morgen
 Tools	Tools
 Touchpad	Touchpad
 Town or city	Ort oder Stadt
-Tray icons	Tray-Symbole
 Troubleshoot	Problembehandlung
 Try another word, or another tab	Anderes Wort oder anderen Tab versuchen
 Turn auto-hide off	Automatisch ausblenden aus
@@ -577,17 +576,17 @@ RGB — Green	RGB — Green
 RGB — Red	RGB — Red
 Select Custom RGB to apply these sliders	Select Custom RGB to apply these sliders
 To do	To do
-Accent opacity	Accent opacity
-Accent width	Accent width
-Adds a rounded accent. Windows handles all buttons and menus.	Adds a rounded accent. Windows handles all buttons and menus.
 Alignment, auto-hide and system tray	Alignment, auto-hide and system tray
-Native taskbar styling	Native taskbar styling
 System background, transparency and accent colour	System background, transparency and accent colour
 Windows colour settings	Windows colour settings
 Windows taskbar and appearance	Windows taskbar and appearance
 Windows taskbar settings	Windows taskbar settings
-Always Overlay	Always Overlay
-Follow Windows	Follow Windows
-Smart Hide	Smart Hide
-Smart hides for maximized and snapped apps; reveal at the screen edge.	Smart hides for maximized and snapped apps; reveal at the screen edge.
-Taskbar behaviour	Taskbar behaviour
+Floating Dock	Schwebendes Dock
+Dock position	Dock-Position
+Bottom	Unten
+Top	Oben
+Left	Links
+Right	Rechts
+Dock size	Dock-Größe
+Icon size	Symbolgröße
+Edge gap	Randabstand

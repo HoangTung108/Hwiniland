@@ -16,7 +16,7 @@ use windows::Win32::UI::Shell::{
     SHCreateItemFromParsingName, SHELLEXECUTEINFOW, SHGetIDListFromObject, SHGetKnownFolderPath, SIGDN_DESKTOPABSOLUTEPARSING,
     ShellExecuteExW, ShellExecuteW, ShellLink,
 };
-use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, SW_SHOWNORMAL};
+use windows::Win32::UI::WindowsAndMessaging::{AllowSetForegroundWindow, ASFW_ANY, PostMessageW, SW_SHOWNORMAL};
 use windows::core::{HSTRING, Interface, PWSTR, w};
 
 use super::tasks::{PinKeys, TaskWindow};
@@ -341,6 +341,7 @@ pub fn invoke_item(parsing: &str) -> bool {
             nShow: SW_SHOWNORMAL.0,
             ..Default::default()
         };
+        let _ = AllowSetForegroundWindow(ASFW_ANY);
         let ok = ShellExecuteExW(&mut info).is_ok();
         CoTaskMemFree(Some(pidl as *const _));
         ok
@@ -361,6 +362,7 @@ fn open_path(path: &str) -> bool {
     let file = HSTRING::from(path);
     let dir = std::path::Path::new(path).parent().map(|p| HSTRING::from(p.to_string_lossy().as_ref()));
     unsafe {
+        let _ = AllowSetForegroundWindow(ASFW_ANY);
         let result = ShellExecuteW(None, w!("open"), &file, None,
             dir.as_ref().map_or(windows::core::PCWSTR::null(), |d| windows::core::PCWSTR(d.as_ptr())), SW_SHOWNORMAL);
         result.0 as usize > 32

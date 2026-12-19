@@ -446,7 +446,6 @@ Tomorrow	明日
 Tools	ツール
 Touchpad	タッチパッド
 Town or city	市区町村
-Tray icons	トレイアイコン
 Troubleshoot	トラブルシューティング
 Try another word, or another tab	別の言葉か、別のタブで試してください
 Turn auto-hide off	自動的に隠すをオフ
@@ -577,17 +576,17 @@ RGB — Green	RGB — Green
 RGB — Red	RGB — Red
 Select Custom RGB to apply these sliders	Select Custom RGB to apply these sliders
 To do	To do
-Accent opacity	Accent opacity
-Accent width	Accent width
-Adds a rounded accent. Windows handles all buttons and menus.	Adds a rounded accent. Windows handles all buttons and menus.
 Alignment, auto-hide and system tray	Alignment, auto-hide and system tray
-Native taskbar styling	Native taskbar styling
 System background, transparency and accent colour	System background, transparency and accent colour
 Windows colour settings	Windows colour settings
 Windows taskbar and appearance	Windows taskbar and appearance
 Windows taskbar settings	Windows taskbar settings
-Always Overlay	Always Overlay
-Follow Windows	Follow Windows
-Smart Hide	Smart Hide
-Smart hides for maximized and snapped apps; reveal at the screen edge.	Smart hides for maximized and snapped apps; reveal at the screen edge.
-Taskbar behaviour	Taskbar behaviour
+Floating Dock	フローティングDock
+Dock position	Dockの位置
+Bottom	下
+Top	上
+Left	左
+Right	右
+Dock size	Dockのサイズ
+Icon size	アイコンサイズ
+Edge gap	端からの間隔

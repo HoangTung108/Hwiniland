@@ -688,9 +688,9 @@ impl Default for TaskbarCfg {
             width: BarWidth::Fit,
             clock: false,
             wheel_volume: false,
-            height: 60.0,
+            height: 64.0,
             gap: 8.0,
-            icons: 140.0,
+            icons: 150.0,
             pinned: None,
             windows_pins: None,
             tray_order: Vec::new(),
@@ -985,7 +985,7 @@ mod tests {
     fn taskbar_defaults_off_60_all_monitors_not_imported() {
         let t = Config::default().taskbar;
         assert!(!t.enabled && !t.preview);
-        assert_eq!((t.monitors, t.edge, t.height, t.pinned.clone()), (BarMonitors::All, BarEdge::Bottom, 60.0, None));
+        assert_eq!((t.monitors, t.edge, t.height, t.pinned.clone()), (BarMonitors::All, BarEdge::Bottom, 64.0, None));
     }
 
     #[test]

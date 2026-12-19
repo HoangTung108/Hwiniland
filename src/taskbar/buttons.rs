@@ -385,7 +385,7 @@ impl Host {
         let mut out = Vec::with_capacity(groups.len());
         for g in &groups {
             let sources = self.icon_sources(g);
-            let icon = self.icons.get(&self.dev, &g.key, &sources, if self.cfg.zoom { large_px } else { px });
+            let icon = self.icons.get(&self.dev, &g.key, &sources, if self.cfg.zoom { large_px.max(64) } else { px });
             let large = if self.cfg.zoom { icon.clone() } else { None };
             let unread = if self.cfg.badges { self.badges.count(&self.app_ids(g)) } else { 0 };
             out.push(TaskCell {
@@ -552,7 +552,7 @@ impl Host {
         match action {
             TaskClick::Launch => { self.pulse_launch(i, g); self.launch_group(&group); },
             TaskClick::Activate(h) => winwatch::activate(h),
-            TaskClick::Minimize(h) => winwatch::activate(h),
+            TaskClick::Minimize(h) => winwatch::minimize(h),
             TaskClick::Choose => {
                 // More windows than fit as previews are listed instead.
                 if let Some(a) = anchor
@@ -572,8 +572,9 @@ impl Host {
         let _ = std::thread::Builder::new().name("dock-launch".into()).spawn(move || {
             use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED};
             if unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }.is_err() { return; }
-            let opened = relaunch.as_ref().is_some_and(relaunch::open)
-                || entry.as_deref().is_some_and(pins::launch)
+            let opened = entry.as_deref().filter(|_| relaunch.is_none()).is_some_and(pins::launch)
+                || relaunch.as_ref().is_some_and(relaunch::open)
+                || entry.as_deref().filter(|_| relaunch.is_some()).is_some_and(pins::launch)
                 || fallback.as_deref().filter(|p| !p.is_empty() && Some(*p) != entry.as_deref()).is_some_and(pins::launch);
             if !opened { crate::log::debug("taskbar: all launch methods failed"); }
             unsafe { CoUninitialize(); }

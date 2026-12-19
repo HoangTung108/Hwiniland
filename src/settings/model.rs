@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use crate::config::{Backdrop, Rgba, BarMonitors, NativeTaskbarBehavior, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, with_panel};
+use crate::config::{Backdrop, Rgba, BarMonitors, BarEdge, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, with_panel};
 use crate::i18n::Lang;
 use crate::layout::{OPEN_WIDTH_MIN, SLIM_H_MAX, SLIM_H_MIN};
 use crate::panels::PanelId;
@@ -271,20 +271,17 @@ pub fn pages() -> Vec<Page> {
             subtitle: k!("Windows taskbar and appearance"),
             colour: Rgba(0x2F, 0x7F, 0xEA, 0xFF),
             rows: vec![
-                row(k!("Native taskbar styling"), k!("Adds a rounded accent. Windows handles all buttons and menus."),
-                    toggle("taskbar", "enabled", |c| c.taskbar.enabled)),
-                row(k!("Taskbar behaviour"), k!("Smart hides for maximized and snapped apps; reveal at the screen edge."),
-                    Control::Choice {
-                        table: "taskbar", key: "native_behavior",
-                        options: &[("smart", k!("Smart Hide")), ("overlay", k!("Always Overlay")), ("windows", k!("Follow Windows"))],
-                        get: |c| match c.taskbar.native_behavior {
-                            NativeTaskbarBehavior::Smart => "smart",
-                            NativeTaskbarBehavior::Overlay => "overlay",
-                            NativeTaskbarBehavior::Windows => "windows",
-                        },
-                    }),
-                row(k!("Accent width"), "", slider("taskbar", "native_width", 20.0, 70.0, 5.0, "%", |c| c.taskbar.native_width.clamp(20.0, 70.0))),
-                row(k!("Accent opacity"), "", slider("taskbar", "native_opacity", 0.0, 100.0, 5.0, "%", |c| c.taskbar.native_opacity.clamp(0.0, 100.0))),
+                row(k!("Floating Dock"), "", toggle("taskbar", "enabled", |c| c.taskbar.enabled)),
+                row(k!("Dock position"), "", Control::Choice {
+                    table: "taskbar", key: "edge",
+                    options: &[("bottom", k!("Bottom")), ("top", k!("Top")), ("left", k!("Left")), ("right", k!("Right")), ("auto", k!("Auto"))],
+                    get: |c| match c.taskbar.edge {
+                        BarEdge::Bottom => "bottom", BarEdge::Top => "top", BarEdge::Left => "left", BarEdge::Right => "right", BarEdge::Auto => "auto",
+                    },
+                }),
+                row(k!("Dock size"), "", slider("taskbar", "height", 32.0, 72.0, 2.0, "DIP", |c| c.taskbar.height_dip())),
+                row(k!("Icon size"), "", slider("taskbar", "icons", 100.0, 150.0, 5.0, "%", |c| c.taskbar.icon_scale() * 100.0)),
+                row(k!("Edge gap"), "", slider("taskbar", "gap", 0.0, 24.0, 1.0, "DIP", |c| c.taskbar.gap.clamp(0.0, 24.0))),
                 row(k!("Screens"), "", Control::Choice {
                     table: "taskbar", key: "monitors",
                     options: &[("all", k!("Every screen")), ("primary", k!("Main screen"))],
@@ -479,7 +476,7 @@ mod tests {
             .collect();
         assert_eq!(
             keys,
-            ["enabled", "native_behavior", "native_width", "native_opacity", "monitors"]
+            ["enabled", "edge", "height", "icons", "gap", "monitors"]
         );
     }
 

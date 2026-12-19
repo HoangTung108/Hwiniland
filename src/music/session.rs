@@ -72,7 +72,8 @@ struct State {
     manager: Option<Manager>,
     sessions: Vec<Tracked>,
     /// The track the picture is for.
-    art_key: Option<(String, String)>,
+    art_key: Option<(Session, String, String, String)>,
+    art_last_read_ms: Option<u64>,
     art: Option<Arc<Vec<u8>>>,
     /// The last track's picture: a browser gives it a little longer.
     art_before: Option<Arc<Vec<u8>>>,
@@ -197,11 +198,20 @@ fn subscribe(session: &Session, weak: &Weak<Shared>) -> [i64; 3] {
         let w = weak.clone();
         move || refresh(&w)
     };
-    let a = mk();
+    let art_weak = weak.clone();
+    let a = move || {
+        if let Some(shared) = art_weak.upgrade() {
+            if let Ok(mut st) = shared.state.lock() {
+                st.art_last_read_ms = None;
+            }
+        }
+        refresh(&art_weak);
+    };
     let b = mk();
     let c = mk();
     [
         session.MediaPropertiesChanged(&TypedEventHandler::new(move |_, _| {
+            // A metadata event can carry artwork even after the retry window.
             a();
             Ok(())
         })),
@@ -285,6 +295,13 @@ fn refresh(weak: &Weak<Shared>) {
         pick_session(&states, current_id.as_deref()).map(|i| if !states[i].playing && current.is_some() { current.unwrap_or(i) } else { i })
     });
 
+    if pick.is_none() {
+        st.art_key = None;
+        st.art = None;
+        st.art_before = None;
+        st.art_tries = 0;
+        st.art_last_read_ms = None;
+    }
     let snap = pick.and_then(|i| snapshot(&mut st, i));
     if let Ok(mut shown) = shared.shown.lock() {
         *shown = match (&snap, pick) {
@@ -389,18 +406,22 @@ fn snapshot(st: &mut State, i: usize) -> Option<MediaSnapshot> {
     let playing = t.playing;
     let app_id = t.id.clone();
 
-    let key = (title.clone(), artist.clone());
+    let key = (t.session.clone(), title.clone(), artist.clone(), album.clone());
     if st.art_key.as_ref() != Some(&key) {
         st.art_before = st.art.take().or(st.art_before.take());
         st.art_key = Some(key);
         st.art_tries = 0;
+        st.art_last_read_ms = None;
     }
     // Apps often send the title first and the thumbnail a moment later, so
     // it is read again until the last late look.
-    if st.art_tries <= ART_RETRIES {
+    let now = now_ms();
+    let late_read = st.art_last_read_ms.is_none_or(|last| now.saturating_sub(last) >= ART_RETRY_MS);
+    if st.art_tries <= ART_RETRIES || late_read {
+        st.art_last_read_ms = Some(now);
         let settled = st.art_tries == ART_RETRIES && !st.art_pending;
         let read = read_thumbnail(&props).map(Arc::new);
-        st.art = choose_art(read, st.art.take(), st.art_before.as_ref(), settled);
+        st.art = choose_art(read, st.art.take(), st.art_before.as_ref(), settled || st.art_tries > ART_RETRIES);
         if settled {
             st.art_tries += 1;
         }
@@ -428,6 +449,9 @@ fn read_thumbnail(props: &windows::Media::Control::GlobalSystemMediaTransportCon
     }
     let reader = DataReader::CreateDataReader(&stream.GetInputStreamAt(0).ok()?).ok()?;
     let n = reader.LoadAsync(size as u32).ok()?.join().ok()?;
+    if n as u64 != size {
+        return None;
+    }
     let mut buf = vec![0u8; n as usize];
     reader.ReadBytes(&mut buf).ok()?;
     Some(buf)

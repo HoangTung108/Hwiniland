@@ -2413,13 +2413,24 @@ impl App {
                 taskbar::visibility::foreground();
             }
         }
-        if self.dragging.is_some() || self.bar_drag.is_some() || self.tab_drag.is_some() || self.pressed_in {
+        if self.dragging.is_some() || self.bar_drag.is_some() || self.tab_drag.is_some() || self.pressed_in || self.opening_press {
             return;
         }
+        use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON, VK_MBUTTON};
+        let pressed = [VK_LBUTTON, VK_RBUTTON, VK_MBUTTON].iter()
+            .any(|key| (unsafe { GetAsyncKeyState(key.0 as i32) }) < 0);
+        // HTTRANSPARENT alone does not reliably forward to another process.
+        // The oversized animation frame must be transparent outside its body.
+        let interactive = self.presence != Presence::Hidden
+            && (self.presence != Presence::Slim || self.fullscreen || self.size == SizeClass::Expanded || self.size.is_popup())
+            && (!self.size.is_popup() || self.popups.current(now).is_some_and(|k| system_popup(k) || matches!(k, PopupKind::Notification { .. })))
+            && self.pointer_on_body(pt.x, pt.y);
+        if !interactive {
+            overlay::set_click_through(self.hwnd(), true);
+        } else if !pressed {
+            overlay::set_click_through(self.hwnd(), false);
+        }
         if self.size != SizeClass::Expanded && !self.size.is_popup() {
-            use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON, VK_MBUTTON};
-            let pressed = [VK_LBUTTON, VK_RBUTTON, VK_MBUTTON].iter()
-                .any(|key| (unsafe { GetAsyncKeyState(key.0 as i32) }) < 0);
             if matches!(self.size, SizeClass::Slim | SizeClass::MicroMusic) {
                 // Let the browser tab beneath the strip become readable before
                 // the click. The top edge opens the cards immediately.
@@ -2620,24 +2631,30 @@ impl App {
         }
     }
 
+    /// Shared geometry for native hit testing and cross-process click-through.
+    fn pointer_on_body(&self, x: i32, y: i32) -> bool {
+        if !self.target_rect.contains(x, y) { return false; }
+        if self.size != SizeClass::Expanded && !self.size.is_popup() && !self.hot_zone().contains(x, y) {
+            return false;
+        }
+        let inset = (crate::layout::shoulder_dip(&self.cfg.current.island, self.size) * self.monitor.scale).round() as i32;
+        let body = self.target_rect;
+        let radius = corner_radius(&self.cfg.current.island, self.size, self.monitor.scale);
+        let dx = (x - body.left - inset).min(body.right - 1 - x - inset) as f32;
+        let dy = (if inset > 0 { body.bottom - 1 - y } else { (y - body.top).min(body.bottom - 1 - y) }) as f32;
+        if dx < 0.0 || (radius - dx).max(0.0).powi(2) + (radius - dy).max(0.0).powi(2) > radius * radius {
+            return false;
+        }
+        true
+    }
+
     pub fn handle_message(&mut self, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
         match msg {
             windows::Win32::UI::WindowsAndMessaging::WM_NCHITTEST => {
                 use windows::Win32::UI::WindowsAndMessaging::HTTRANSPARENT;
                 let x = lparam.0 as i16 as i32;
                 let y = (lparam.0 >> 16) as i16 as i32;
-                if !self.target_rect.contains(x, y) { return Some(LRESULT(HTTRANSPARENT as isize)); }
-                if self.size != SizeClass::Expanded && !self.size.is_popup() && !self.hot_zone().contains(x, y) {
-                    return Some(LRESULT(HTTRANSPARENT as isize));
-                }
-                let inset = (crate::layout::shoulder_dip(&self.cfg.current.island, self.size) * self.monitor.scale).round() as i32;
-                let body = self.target_rect;
-                let radius = corner_radius(&self.cfg.current.island, self.size, self.monitor.scale);
-                let dx = (x - body.left - inset).min(body.right - 1 - x - inset) as f32;
-                let dy = (if inset > 0 { body.bottom - 1 - y } else { (y - body.top).min(body.bottom - 1 - y) }) as f32;
-                if dx < 0.0 || (radius - dx).max(0.0).powi(2) + (radius - dy).max(0.0).powi(2) > radius * radius {
-                    return Some(LRESULT(HTTRANSPARENT as isize));
-                }
+                if !self.pointer_on_body(x, y) { return Some(LRESULT(HTTRANSPARENT as isize)); }
                 None
             }
             WM_APP_EVENT => {

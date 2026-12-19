@@ -149,8 +149,7 @@ pub fn takes_over(t: &TaskbarCfg) -> bool {
 }
 
 fn mode_of(t: &TaskbarCfg) -> Option<Mode> {
-    (t.enabled && !t.preview && t.native_opacity > 0.0
-        && t.native_behavior != crate::config::NativeTaskbarBehavior::Windows).then_some(Mode::Floating)
+    if t.preview { Some(Mode::Preview) } else if t.enabled { Some(Mode::Floating) } else { None }
 }
 
 /// Whether a config change needs the bars re-created (rather than redrawn).
@@ -409,37 +408,23 @@ fn floating_here(x: i32, y: i32) -> bool {
 }
 
 pub fn sync(cfg: &Config, dev: &RenderDevice, tx: &EventSender) {
-    use crate::config::{BarEdge, BarHide, BarShape, BarWidth, NativeTaskbarBehavior};
-    native::sync(&cfg.taskbar, cfg.active_theme(), tx, dev);
-    if mode_of(&cfg.taskbar).is_some() && native::protected() {
-        let mut overlay = cfg.clone();
-        let bar = &mut overlay.taskbar;
-        bar.shape = BarShape::Island;
-        bar.edge = BarEdge::Bottom;
-        bar.width = BarWidth::Fit;
-        bar.autohide = true;
-        bar.speed = crate::config::BarSpeed::Normal;
-        bar.zoom = false;
-        bar.gap = 8.0;
-        bar.height = 54.0;
-        bar.under = true;
-        bar.hide = if bar.native_behavior == NativeTaskbarBehavior::Overlay { BarHide::Always } else { BarHide::Maximized };
-        bar.start = false;
-        bar.search = false;
-        bar.mic = false;
-        bar.network = false;
-        bar.net_speed = false;
-        bar.language = false;
-        bar.desktop = false;
-        bar.clock = false;
-        run(Deferred::Sync(Box::new(overlay), dev.clone(), tx.clone()));
-    } else if floating() {
-        run(Deferred::Shutdown);
+    use crate::config::NativeTaskbarBehavior;
+    let mut dock = cfg.clone();
+    if dock.taskbar.enabled && !dock.taskbar.preview {
+        let t = &mut dock.taskbar;
+        t.shape = crate::config::BarShape::Island;
+        t.width = crate::config::BarWidth::Fit;
+        t.start = true; t.search = false; t.mic = false;
+        t.clock = false; t.desktop = false; t.desktop_line = false;
+        t.zoom = true;
+        t.under = true;
+        t.wheel_volume = false;
     }
-    // Keep Explorer in one state. Only our compositor moves on focus changes.
-    let mode = if floating() { NativeTaskbarBehavior::Overlay }
-        else if cfg.taskbar.enabled { cfg.taskbar.native_behavior } else { NativeTaskbarBehavior::Windows };
-    visibility::sync(mode, tx.hwnd());
+    run(Deferred::Sync(Box::new(dock), dev.clone(), tx.clone()));
+    let mut shell = cfg.taskbar.clone();
+    shell.enabled = floating();
+    native::sync(&shell, cfg.active_theme(), tx, dev);
+    visibility::sync(if floating() && native::protected() { NativeTaskbarBehavior::Overlay } else { NativeTaskbarBehavior::Windows }, tx.hwnd());
     native::foreground();
 }
 
@@ -474,8 +459,11 @@ fn sync_slot(slot: &mut Option<Host>, cfg: &Config, dev: &RenderDevice, tx: &Eve
 }
 
 /// Events the bar reacts to.
-pub fn on_event(_e: &AppEvent) {
-    // Explorer handles application, tray, media and notification events.
+pub fn on_event(e: &AppEvent) {
+    if let AppEvent::Notifications(items) = e {
+        NOTES.with_borrow_mut(|n| *n = items.clone());
+        if floating() { run(Deferred::Notifications(items.clone())); }
+    }
 }
 
 pub fn on_foreground() { if floating() { run(Deferred::Foreground); } native::foreground(); visibility::foreground(); }
@@ -485,7 +473,7 @@ pub fn on_displays_changed() { if floating() { run(Deferred::Displays); } native
 pub fn shutdown() { run(Deferred::Shutdown); native::shutdown(); visibility::shutdown(); }
 
 /// We never replace Windows' taskbar.
-pub fn enabled() -> bool { false }
+pub fn enabled() -> bool { floating() }
 
 pub fn set_paused(paused: bool) {
     PAUSED.with(|p| p.set(paused));
@@ -1594,10 +1582,16 @@ mod tests {
     #[test]
     fn preview_never_hides_windows_taskbar() {
         let t = |enabled, preview| TaskbarCfg { enabled, preview, ..TaskbarCfg::default() };
-        assert_eq!(mode_of(&t(true, true)), None);
-        assert_eq!(mode_of(&t(false, true)), None);
+        // Preview wins over enabled and must never select a mode that
+        // hides Explorer (Real or Floating). Floating is opt-in only.
+        assert_eq!(mode_of(&t(true, true)), Some(Mode::Preview));
+        assert_eq!(mode_of(&t(false, true)), Some(Mode::Preview));
         assert_eq!(mode_of(&t(true, false)), Some(Mode::Floating));
         assert_eq!(mode_of(&t(false, false)), None);
+        for enabled in [false, true] {
+            assert!(!takes_over(&t(enabled, true)));
+            assert_ne!(mode_of(&t(enabled, true)), Some(Mode::Floating));
+        }
     }
 
     #[test]

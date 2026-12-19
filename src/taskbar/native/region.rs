@@ -57,6 +57,20 @@ pub(super) fn tray_limit(shell: HWND, bar: RECT) -> i32 {
     child(shell, w!("TrayNotifyWnd")).map_or(bar.right, |r| r.left)
 }
 
+/// Hide only the right-hand notification area, leaving the native task
+/// buttons, Start and Explorer's window/work-area management untouched.
+/// Fail open when the shell does not expose a trustworthy tray rectangle.
+pub(super) fn hide_tray(shell: HWND, bar: RECT) -> Option<()> {
+    let tray = child(shell, w!("TrayNotifyWnd"))?;
+    let (w, h) = (bar.right - bar.left, bar.bottom - bar.top);
+    let end = tray.left - bar.left;
+    if w <= h || end <= w / 2 || end >= w || tray.right < bar.right - h
+        || tray.top > bar.top + h / 2 || tray.bottom < bar.bottom - h / 2 {
+        return None;
+    }
+    install(shell, bar, Region::new(unsafe { CreateRectRgn(0, 0, end, h) })?)
+}
+
 /// Some Explorer versions expose the task pane but no individual buttons.
 /// Include Start and the mirrored half of a centred task list in that case.
 pub(super) fn pane_span(shell: HWND, bar: RECT) -> Option<(i32, i32)> {
