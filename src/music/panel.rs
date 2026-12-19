@@ -24,9 +24,9 @@ use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 /// Original thumbnail plus a single cached, premultiplied cover for the large view.
-const ART_DECODE_PX: u32 = 128;
-const COVER_W: u32 = 160;
-const COVER_H: u32 = 128;
+const ART_DECODE_PX: u32 = 1920;
+const COVER_W: u32 = 1350;
+const COVER_H: u32 = 1080;
 const COVER_ASPECT: f32 = COVER_W as f32 / COVER_H as f32;
 const GLYPH_MUSIC: char = '\u{E8D6}';
 const FRAME_MS: u32 = crate::ui::ANIMATION_FRAME_MS;
@@ -151,19 +151,19 @@ fn music_layout(area: RectF, with_volume: bool, with_lyrics: bool) -> MusicLayou
         volume: volume.then_some(rows[4]), lyrics: lyrics.then_some(rows[5]) }
 }
 
-/// Smoothstep alpha; an opaque middle, gentle left edge, long right dissolve.
+/// Smoothstep alpha; an opaque middle, narrow, symmetric side fades.
 /// Use true premultiplied alpha, so it blends with any existing theme/tint.
 fn edge_alpha(x: f32, y: f32) -> f32 {
     fn smooth(v: f32) -> f32 {
         let t = v.clamp(0.0, 1.0);
         t * t * (3.0 - 2.0 * t)
     }
-    smooth(x / 0.13) * smooth((1.0 - x) / 0.40)
-        * smooth(y / 0.045) * smooth((1.0 - y) / 0.065)
+    smooth(x / 0.065) * smooth((1.0 - x) / 0.10)
+        * smooth(y / 0.018) * smooth((1.0 - y) / 0.018)
 }
 
 /// Make a cropped, faded bitmap once per changed source image, using the
-/// existing small WIC decode. This bitmap is static; no per-frame filters,
+/// higher-resolution WIC decode. This bitmap is static; no per-frame filters,
 /// layers, gradients, texture uploads or wallpaper sampling.
 fn cover_pixels(w: u32, h: u32, src: &[u8]) -> Vec<u8> {
     let mut out = vec![0; (COVER_W * COVER_H * 4) as usize];
@@ -175,7 +175,7 @@ fn cover_pixels(w: u32, h: u32, src: &[u8]) -> Vec<u8> {
     let sh = COVER_H as f32 / scale;
     let left = (w as f32 - sw) / 2.0;
     let top = (h as f32 - sh) / 2.0;
-    // Bilinear sampling avoids enlarging the small decode with nearest-neighbour steps.
+    // Bilinear sampling preserves smooth edges without blurring the opaque centre.
     for y in 0..COVER_H {
         let sy = (top + (y as f32 + 0.5) / scale - 0.5).clamp(0.0, h.saturating_sub(1) as f32);
         let y0 = sy.floor() as u32;
@@ -226,7 +226,7 @@ fn draw_titles(p: &mut Painter, r: RectF, s: &MediaSnapshot, accent: Rgba, playi
     let name = if s.title.is_empty() { tr("Unknown title") } else { s.title.as_str() };
     p.text(name, RectF { h: title_h, ..r }, &title);
     if r.h < 36.0 { return; }
-    let artist = TextStyle { size: 13.0, weight: 600, color: accent, ..TextStyle::default() };
+    let artist = TextStyle { size: 13.0, weight: 600, color: theme.text, ..TextStyle::default() };
     let app = app_name(&s.app_id);
     let (second, app_chip) = if s.artist.is_empty() { (app.as_str(), None) } else { (s.artist.as_str(), Some(app.as_str())) };
     let Rgba(red, green, blue, _) = theme.text;
@@ -485,13 +485,13 @@ impl MusicPanel {
     }
 
     fn accent(&self, theme_accent: Rgba) -> Rgba {
-        self.art_accent.unwrap_or(theme_accent)
+        theme_accent
     }
 
     fn update_art(&mut self, ctx: &Ctx) {
         let src = self.snap.as_ref().and_then(|s| s.art.clone());
         let same = match (&src, &self.art_src) {
-            (Some(a), Some(b)) => Arc::ptr_eq(a, b),
+            (Some(a), Some(b)) => Arc::ptr_eq(a, b) || a.as_slice() == b.as_slice(),
             (None, None) => true,
             _ => false,
         };
@@ -899,6 +899,13 @@ mod tests {
     }
 
     #[test]
+    fn expanded_player_uses_theme_accent_not_album_accent() {
+        let m = playing();
+        let theme = Rgba(120, 65, 100, 255);
+        assert_eq!(m.accent(theme), theme);
+    }
+
+    #[test]
     fn cover_fades_premultiplied_channels_at_both_edges() {
         let src = [40u8, 80, 120, 160].repeat(4);
         let out = cover_pixels(2, 2, &src);
@@ -906,6 +913,7 @@ mod tests {
         assert_eq!(at(0, COVER_H / 2), &[0, 0, 0, 0]);
         assert_eq!(at(COVER_W - 1, COVER_H / 2), &[0, 0, 0, 0]);
         assert_eq!(at(COVER_W / 2, COVER_H / 2), &[40, 80, 120, 160]);
+        assert_eq!(at(COVER_W * 4 / 5, COVER_H / 2), &[40, 80, 120, 160]);
         assert!(out.chunks_exact(4).all(|p| p[0] <= p[3] && p[1] <= p[3] && p[2] <= p[3]));
     }
 

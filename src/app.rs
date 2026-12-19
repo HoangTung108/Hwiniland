@@ -438,6 +438,22 @@ fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, dot: Op
 
 /// How the closed clock fits in `w`: the text's scale, and whether the day
 /// still shows. `tw` and `dw` are the time's and day's widths at full size.
+fn draw_expanded_info(p: &mut Painter, area: RectF, theme: &crate::config::Theme, weather: Option<&(String, crate::widgets::sky::Sky, bool)>, wave: bool) {
+    let (time, weekday, date) = clock::signature_status();
+    let st = TextStyle { size: 15.0, weight: 700, color: theme.text, align: Align::Center, ..TextStyle::default() };
+    let side = if wave { 112.0 } else { 76.0 };
+    let center = RectF { x: area.x + side, w: (area.w - 2.0 * side).max(1.0), ..area };
+    let line = format!("{weekday} {date}");
+    let label = if p.text_width(&line, &st) <= center.w { &line } else { &date };
+    p.text(label, center, &st);
+    p.text(&time, RectF { w: 65.0, ..area }, &st);
+    if let Some((t, sky, day)) = weather {
+        let x = area.x + area.w - if wave { 112.0 } else { 72.0 };
+        crate::widgets::sky::draw(p, RectF { x, y: area.y + (area.h - 16.0) / 2.0, w: 16.0, h: 16.0 }, *sky, *day);
+        p.text(t, RectF { x: x + 17.0, w: 49.0, ..area }, &st);
+    }
+}
+
 fn draw_compact_info(p: &mut Painter, area: RectF, theme: &crate::config::Theme, countdown: Option<String>, weather: Option<&(String, crate::widgets::sky::Sky, bool)>) {
     let (time, weekday, date) = clock::signature_status();
     let timer = countdown.is_some() && area.h >= 32.0;
@@ -1191,13 +1207,13 @@ impl App {
                     p.keep_shapes();
                     let header = RectF { x: full.x + 12.0, y: full.y, w: (full.w - 24.0).max(1.0), h: STATUS_HEADER_H };
                     if live.is_some() && order[active] != PanelId::Music {
-                        draw_compact_info(p, RectF { w: (header.w - 56.0).max(1.0), ..header }, &theme, None, weather.as_ref());
+                        draw_expanded_info(p, header, &theme, weather.as_ref(), true);
                         let wave = RectF { x: header.x + header.w - 48.0, y: header.y + 10.0, w: 44.0, h: 14.0 };
                         let playing = live.as_ref().is_some_and(|l| l.playing);
                         if let Some(v) = progress { p.music_progress(wave, v, playing); } else { p.aurora_bars(wave, playing); }
-                    } else { draw_compact_info(p, header, &theme, None, weather.as_ref()); }
+                    } else { draw_expanded_info(p, header, &theme, weather.as_ref(), false); }
                     let full = RectF { y: full.y + STATUS_HEADER_H, h: (full.h - STATUS_HEADER_H).max(0.0), ..full };
-                    let area = draw_tabs(p, full, &order, order[active], marker, &mut hits);
+                    let area = draw_tabs(p, full, &order, order[active], marker, &mut hits, STATUS_HEADER_H, if live.is_some() && order[active] != PanelId::Music { 124.0 } else { 90.0 });
                     if matches!(update::status(), Status::Ready(_)) {
                         draw_update(p, full, order.len(), &mut hits);
                     }
@@ -1331,6 +1347,8 @@ impl App {
                     p.hanging_rim(full, radius, sh, rim, 1.0 / self.monitor.scale);
                 } else {
                     p.round_rect_stroke(full, radius, 1.0 / self.monitor.scale, rim);
+                    let inner = RectF { x: full.x + 1.5, y: full.y + 1.5, w: (full.w - 3.0).max(1.0), h: (full.h - 3.0).max(1.0) };
+                    p.round_rect_stroke(inner, (radius - 1.5).max(0.0), 0.8, crate::config::Rgba(255, 255, 255, 65));
                 }
             }
         });
@@ -2528,7 +2546,7 @@ impl App {
             WM_LBUTTONDOWN => {
                 let (x, y) = self.dip_from_lparam(lparam);
                 // A mouse may drag a tab; a finger swipes between them.
-                if self.size == SizeClass::Expanded && over_tabs(y) && !touch::from_finger() {
+                if self.size == SizeClass::Expanded && !touch::from_finger() {
                     if let Some(Action::SelectTab(id)) = hit_test(&self.hits, x, y).map(|h| h.action.clone()) {
                         self.tab_drag = Some((id, x, false));
                         self.press = None;
@@ -2558,7 +2576,7 @@ impl App {
                 // A finger may swipe or scroll: it doesn't drag items out.
                 if self.size == SizeClass::Expanded && self.dragging.is_none() && !self.pressed_in && touch::from_finger() {
                     self.press = None;
-                    self.touch = Some(TouchDrag::new(x, y, over_tabs(y)));
+                    self.touch = Some(TouchDrag::new(x, y, over_tabs(y) || hit_test(&self.hits, x, y).is_some_and(|h| matches!(&h.action, Action::SelectTab(_)))));
                     unsafe {
                         SetCapture(self.hwnd());
                     }
@@ -2708,7 +2726,7 @@ impl App {
                 let s = self.monitor.scale;
                 let (x, y) = ((sx - self.target_rect.left) as f32 / s, (sy - self.target_rect.top) as f32 / s);
                 // Over the tabs it goes from tab to tab: down is the next one.
-                if over_tabs(y) {
+                if over_tabs(y) || hit_test(&self.hits, x, y).is_some_and(|h| matches!(&h.action, Action::SelectTab(_))) {
                     self.turn_tabs(-delta);
                     return Some(LRESULT(0));
                 }

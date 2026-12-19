@@ -45,7 +45,7 @@ use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 pub const CLASS: PCWSTR = w!("PixelPerchBar");
 
 /// The dock's corner radius (DIP).
-const DOCK_RADIUS: f32 = 18.0;
+const DOCK_RADIUS: f32 = 24.0;
 /// A notch dock's curved shoulders where it meets the screen edge (DIP).
 const SHOULDER: f32 = 10.0;
 
@@ -97,7 +97,7 @@ const PILL_THICK: f32 = 3.0;
 const PILL_RUNNING: f32 = 3.0;
 const PILL_ACTIVE: f32 = 5.0;
 /// Behind the app in front, and behind one asking for attention.
-const ACTIVE_ALPHA: u8 = 0x1E;
+const ACTIVE_ALPHA: u8 = 0x0C;
 const FLASH_ALPHA: u8 = 0x60;
 /// An unread badge (DIP): its height, its text, and how far it hangs over
 /// the icon's corner.
@@ -968,7 +968,10 @@ fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look
     // screen; the light follows the corners round and dies away there.
     let rim = crate::render::island::island_rim(theme.tint);
     if look.radius > 0.0 {
+        p.sheen(body, look.radius, Rgba(255, 255, 255, 255), 68);
         p.round_rect_stroke(body, look.radius, hair, rim);
+        let inner = RectF { x: body.x + 1.5, y: body.y + 1.5, w: (body.w - 3.0).max(1.0), h: (body.h - 3.0).max(1.0) };
+        p.round_rect_stroke(inner, (look.radius - 1.5).max(0.0), hair, Rgba(255, 255, 255, 105));
     } else {
         p.stroke(&rim_path(body, hair, hair / 2.0, side), hair, rim);
     }
@@ -1060,7 +1063,8 @@ fn task(p: &mut Painter, cell: RectF, t: &TaskCell, accent: Rgba, look: &Look, l
     if let Some(c) = back {
         p.round_rect(highlight_rect(cell, side, zoom), HIGHLIGHT_RADIUS * zoom, c);
     }
-    let mut icon = centred(cell, ICON * zoom);
+    let icon_size = (ICON * zoom * 1.16).min((highlight_rect(cell, side, zoom).w - 3.0).max(1.0));
+    let mut icon = centred(cell, icon_size);
     match side { Side::Bottom => icon.y -= lift, Side::Top => icon.y += lift, Side::Left => icon.x += lift, Side::Right => icon.x -= lift }
     match (&t.icon, &t.large) {
         (_, Some(large)) if zoom >= ZOOM_MIN => p.scaled_image(large, icon),
@@ -1074,9 +1078,9 @@ fn task(p: &mut Painter, cell: RectF, t: &TaskCell, accent: Rgba, look: &Look, l
         p.text(n, r, &st);
     }
     if t.running {
-        let c = if t.active { accent } else { theme.subtext };
+        let c = if t.active { theme.text } else { theme.subtext };
         let pill = pill_rect(cell, side, t.active, zoom);
-        p.round_rect(pill, PILL_THICK / 2.0, c);
+        p.circle(pill.x + pill.w / 2.0, pill.y + pill.h / 2.0, if t.active { 2.0 } else { 1.5 }, c);
     }
 }
 

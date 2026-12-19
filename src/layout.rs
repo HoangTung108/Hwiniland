@@ -155,7 +155,7 @@ const IDLE_HEIGHT: f32 = 40.0;
 const COMPACT_MAX_W: f32 = 350.0;
 /// Open and narrower than this, the tabs' contents would overlap.
 pub const OPEN_WIDTH_MIN: f32 = 520.0;
-pub const OPEN_HEIGHT_MIN: f32 = 280.0;
+pub const OPEN_HEIGHT_MIN: f32 = 294.0;
 /// How thin and thick the thin line may be (DIP).
 pub const SLIM_H_MIN: f32 = 2.0;
 pub const SLIM_H_MAX: f32 = 12.0;

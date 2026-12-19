@@ -806,7 +806,7 @@ pub mod shot {
         clear(name, w as u32, 260, |p| {
             let mut hits = Vec::new();
             let full = RectF { x: 0.0, y: 0.0, w, h: 260.0 };
-            let area = crate::ui::tabs::draw_tabs(p, full, &order, id, None, &mut hits);
+            let area = crate::ui::tabs::draw_tabs(p, full, &order, id, None, &mut hits, 0.0, 44.0);
             f(p, area, &mut hits);
         });
     }

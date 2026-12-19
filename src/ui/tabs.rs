@@ -7,13 +7,13 @@ use crate::ui::hit::{Action, HitRegion};
 use crate::config::Rgba;
 use crate::ui::painter::{Align, Painter, TextStyle};
 
-pub const TAB_ROW_HEIGHT: f32 = 40.0;
+pub const TAB_ROW_HEIGHT: f32 = 54.0;
 const TAB_SIZE: f32 = 32.0;
 /// The room between a tab's content and the island's sides and bottom.
 const PANEL_INSET: f32 = 12.0;
 const TAB_GAP: f32 = 4.0;
 /// The corners of the light around a tab's icon.
-const TAB_LIGHT_R: f32 = 9.0;
+const TAB_LIGHT_R: f32 = 13.0;
 
 /// Kept free on both sides of the tabs: an arrow to update with fits there.
 const SIDE: f32 = 44.0;
@@ -103,38 +103,40 @@ impl TabSlide {
 
 /// Draws tab icons centred in the top row (the active one bright with a dot
 /// under it) and returns the remaining area.
-pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelId, marker: Option<Marker>, hits: &mut Vec<HitRegion>) -> RectF {
-    let (mut x, step) = row(full, order.len());
-    let y = full.y + (TAB_ROW_HEIGHT - TAB_SIZE) / 2.0;
-    let ink = p.theme.text;
-    let (start, _) = row(full, order.len());
-    let rail = RectF { x: start - 4.0, y: y - 2.0, w: step * order.len().max(1) as f32 + 8.0, h: TAB_SIZE + 4.0 };
-    p.round_rect(rail, 11.0, Rgba(ink.0, ink.1, ink.2, 0x0C));
+pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelId, marker: Option<Marker>, hits: &mut Vec<HitRegion>, header_h: f32, header_side: f32) -> RectF {
+    // On very narrow islands keep the status text clear.
+    let header_h = if full.w >= 4.0 * header_side { header_h } else { 0.0 };
+    let n = order.len().max(1) as f32;
+    let side = if header_h > 0.0 { header_side } else { SIDE.min(full.w.max(0.0) * 0.15) };
+    let step = ((full.w - 2.0 * side).max(0.0) / n).min(TAB_SIZE + TAB_GAP);
+    let mut x = full.x + (full.w - n * step) / 2.0;
+    let diameter = (step - 3.0).clamp(1.0, 27.0);
+    let y = if header_h > 0.0 { full.y - header_h / 2.0 - diameter / 2.0 } else { full.y + 2.0 };
     let theme = p.theme.clone();
     let left = x;
+    // Lower half of an ellipse, centred on the date above the toolbar.
+    let arc = |slot: f32| {
+        let u = if order.len() > 1 { 2.0 * slot / (order.len() - 1) as f32 - 1.0 } else { 0.0 };
+        (if header_h > 0.0 { 52.0 } else { 22.0 }) * (1.0 - u * u).max(0.0).sqrt()
+    };
     for (index, &id) in order.iter().enumerate() {
-        let r = RectF { x, y, w: step, h: TAB_SIZE };
+        let r = RectF { x, y: y + arc(index as f32), w: step, h: diameter + 3.0 };
+        let tile = RectF { x: x + (step - diameter) / 2.0, y: r.y, w: diameter, h: diameter };
         let selected = id == active;
-        let color = if selected { theme.text } else { theme.subtext };
-        // The dot's room is below the icon, so the icon's middle is not the cell's.
-        let icon = RectF { h: TAB_SIZE - 6.0, ..r };
-        if selected {
-            let a = theme.accent;
-            let tile = RectF { x: icon.x + 2.0, w: (icon.w - 4.0).max(1.0), ..icon };
-            p.round_rect(tile, 8.0, Rgba(a.0, a.1, a.2, 0x28));
-            p.round_rect_stroke(tile, 8.0, 1.0, Rgba(a.0, a.1, a.2, 0x55));
-        }
-        p.icon(id.glyph(), icon, 15.0, color);
-        p.light_as(RectF { x: icon.x + 1.0, w: icon.w - 2.0, ..icon }, TAB_LIGHT_R);
-        if selected {
-            let dot = marker.unwrap_or_else(|| Marker::resting(index));
-            let center = left + (dot.slot + 0.5) * step;
-            let w = 4.0 + 10.0 * dot.stretch;
-            let rect = RectF { x: center - w / 2.0, y: r.y + TAB_SIZE - 6.0, w, h: 4.0 };
-            p.round_rect(rect, 2.0, theme.accent);
-        }
+        let a = if selected { theme.accent } else { theme.text };
+        p.round_rect(tile, diameter / 2.0, Rgba(a.0, a.1, a.2, if selected { 65 } else { 15 }));
+        p.sheen(tile, diameter / 2.0, Rgba(255, 255, 255, 255), 52);
+        p.round_rect_stroke(tile, diameter / 2.0, 0.8, Rgba(a.0, a.1, a.2, if selected { 110 } else { 32 }));
+        p.icon(id.glyph(), tile, 15.0_f32.min(diameter * 0.65), theme.text);
+        p.light_as(tile, TAB_LIGHT_R.min(diameter / 2.0));
         hits.push(HitRegion { rect: r, action: Action::SelectTab(id), drag: false });
         x += step;
+    }
+    if let Some(index) = order.iter().position(|&id| id == active) {
+        let dot = marker.unwrap_or_else(|| Marker::resting(index));
+        let center = left + (dot.slot + 0.5) * step;
+        let w = 4.0 + 8.0 * dot.stretch;
+        p.round_rect(RectF { x: center - w / 2.0, y: y + arc(dot.slot) + diameter + 1.0, w, h: 2.0 }, 1.0, theme.accent);
     }
     // The same room at the sides and below (#22).
     RectF { x: full.x + PANEL_INSET, y: full.y + TAB_ROW_HEIGHT + 4.0, w: full.w - 2.0 * PANEL_INSET, h: full.h - TAB_ROW_HEIGHT - 4.0 - PANEL_INSET }

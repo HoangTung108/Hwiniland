@@ -6,7 +6,7 @@ use windows::core::w;
 use windows::Win32::{
     Foundation::{COLORREF, HWND, LPARAM, LRESULT, RECT, WPARAM},
     Graphics::Gdi::{BeginPaint, CreateRoundRectRgn, CreateSolidBrush, DeleteObject, EndPaint,
-        FillRect, GetMonitorInfoW, InvalidateRect, MonitorFromWindow, MONITOR_DEFAULTTONEAREST,
+        FillRect, FrameRgn, GetMonitorInfoW, InvalidateRect, MonitorFromWindow, MONITOR_DEFAULTTONEAREST,
         MONITORINFO, PAINTSTRUCT, SetWindowRgn},
     System::LibraryLoader::GetModuleHandleW,
     UI::{Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent},
@@ -31,21 +31,20 @@ struct Bounds { x: i32, y: i32, w: i32, h: i32 }
 fn rail(r: RECT, m: RECT, dpi: u32, width: f32) -> Option<Bounds> {
     let (w, h) = (r.right-r.left, r.bottom-r.top);
     let inset = ((dpi.max(96) as f32/96.0)*2.0).round() as i32;
-    let thick = inset.max(2);
     if w < 16 || h < 16 || r.left < m.left-1 || r.top < m.top-1 ||
         r.right > m.right+1 || r.bottom > m.bottom+1 { return None; }
     if w >= h && w >= (m.right-m.left)/2 {
         let len = (w as f32 * width.clamp(20.0, 70.0)/100.0).round() as i32;
         let y = if (r.bottom-m.bottom).abs() <= 1 { r.top+inset }
-                else if (r.top-m.top).abs() <= 1 { r.bottom-inset-thick }
+                else if (r.top-m.top).abs() <= 1 { r.top+inset }
                 else { return None };
-        Some(Bounds { x: r.left+(w-len)/2, y, w: len, h: thick })
+        Some(Bounds { x: r.left+(w-len)/2, y, w: len, h: h-2*inset })
     } else if h > w && h >= (m.bottom-m.top)/2 {
         let len = (h as f32 * width.clamp(20.0, 70.0)/100.0).round() as i32;
         let x = if (r.right-m.right).abs() <= 1 { r.left+inset }
-                else if (r.left-m.left).abs() <= 1 { r.right-inset-thick }
+                else if (r.left-m.left).abs() <= 1 { r.left+inset }
                 else { return None };
-        Some(Bounds { x, y: r.top+(h-len)/2, w: thick, h: len })
+        Some(Bounds { x, y: r.top+(h-len)/2, w: w-2*inset, h: len })
     } else { None }
 }
 
@@ -79,7 +78,7 @@ impl Decoration {
         unsafe {
             let old = self.last;
             if old.map(|(v, _, _)| (v.w, v.h)) != Some((b.w,b.h)) {
-                let d = b.w.min(b.h);
+                let d = b.w.min(b.h).min(24);
                 let region = CreateRoundRectRgn(0, 0, b.w+1, b.h+1, d, d);
                 if region.is_invalid() { self.hide(); return; }
                 if SetWindowRgn(self.hwnd, Some(region), true) == 0 {
@@ -87,12 +86,12 @@ impl Decoration {
                     self.hide(); return;
                 }
             }
-            if old.map(|(_,c,_)|c) != Some(colour) {
+            if old.map(|(_,c,_)|c) != Some(colour) || old.map(|(v,_,_)| (v.w,v.h)) != Some((b.w,b.h)) {
                 SetWindowLongPtrW(self.hwnd, GWLP_USERDATA, colour as isize);
                 let _ = InvalidateRect(Some(self.hwnd), None, false);
             }
             if old.map(|(_,_,a)|a) != Some(alpha) &&
-                SetLayeredWindowAttributes(self.hwnd, COLORREF(0), alpha, LWA_ALPHA).is_err() {
+                SetLayeredWindowAttributes(self.hwnd, COLORREF(0x00FF00FF), alpha, LWA_ALPHA | LWA_COLORKEY).is_err() {
                 self.hide(); return;
             }
             if old.map(|(v,_,_)|v) != Some(b) &&
@@ -125,10 +124,23 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
         WM_PAINT => unsafe {
             let mut ps = PAINTSTRUCT::default();
             let dc = BeginPaint(hwnd, &mut ps);
-            let b = CreateSolidBrush(COLORREF(GetWindowLongPtrW(hwnd, GWLP_USERDATA) as u32));
-            if !b.is_invalid() {
-                let _ = FillRect(dc, &ps.rcPaint, b);
-                let _ = DeleteObject(b.into());
+            // Transparent interior: never cover Explorer's icons or input.
+            let key = CreateSolidBrush(COLORREF(0x00FF00FF));
+            if !key.is_invalid() {
+                let _ = FillRect(dc, &ps.rcPaint, key);
+                let _ = DeleteObject(key.into());
+            }
+            let mut r = RECT::default();
+            if GetClientRect(hwnd, &mut r).is_ok() {
+                let d = (r.right-r.left).min(r.bottom-r.top).min(24);
+                let region = CreateRoundRectRgn(0, 0, r.right+1, r.bottom+1, d, d);
+                let c = GetWindowLongPtrW(hwnd, GWLP_USERDATA) as u32;
+                let b = CreateSolidBrush(COLORREF(if c == 0x00FF00FF { 0x00FE00FF } else { c }));
+                if !region.is_invalid() && !b.is_invalid() {
+                    let _ = FrameRgn(dc, region, b, 2, 2);
+                }
+                if !b.is_invalid() { let _ = DeleteObject(b.into()); }
+                if !region.is_invalid() { let _ = DeleteObject(region.into()); }
             }
             let _ = EndPaint(hwnd, &ps);
             LRESULT(0)
@@ -281,7 +293,7 @@ mod tests {
     #[test]
     fn centered_bottom_rail() {
         assert_eq!(rail(rect(0,1040,1920,1080),rect(0,0,1920,1080),96,40.0),
-            Some(Bounds{x:576,y:1042,w:768,h:2}));
+            Some(Bounds{x:576,y:1042,w:768,h:36}));
     }
     #[test]
     fn hidden_shell_has_no_rail() {
@@ -290,6 +302,6 @@ mod tests {
     #[test]
     fn side_bar_on_negative_monitor() {
         assert_eq!(rail(rect(-1280,0,-1232,720),rect(-1280,0,0,720),144,50.0),
-            Some(Bounds{x:-1238,y:180,w:3,h:360}));
+            Some(Bounds{x:-1238,y:180,w:42,h:360}));
     }
 }
