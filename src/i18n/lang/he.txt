@@ -129,7 +129,6 @@ Found {} events in {} ✓	נמצאו {} אירועים ב-{} ✓
 Frequent	תכופים
 GPU	GPU
 Game Mode	מצב משחק
-Games and videos get the whole screen	משחקים וסרטונים מקבלים את כל המסך
 Gap from top	מרווח מלמעלה
 General	כללי
 Get LibreOffice	הורד את LibreOffice
@@ -143,8 +142,6 @@ Heavy rain	גשם כבד
 Hidden	מוסתר
 Hidden (password). Click to copy it again.	מוסתר (סיסמה). לחץ כדי להעתיק שוב.
 Hidden on screen and encrypted for your Windows account	מוסתרים במסך ומוצפנים עבור חשבון Windows שלך
-Hide in fullscreen	הסתר במסך מלא
-How long the pointer rests before it opens	כמה זמן המצביע צריך להישאר לפני שהאי נפתח
 How long volume, caps lock… popups stay	כמה זמן נשארים חלונות כמו עוצמת קול ו-Caps Lock
 How quickly the island opens and closes	באיזו מהירות האי נפתח ונסגר
 How thick the line is over maximised windows	עובי הקו מעל חלונות מוגדלים
@@ -250,6 +247,7 @@ No output device	אין התקן פלט
 No paired devices	אין התקנים מותאמים
 No place by that name	אין מקום בשם הזה
 No sound device	אין התקן קול
+No tray icons	אין סמלים במגש המערכת
 No wireless displays found	לא נמצאו צגים אלחוטיים
 None. Use the bell-off button on a notification to mute its app.	אין. השתמש בלחצן הפעמון המושתק בהודעה כדי להשתיק את היישום שלה.
 None. Use the button on a clipboard item to skip its app.	אין. השתמש בלחצן שבפריט בלוח ההעתקה כדי לדלג על היישום שלו.
@@ -297,7 +295,6 @@ Open Google Calendar's settings with the button below.	פתח את ההגדרו�
 Open Outlook's shared calendar settings with the button below.	פתח את הגדרות לוחות השנה המשותפים של Outlook באמצעות הלחצן שלמטה.
 Open PixelPerch when you sign in	פתח את PixelPerch בעת הכניסה
 Open Todoist's integration settings with the button below.	פתח את הגדרות השילוב של Todoist באמצעות הלחצן שלמטה.
-Open after hovering	פתיחה אחרי ריחוף
 Open config file	פתח את קובץ התצורה
 Open corners	פינות במצב פתוח
 Open data folder	פתח את תיקיית הנתונים
@@ -330,6 +327,7 @@ Privacy and security	פרטיות ואבטחה
 Project	הקרנה
 Quick Controls	פקדים מהירים
 Quick settings	הגדרות מהירות
+Quiet notifications and pause video previews during games	השתקת התראות והשהיית תצוגות מקדימות של סרטונים בזמן משחק
 Quit	יציאה
 RAM	RAM
 Rain	גשם
@@ -583,7 +581,6 @@ Accent opacity	Accent opacity
 Accent width	Accent width
 Adds a rounded accent. Windows handles all buttons and menus.	Adds a rounded accent. Windows handles all buttons and menus.
 Alignment, auto-hide and system tray	Alignment, auto-hide and system tray
-Hide Island and taskbar decoration during fullscreen	Hide Island and taskbar decoration during fullscreen
 Native taskbar styling	Native taskbar styling
 System background, transparency and accent colour	System background, transparency and accent colour
 Windows colour settings	Windows colour settings

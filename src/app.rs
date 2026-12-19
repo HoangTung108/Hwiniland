@@ -1,9 +1,7 @@
 //! App: owns config, devices, the island visual, panels and the tray; reacts
 //! to window messages and `AppEvent`s on the UI thread.
 //!
-//! The closed island (collapsed pill or slim line) is click-through: a 100 ms
-//! poll watches the cursor and opens the island after it rests there for
-//! `hover_delay_ms`. The open island takes mouse input normally.
+//! The compact strip leaves browser tabs clickable. The screen edge opens the cards.
 
 use std::sync::mpsc::Receiver;
 
@@ -37,7 +35,7 @@ use crate::popups::volume_keys::{self, VolumeKeys};
 use crate::setup::identity::Outcome;
 use crate::popups::{self as popup, PopupKind, PopupQueue};
 use crate::preview::{Preview, Signal};
-use crate::presence::{HoverDwell, Presence, catch_zone, hover_zone, presence, unseen};
+use crate::presence::{HoverDwell, Presence, catch_zone, unseen};
 use crate::render::device::RenderDevice;
 use crate::render::island::IslandVisual;
 use crate::search::panel::SearchAction;
@@ -55,6 +53,7 @@ use crate::window::{foreground, overlay};
 /// How strong the highlight under the pointer is (alpha of the text colour).
 const HOVER_ALPHA: u8 = 0x1C;
 
+const TIMER_STATUS: usize = 51;
 const TIMER_COLLAPSE: usize = 1;
 const TIMER_POLL: usize = 2;
 const TIMER_POPUP: usize = 3;
@@ -110,15 +109,16 @@ const DRAG_START_DIP: f32 = 6.0;
 /// Live activity on the closed island: art at the left, bars at the right (DIP).
 const LIVE_ART: f32 = 22.0;
 const STATUS_HEADER_H: f32 = 34.0;
-const MINI_WAVE_H: f32 = 13.0;
-fn over_tabs(y: f32) -> bool { (STATUS_HEADER_H..STATUS_HEADER_H + TAB_ROW_HEIGHT).contains(&y) }
+const MINI_WAVE_H: f32 = 10.0;
+const TAB_TOP: f32 = 6.0;
+fn over_tabs(y: f32) -> bool { (TAB_TOP..TAB_TOP + TAB_ROW_HEIGHT).contains(&y) }
 const LIVE_BARS_W: f32 = 19.5;
 const LIVE_BARS_H: f32 = 14.0;
 const LIVE_PAD: f32 = 7.0;
 const WM_INPUT: u32 = 0x00FF;
 const WM_POWERBROADCAST: u32 = 0x0218;
 /// Cursor poll while the island is visible: hover dwell and monitor follow.
-const POLL_MS: u32 = 48; // Cursor dwell only; compositor/marquee keep their own frame cadence.
+const POLL_MS: u32 = 16; // Cursor dwell only; compositor/marquee keep their own frame cadence.
 /// From Win32_UI_Controls; defined here to avoid pulling in that whole feature.
 const WM_MOUSELEAVE: u32 = 0x02A3;
 /// One wheel notch: a finger's swipe turns the tabs by this much.
@@ -126,7 +126,7 @@ const WHEEL_NOTCH: i32 = 120;
 /// Content fades: out fast when closing, in once the shape has mostly grown.
 const FADE_OUT_MS: i64 = 65;
 const FADE_IN_MS: i64 = 95;
-const FADE_IN_DELAY_MS: i64 = 20;
+const FADE_IN_DELAY_MS: i64 = 0;
 
 pub struct App {
     pub cfg: ConfigHolder,
@@ -138,8 +138,6 @@ pub struct App {
     /// The music's colour the island is tinted with, while it plays.
     tinted: Option<crate::config::Rgba>,
     weather_tint: Option<(crate::widgets::sky::Sky, bool)>,
-    /// Whether the island is solid now (see `solid_closed`).
-    solid_now: bool,
     text: TextCache,
     mini_marquee: MiniMarquee,
     compact_refresh_at: Option<u64>,
@@ -149,10 +147,12 @@ pub struct App {
     monitor_count: usize,
     size: SizeClass,
     presence: Presence,
-    fullscreen_reveal: bool,
+    fullscreen: bool,
     game_active: bool,
+    system_status: Option<(u64, PopupKind)>,
+    tray_row: Vec<(u64, Option<windows::Win32::Graphics::Direct2D::ID2D1Bitmap1>)>,
     fullscreen_checked_at: u64,
-    fullscreen_left_at: Option<u64>,
+
     dwell: HoverDwell,
     /// Where the window currently is (physical px).
     window_rect: RectI,
@@ -198,10 +198,12 @@ pub struct App {
     /// The wheel over the tabs (or sideways) going from tab to tab.
     tab_wheel: TabWheel,
     tab_slide: TabSlide,
+    agenda: Option<(u64, Option<(String, String)>)>,
     /// A finger on the open island, from touch-down to lift.
     touch: Option<TouchDrag>,
     /// The active panel follows the pointer until the button is up.
     pressed_in: bool,
+    opening_press: bool,
     /// The first half of a character that comes in two.
     half_char: Option<u16>,
     /// What a keyboard that composes (Vietnamese Telex, Chinese, Japanese) is
@@ -310,6 +312,7 @@ struct MiniMarquee {
     playing: bool,
     last_offset: f32,
     last_full: u64,
+    glass: Option<(RectF, f32)>,
 }
 
 fn marquee_now() -> u64 {
@@ -454,11 +457,67 @@ fn draw_expanded_info(p: &mut Painter, area: RectF, theme: &crate::config::Theme
     }
 }
 
+fn glass_card(p: &mut Painter, area: RectF, ink: config::Rgba) {
+    let r = area.inset(-4.0);
+    p.round_rect(r, 17.0, config::Rgba(ink.0, ink.1, ink.2, 14));
+    p.sheen(r, 17.0, config::Rgba(255, 255, 255, 255), 30);
+    p.round_rect_stroke(r, 17.0, 0.8, config::Rgba(ink.0, ink.1, ink.2, 29));
+}
+
+fn draw_agenda(p: &mut Painter, area: RectF, theme: &config::Theme,
+    weather: Option<&(String, crate::widgets::sky::Sky, bool)>, item: Option<&(String, String)>) {
+    let (time, weekday, date) = clock::signature_status();
+    let row = |dy, h| RectF { y: area.y + dy, h, ..area };
+    let st = TextStyle { size: 13.0, weight: 600, color: theme.text, ..TextStyle::default() };
+    p.push_clip(area);
+    p.text(&weekday, RectF { w: area.w - 24.0, ..row(0.0, 19.0) }, &TextStyle { color: theme.accent, ..st });
+    p.icon('\u{E787}', RectF { x: area.x + area.w - 20.0, w: 20.0, ..row(0.0, 19.0) }, 14.0, theme.text);
+    p.text(&date, row(20.0, 18.0), &st);
+    p.text(&time, row(40.0, 34.0), &TextStyle { size: 26.0, mono: true, ..st });
+    if let Some((temp, sky, day)) = weather {
+        crate::widgets::sky::draw(p, RectF { w: 20.0, ..row(78.0, 20.0) }, *sky, *day);
+        p.text(temp, RectF { x: area.x + 26.0, w: area.w - 26.0, ..row(78.0, 20.0) }, &st);
+    }
+    let y = (area.h - 58.0).max(104.0);
+    p.round_rect(RectF { w: 3.0, ..row(y, 44.0) }, 1.5, theme.accent);
+    let line = |dy| RectF { x: area.x + 10.0, w: area.w - 10.0, ..row(y + dy, 20.0) };
+    if let Some((when, title)) = item {
+        p.text(when, line(0.0), &TextStyle { size: 12.0, color: theme.subtext, ..st });
+        p.text(title, line(21.0), &st);
+    } else {
+        p.text(tr("Nothing on this day"), line(10.0), &TextStyle { size: 12.0, color: theme.subtext, ..st });
+    }
+    p.pop_clip();
+}
+
+fn draw_slim_status(p: &mut Painter, area: RectF, theme: &config::Theme,
+    weather: Option<&(String, crate::widgets::sky::Sky, bool)>) {
+    let (time, weekday, date) = clock::signature_status();
+    let clock = TextStyle { size: 11.5, weight: 650, color: theme.text, ..TextStyle::default() };
+    let sub = TextStyle { size: 10.0, weight: 500, color: theme.text, ..clock };
+    let tw = p.text_width(&time, &clock).ceil() + 2.0;
+    let ww = weather.map_or(0.0, |(t, _, _)| p.text_width(t, &sub).ceil() + 18.0);
+    let available = (area.w - tw - ww - 22.0).max(1.0);
+    let long = format!("{weekday} {date}");
+    let label = if p.text_width(&long, &sub) + 2.0 <= available { &long } else { &date };
+    let dw = (p.text_width(label, &sub).ceil() + 2.0).min(available);
+    let x = area.x + (area.w - tw - dw - ww - 12.0) * 0.5;
+    p.push_clip(area);
+    p.text(&time, RectF { x, w: tw, ..area }, &clock);
+    p.text(label, RectF { x: x + tw + 6.0, w: dw, ..area }, &sub);
+    if let Some((temp, sky, day)) = weather {
+        let x = x + tw + dw + 12.0;
+        crate::widgets::sky::draw(p, RectF { x, y: area.y + (area.h - 13.0) / 2.0, w: 13.0, h: 13.0 }, *sky, *day);
+        p.text(temp, RectF { x: x + 15.0, w: ww - 15.0, ..area }, &sub);
+    }
+    p.pop_clip();
+}
+
 fn draw_compact_info(p: &mut Painter, area: RectF, theme: &crate::config::Theme, countdown: Option<String>, weather: Option<&(String, crate::widgets::sky::Sky, bool)>) {
     let (time, weekday, date) = clock::signature_status();
     let timer = countdown.is_some() && area.h >= 32.0;
     let h = area.h - if timer { 12.0 } else { 0.0 };
-    let stacked = false;
+    let stacked = area.h >= 38.0 && area.w < 290.0;
     let mut clock_style = TextStyle { size: if stacked { 22.0 } else { 17.0 }, weight: 600, color: theme.text, ..TextStyle::default() };
     let mut date_style = TextStyle { size: if stacked { 13.0 } else { 12.0 }, weight: 400, color: theme.subtext, ..clock_style };
     let mut temp_style = TextStyle { size: if stacked { 19.0 } else { 16.0 }, ..clock_style };
@@ -581,10 +640,28 @@ fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
     }
 }
 
-/// The tab the island opens on: a notification's own while one shows.
+fn system_detail(k: &PopupKind) -> Option<Action> {
+    use crate::controls::panel::{CtlAction, TileId};
+    let tile = match k {
+        PopupKind::Wifi { .. } => TileId::Wifi,
+        PopupKind::Bluetooth { .. } | PopupKind::BluetoothGone { .. } => TileId::Bluetooth,
+        _ => return None,
+    };
+    Some(Action::Ctl(CtlAction::More(tile)))
+}
+
+fn system_popup(popup: &PopupKind) -> bool {
+    matches!(popup, PopupKind::Volume { .. } | PopupKind::Mic(_) | PopupKind::Brightness(_)
+        | PopupKind::Wifi { .. } | PopupKind::Bluetooth { .. } | PopupKind::BluetoothGone { .. })
+}
+
+/// Route system status to the built-in controls.
 fn tab_on_open(popup: Option<&PopupKind>, ids: &[PanelId], active: usize) -> usize {
     match popup {
         Some(PopupKind::Notification { .. }) => ids.iter().position(|i| *i == PanelId::Notifications).unwrap_or(active),
+        Some(k) if system_popup(k) => ids.iter().position(|i| *i == PanelId::Controls).unwrap_or(active),
+        Some(PopupKind::Reminder { .. }) => ids.iter().position(|i| *i == PanelId::Calendar).unwrap_or(active),
+        Some(PopupKind::Timer { .. }) => ids.iter().position(|i| *i == PanelId::Widgets).unwrap_or(active),
         _ => active,
     }
 }
@@ -599,7 +676,7 @@ fn app_of_popup(popup: Option<&PopupKind>) -> Option<&str> {
 
 fn panel_ids(cfg: &Config) -> Vec<PanelId> {
     let mut order = panel_order(&cfg.panels);
-    if order.is_empty() { order.push(PanelId::Controls); }
+    if !order.contains(&PanelId::Controls) { order.push(PanelId::Controls); }
     order
 }
 
@@ -632,6 +709,7 @@ impl App {
         let dev = RenderDevice::new()?;
         let mut visual = IslandVisual::new(&dev, hwnd)?;
         visual.content_from_island();
+        let _ = visual.enable_shadow();
         visual.set_theme(cfg.active_theme())?;
         let monitor = choose_monitor(&cfg, None).unwrap_or(MonitorInfo {
             id: String::new(),
@@ -654,7 +732,6 @@ impl App {
             visual,
             tinted: None,
             weather_tint: None,
-            solid_now: false,
             text: TextCache::default(),
             mini_marquee: MiniMarquee::default(),
             compact_refresh_at: None,
@@ -664,10 +741,12 @@ impl App {
             monitor_count: monitors::enumerate().len(),
             size: SizeClass::Collapsed,
             presence: Presence::Normal,
-            fullscreen_reveal: false,
+            fullscreen: false,
             game_active: false,
+            system_status: None,
+            tray_row: Vec::new(),
             fullscreen_checked_at: 0,
-            fullscreen_left_at: None,
+
             dwell: HoverDwell::default(),
             window_rect: RectI::default(),
             target_rect: RectI::default(),
@@ -695,8 +774,10 @@ impl App {
             press: None,
             tab_wheel: TabWheel::default(),
             tab_slide: TabSlide::default(),
+            agenda: None,
             touch: None,
             pressed_in: false,
+            opening_press: false,
             half_char: None,
             ime_typed: String::new(),
             popups: PopupQueue::default(),
@@ -717,17 +798,16 @@ impl App {
             taskbar_created,
             mutex,
         };
-        app.resize_content()?;
         overlay::set_click_through(hwnd, true);
         app.update_foreground_watch();
         app.game_active = app.cfg.current.island.game_mode && monitors::game_mode_active();
         taskbar::set_game_lock(app.game_active);
-        app.presence = app.compute_presence();
+        (app.fullscreen, app.presence) = app.screen_state();
         app.place(app.rest_size(), false)?;
         app.redraw();
         app.apply_visibility();
         taskbar::sync(&app.cfg.current, &app.dev, &app.tx);
-        taskbar::sync_island_theme(&app.island_theme());
+        app.set_island_theme();
         app.update_sources();
         popup::osd::watch();
         app.tell_tabs();
@@ -895,13 +975,11 @@ impl App {
         self.size == SizeClass::Expanded && self.panels[self.active].id() == id
     }
 
-    /// The volume keys are ours exactly while the notch would show their
-    /// popup; otherwise Windows handles them and shows its own.
+    /// Both the compact volume popup and the open mixer handle media keys.
     fn update_volume_keys(&self) {
         let shows = self.cfg.current.popups.volume
             && !self.paused
-            && self.presence != Presence::Hidden
-            && self.size != SizeClass::Expanded;
+            && self.presence != Presence::Hidden;
         volume_keys::set_taking(shows && self.volume_keys.is_some());
     }
 
@@ -911,9 +989,19 @@ impl App {
 
     /// Queues a popup and shows it unless the island is open, hidden or paused.
     fn push_popup(&mut self, k: PopupKind) {
+        if !self.paused && self.size == SizeClass::Expanded && system_popup(&k) {
+            // Never switch panels under a drag or while the user is typing.
+            if k.doubles_windows() { popup::osd::keep_away(OSD_AWAY_MS); }
+            if self.panels[self.active].id() != PanelId::Controls {
+                self.system_status = Some((Self::now_ms() + 1600, k));
+                self.redraw();
+                unsafe { SetTimer(Some(self.hwnd()), TIMER_STATUS, 1600, None); }
+            }
+            return;
+        }
         let fullscreen_notification = self.presence == Presence::Hidden && matches!(&k, PopupKind::Notification { .. });
-        if self.game_active {
-            if k.can_wait() && self.waiting.len() < 32 { self.waiting.push(k); }
+        if self.game_active && matches!(&k, PopupKind::Notification { .. }) {
+            // Notifications remain in their panel without replaying a burst after a game.
             return;
         }
         if self.paused || (self.presence == Presence::Hidden && !fullscreen_notification) || self.size == SizeClass::Expanded {
@@ -944,13 +1032,10 @@ impl App {
     /// Shows the current popup (growing into popup size if needed) or, when
     /// none is left, returns to the closed island (or opens it if hovered).
     fn show_current_popup(&mut self) {
-        if self.game_active { return; }
         let now = Self::now_ms();
         let was_notification = matches!(self.size, SizeClass::Notification | SizeClass::MicroNotification);
         let current = self.popups.current(now);
-        // A notification can be clicked to open its app; the rest let
-        // clicks through to what is under them.
-        let clickable = matches!(current, Some(PopupKind::Notification { .. } | PopupKind::Volume { .. }));
+        let clickable = current.is_some_and(|k| system_popup(k) || matches!(k, PopupKind::Notification { .. }));
         let showing = current.map(PopupKind::size).map(|size| {
             if size == SizeClass::Notification && self.presence == Presence::Slim { SizeClass::MicroNotification } else { size }
         });
@@ -1038,7 +1123,7 @@ impl App {
         let closed = self.size != SizeClass::Expanded && !self.size.is_popup();
         let rest = self.rest_size();
         let seen = self.presence == Presence::Slim || !unseen(rest, self.is_live(), self.cfg.current.island.idle);
-        closed && !self.paused && self.presence != Presence::Hidden && (self.size != rest || self.visual.is_seen() != seen)
+        closed && !self.paused && self.presence != Presence::Hidden && (self.size != rest || (self.presence != Presence::Slim && self.visual.is_seen() != seen))
     }
 
     /// The closed island takes its new size.
@@ -1051,13 +1136,6 @@ impl App {
         if let Err(e) = self.place(self.rest_size(), true) {
             log::debug(&format!("rest size failed: {e}"));
         }
-    }
-
-    /// The content surface is always expanded-size; the island clip reveals part of it.
-    fn resize_content(&mut self) -> Result<()> {
-        let (w, h) = crate::layout::fitted_size_dip(self.monitor.rect, self.monitor.scale, &self.cfg.current.island, SizeClass::Expanded);
-        let s = self.monitor.scale;
-        self.visual.resize_content(&self.dev, (w * s).ceil(), (h * s).ceil())
     }
 
     /// Moves/resizes the island to `size` on the current monitor.
@@ -1077,7 +1155,7 @@ impl App {
         let moved = self.window_rect != frame;
         if moved {
             self.move_window(frame)?;
-        } else if comes_to_front(size, crate::monitors::game_holds_screen()) {
+        } else if self.fullscreen || comes_to_front(size, crate::monitors::game_holds_screen()) {
             self.come_to_front();
         }
         let offset = Vector2 { x: (target.left - frame.left) as f32, y: (target.top - frame.top) as f32 };
@@ -1088,7 +1166,9 @@ impl App {
         if matches!(size, SizeClass::Notification | SizeClass::MicroNotification) {
             overlay::set_click_through(self.hwnd(), self.presence == Presence::Hidden);
         } else if mini || matches!(size, SizeClass::Slim | SizeClass::MicroMusic) {
-            overlay::set_click_through(self.hwnd(), true);
+            // Browser tabs remain click-through. Elsewhere the visible body
+            // receives touch-down directly, including in borderless video.
+            overlay::set_click_through(self.hwnd(), self.presence == Presence::Slim && !self.fullscreen);
         }
         self.size = size;
         self.target_rect = target;
@@ -1101,7 +1181,7 @@ impl App {
     /// The screen less any bar along its top (#18).
     fn island_area(&self) -> RectI {
         let screen = self.monitor.rect;
-        if self.fullscreen_reveal { return screen; }
+        if self.fullscreen { return screen; }
         let clear = (BAR_CLEAR_DIP * self.monitor.scale).round() as i32;
         crate::layout::island_space(screen, crate::monitors::work_area(screen), clear, self.reserved.is_some())
     }
@@ -1144,6 +1224,7 @@ impl App {
         }
         if self.size != SizeClass::Expanded {
             self.redraw();
+            unsafe { self.dev.d2d.ClearResources(1000); }
             let _ = self.visual.fade_content(1.0, FADE_IN_MS, 0);
         }
         self.update_bars();
@@ -1157,14 +1238,18 @@ impl App {
 
     /// Redraws the content surface for the current state.
     fn redraw(&mut self) {
-        if self.game_active { return; }
-        let theme = self.cfg.current.active_theme().clone();
         let (cw, ch) = crate::layout::fitted_size_dip(self.island_area(), self.monitor.scale, &self.cfg.current.island, self.size);
+        // Resize on the first paint of a new state, after a shrinking clip settles.
+        let scale = self.monitor.scale;
+        if let Err(e) = self.visual.resize_content(&self.dev, (cw * scale).ceil(), (ch * scale).ceil()) {
+            log::debug(&format!("island surface: {e}"));
+            return;
+        }
         // Draw inside the body: a hanging notch's shoulders take the outer columns.
         let sh = crate::layout::shoulder_dip(&self.cfg.current.island, self.size);
         let full = RectF { x: sh, y: 0.0, w: cw - 2.0 * sh, h: ch };
         let size = self.size;
-        let flush_top = sh > 0.0 || self.cfg.current.island.top_offset <= 0.0;
+        let flush_top = sh > 0.0;
         let radius = corner_radius(&self.cfg.current.island, size, 1.0);
         let active = self.active;
         let marker = self.tab_slide.frame(Self::now_ms());
@@ -1188,7 +1273,8 @@ impl App {
             self.weather_tint = sky;
             self.set_island_theme();
         }
-        let rim = crate::render::island::island_rim(self.island_theme().tint);
+        let theme = self.island_theme();
+        let rim = crate::render::island::island_rim(theme.tint);
         let now = marquee_now();
         if live.is_none() { self.mini_marquee = MiniMarquee::default(); }
         self.mini_marquee.scrolling = false;
@@ -1196,30 +1282,85 @@ impl App {
         self.mini_marquee.last_full = now;
         let marquee = &mut self.mini_marquee;
         let progress = self.panels.iter().find(|p| p.live_color().is_some()).and_then(|p| p.activity_progress()).or_else(|| if live.is_none() { self.panels.iter().find(|p| p.countdown().is_some()).and_then(|p| p.activity_progress()) } else { None });
+        let split = size == SizeClass::Expanded && full.w >= 476.0 && full.h >= 260.0
+            && order[active] == PanelId::Music && self.panels[active].has_media() && order.contains(&PanelId::Calendar);
+        if split {
+            if self.agenda.as_ref().is_none_or(|(at, _)| refresh_now.saturating_sub(*at) >= 1000) {
+                self.agenda = Some((refresh_now, self.panels.iter().find_map(|panel| panel.agenda_item())));
+            }
+        } else { self.agenda = None; }
+        let agenda = self.agenda.as_ref().and_then(|(_, item)| item.as_ref());
+        let status = self.system_status.as_ref().filter(|(end, _)| *end > refresh_now);
+        let game_mode = self.cfg.current.island.game_mode;
+        let tray_row = &self.tray_row;
         let panels = &mut self.panels;
         let mut hits = std::mem::take(&mut self.hits);
         hits.clear();
         let mut shapes = Vec::new();
         let res = draw_on(self.visual.content_surface(), &self.dev.dwrite, &self.text, &theme, self.monitor.scale, |p| {
+            marquee.glass = (matches!(size, SizeClass::Music | SizeClass::MicroMusic) && !flush_top).then_some((full, radius));
+            if !flush_top && matches!(size, SizeClass::Expanded | SizeClass::Idle | SizeClass::Music) {
+                p.glass_light(full, radius);
+            }
             match size {
                 SizeClass::Expanded => {
                     if let Some((sky, day)) = sky { draw_weather_vfx(p, full, sky, day, now, rim); }
                     p.keep_shapes();
-                    let header = RectF { x: full.x + 12.0, y: full.y, w: (full.w - 24.0).max(1.0), h: STATUS_HEADER_H };
-                    if live.is_some() && order[active] != PanelId::Music {
-                        draw_expanded_info(p, header, &theme, weather.as_ref(), true);
-                        let wave = RectF { x: header.x + header.w - 48.0, y: header.y + 10.0, w: 44.0, h: 14.0 };
-                        let playing = live.as_ref().is_some_and(|l| l.playing);
-                        if let Some(v) = progress { p.music_progress(wave, v, playing); } else { p.aurora_bars(wave, playing); }
-                    } else { draw_expanded_info(p, header, &theme, weather.as_ref(), false); }
-                    let full = RectF { y: full.y + STATUS_HEADER_H, h: (full.h - STATUS_HEADER_H).max(0.0), ..full };
-                    let area = draw_tabs(p, full, &order, order[active], marker, &mut hits, STATUS_HEADER_H, if live.is_some() && order[active] != PanelId::Music { 124.0 } else { 90.0 });
-                    if matches!(update::status(), Status::Ready(_)) {
-                        draw_update(p, full, order.len(), &mut hits);
+                    let toolbar = RectF { y: full.y + TAB_TOP, h: (full.h - TAB_TOP).max(0.0), ..full };
+                    let ready = matches!(update::status(), Status::Ready(_));
+                    let step = (toolbar.w * 0.085).clamp(16.0, 28.0);
+                    let space = (toolbar.w - 26.0 * order.len() as f32 - 96.0).max(0.0);
+                    // Reserve the slots before Explorer replies, so tabs never jump under a press.
+                    let count = 4.min((space / step) as usize);
+                    let reserve = (count + 2) as f32 * step + 10.0;
+                    let tabs = RectF { w: (toolbar.w - reserve).max(1.0), ..toolbar };
+                    let mut area = draw_tabs(p, tabs, &order, order[active], marker, &mut hits, ready);
+                    area.w += toolbar.w - tabs.w;
+                    if ready { draw_update(p, tabs, order.len(), &mut hits); }
+                    let slot = |i: usize| RectF { x: tabs.x + tabs.w + step * i as f32, y: toolbar.y + 1.0, w: step, h: 27.0 };
+                    for (i, (id, bmp)) in tray_row.iter().take(count).enumerate() {
+                        let r = slot(count.saturating_sub(tray_row.len()) + i);
+                        if let Some(image) = bmp {
+                            p.scaled_image(image, RectF { x: r.x + (step - 16.0) / 2.0, y: r.y + 5.5, w: 16.0, h: 16.0 });
+                        } else {
+                            p.icon('\u{E7C3}', r, 16.0, theme.text);
+                        }
+                        hits.push(HitRegion { rect: r, action: Action::Ctl(crate::controls::panel::CtlAction::TrayIcon(*id)), drag: false });
                     }
+                    let tray = slot(count);
+                    p.icon('\u{E70D}', tray, 13.0, theme.text);
+                    hits.push(HitRegion { rect: tray, action: Action::OpenTray, drag: false });
+                    let game = slot(count + 1);
+                    if game_mode {
+                        let c = theme.accent;
+                        p.round_rect(game, 12.0, config::Rgba(c.0, c.1, c.2, 95));
+                    }
+                    p.icon('\u{E7FC}', game, 16.0, theme.text);
+                    hits.push(HitRegion { rect: game, action: Action::ToggleGameMode, drag: false });
+                    if split {
+                        let side = (area.w * 0.32).clamp(150.0, 218.0);
+                        let right = RectF { x: area.x + area.w - side, w: side, ..area };
+                        area.w -= side + 20.0;
+                        glass_card(p, right, theme.text);
+                        draw_agenda(p, right.inset(8.0), &theme, weather.as_ref(), agenda);
+                        hits.push(HitRegion { rect: right.inset(-4.0), action: Action::OpenAgenda, drag: false });
+                        area = area.inset(6.0);
+                    } else {
+                        let header = RectF { h: STATUS_HEADER_H, y: area.y - 5.0, ..area };
+                        draw_expanded_info(p, header, &theme, weather.as_ref(), live.is_some());
+                        if let Some(l) = &live {
+                            let wave = RectF { x: header.x + header.w - 43.0, y: header.y + 10.0, w: 40.0, h: 14.0 };
+                            if let Some(v) = progress { p.music_progress(wave, v, l.playing); }
+                            else { p.aurora_bars(wave, l.playing); }
+                        }
+                        area.y += STATUS_HEADER_H;
+                        area.h = (area.h - STATUS_HEADER_H).max(1.0);
+                    }
+                    glass_card(p, if split { area.inset(-6.0) } else { area }, theme.text);
                     let first = hits.len();
                     p.push_clip(area);
-                    panels[active].draw(p, area, &mut hits);
+                    let dx = marker.map_or(0.0, |m| m.offset(active));
+                    panels[active].draw(p, RectF { x: area.x + dx, ..area }, &mut hits);
                     p.pop_clip();
                     // Invisible parts must not intercept clicks in adjacent controls.
                     let mut i = first;
@@ -1229,31 +1370,25 @@ impl App {
                             i += 1;
                         } else { hits.remove(i); }
                     }
+                    if let Some((_, k)) = status {
+                        let w = (full.w - 32.0).clamp(1.0, 292.0);
+                        let h = if k.size() == SizeClass::Level { 44.0 } else { 62.0 };
+                        let r = RectF { x: full.x + (full.w - w) * 0.5, y: full.y + full.h - h - 12.0, w, h };
+                        let c = theme.tint;
+                        p.round_rect(r, 18.0, config::Rgba(c.0, c.1, c.2, 255));
+                        p.round_rect_stroke(r, 18.0, 1.0, rim);
+                        hits.push(HitRegion { rect: r, action: Action::OpenSystem, drag: false });
+                        popup::draw(p, r.inset(3.0), k, &mut Vec::new());
+                    }
                     shapes = p.take_shapes();
                 }
                 SizeClass::Slim | SizeClass::MicroMusic | SizeClass::MicroNotification => {
                     let outer = full;
-                    let full = if size == SizeClass::Slim { outer } else { RectF { w: 180.0_f32.min(outer.w * 0.42), ..outer } };
-                    // Horizontal Drop: one compact status line at the top edge.
-                    let (time, weekday, day) = clock::signature_status();
-                    let date = format!("{weekday} {day}");
-                    let date = if p.text_width(&date, &TextStyle { size: 10.0, ..TextStyle::default() }) > full.w - 65.0 { day } else { date };
-                    let time_style = TextStyle { size: 12.0, weight: 600, color: theme.text, align: Align::Center, ..TextStyle::default() };
-                    let mut date_style = TextStyle { size: 10.0, color: theme.subtext, align: Align::Center, ..TextStyle::default() };
-                    let tw = p.text_width(&time, &time_style) + 2.0;
-                    let gap = 8.0;
-                    let available = (full.w - 20.0 - tw - gap).max(1.0);
-                    let dw = p.text_width(&date, &date_style).max(1.0);
-                    date_style.size *= (available / dw).clamp(0.65, 1.0);
-                    let dw = (p.text_width(&date, &date_style) + 2.0).min(available);
-                    let x = full.x + (full.w - tw - gap - dw) / 2.0;
-                    p.push_clip(full);
-                    p.text(&time, RectF { x, w: tw, ..full }, &time_style);
-                    p.round_rect(RectF { x: x + tw + gap / 2.0, y: full.y + 5.0, w: 1.0, h: (full.h - 10.0).max(1.0) }, 0.5, theme.subtext);
-                    p.text(&date, RectF { x: x + tw + gap, w: dw, ..full }, &date_style);
-                    p.pop_clip();
+                    let full = if size == SizeClass::Slim { outer }
+                        else { RectF { w: 216.0_f32.min(outer.w * 0.54), ..outer } };
+                    draw_slim_status(p, full, &theme, weather.as_ref());
                     if size != SizeClass::Slim {
-                        let lane = RectF { x: full.x + full.w + 6.0, w: (outer.w - full.w - 16.0).max(0.0), ..outer };
+                        let lane = RectF { x: full.x + full.w + 6.0, w: (outer.w - full.w - 6.0 - radius.max(10.0)).max(0.0), ..outer };
                         let style = TextStyle { size: 10.0, color: theme.text, ..TextStyle::default() };
                         p.push_clip(lane);
                         if size == SizeClass::MicroMusic {
@@ -1262,7 +1397,10 @@ impl App {
                                 if let Some(bmp) = &l.art { p.image(bmp, art, 4.0); }
                                 else { p.icon('\u{E8D6}', art, 11.0, l.color); }
                                 let wave_w = (lane.w * 0.44).min(104.0).max(0.0);
-                                let wave = RectF { x: lane.x + lane.w - wave_w, y: lane.y + 1.0, w: wave_w, h: (lane.h - 2.0).max(0.0) };
+                                let wave = RectF { x: lane.x + lane.w - wave_w, y: lane.y + 3.0, w: wave_w, h: (lane.h - 6.0).max(0.0) };
+                                marquee.area = wave;
+                                marquee.playing = l.playing;
+                                marquee.progress = progress;
                                 let title = RectF { x: lane.x + 19.0, w: (lane.w - wave_w - 25.0).max(0.0), ..lane };
                                 p.text(&l.title, title, &style);
                                 if let Some(v) = progress { p.music_progress(wave, v, l.playing); } else { p.aurora_bars(wave, l.playing); }
@@ -1317,9 +1455,10 @@ impl App {
                         }
                         marquee.progress = progress;
                         marquee.playing = l.playing;
-                        let mut title_area = live_title_area(full);
+                        // The partial repaint must stay inside the glass, too.
+                        let mut title_area = live_title_area(RectF { y: full.y + 2.0, h: (full.h - 7.0).max(0.0), ..full });
                         if let Some(v) = progress {
-                            title_area.w = (full.x + full.w - 12.0 - title_area.x).max(0.0);
+                            title_area.w = (full.x + full.w - radius.max(12.0) - title_area.x).max(0.0);
                             draw_mini_music_progress(p, title_area, v, l.playing);
                         } else {
                             p.aurora_bars(RectF { x: full.x + full.w - LIVE_PAD - 4.0 - LIVE_BARS_W, y: full.y + (full.h - LIVE_BARS_H) / 2.0, w: LIVE_BARS_W, h: LIVE_BARS_H }, l.playing);
@@ -1479,13 +1618,25 @@ impl App {
         }
     }
 
-    /// Whether the closed island shows the time, which then moves on each
-    /// minute: when idle, or beside the music (#57).
-    /// Fast path: no panel traversal, hit testing, clock or weather work.
+    /// Between full paints only the moving title or waveform needs updating.
     fn tick_marquee(&mut self) {
         let now = marquee_now();
         let progress = self.panels.iter().find(|p| p.live_color().is_some()).and_then(|p| p.activity_progress());
         let state = &mut self.mini_marquee;
+        if self.size == SizeClass::MicroMusic {
+            if !state.playing || state.area.w <= 0.0 || now.saturating_sub(state.last_full) >= 1000 {
+                self.redraw();
+                return;
+            }
+            let wave = state.area;
+            if draw_region(self.visual.content_surface(), &self.dev.dwrite, &self.text,
+                self.cfg.current.active_theme(), self.monitor.scale, wave, |p| {
+                    if let Some((r, radius)) = state.glass { p.glass_light(r, radius); }
+                    if let Some(v) = progress { p.music_progress(wave, v, true); }
+                    else { p.aurora_bars(wave, true); }
+                }).is_err() { self.redraw(); }
+            return;
+        }
         if (!state.scrolling && state.progress.is_none()) || now.saturating_sub(state.last_full) >= 1000 {
             self.redraw();
             return;
@@ -1499,6 +1650,7 @@ impl App {
         let region = state.area;
         let result = draw_region(self.visual.content_surface(), &self.dev.dwrite, &self.text,
             theme, self.monitor.scale, region, |p| {
+                if let Some((r, radius)) = state.glass { p.glass_light(r, radius); }
                 if let Some(v) = state.progress { draw_mini_music_progress(p, state.area, v, state.playing); }
                 paint_marquee(p, theme, state);
             });
@@ -1531,7 +1683,8 @@ impl App {
         };
         let activity = matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music)
             && (self.is_live() || self.panels.iter().any(|p| p.countdown().is_some()));
-        let idle = if !self.paused && self.presence != Presence::Hidden && (self.shows_clock() || activity) && !(self.size == SizeClass::Expanded && want.is_some()) {
+        let covered = matches!(self.size, SizeClass::Slim | SizeClass::MicroMusic) && !self.visual.is_seen();
+        let idle = if !covered && !self.paused && self.presence != Presence::Hidden && (self.shows_clock() || activity) && !(self.size == SizeClass::Expanded && want.is_some()) {
             let counting = self.size != SizeClass::Slim && (activity || self.panels.iter().any(|p| p.countdown().is_some()));
             Some(if matches!(self.size, SizeClass::MicroMusic | SizeClass::Music | SizeClass::Collapsed) && self.is_live() && (self.size == SizeClass::MicroMusic || self.mini_marquee.playing || self.mini_marquee.scrolling) {
                 crate::ui::ANIMATION_FRAME_MS
@@ -1605,6 +1758,7 @@ impl App {
             log::debug(&format!("expand failed: {e}"));
             return;
         }
+        taskbar::tray::island::open(self.tx.clone());
         self.with_active(|p, ctx| p.on_open(ctx));
         self.redraw();
         let _ = self.visual.fade_content(1.0, FADE_IN_MS, FADE_IN_DELAY_MS);
@@ -1612,11 +1766,15 @@ impl App {
 
     fn collapse(&mut self) {
         self.collapse_pending = false;
+        self.opening_press = false;
         self.held_until = None;
         if self.size != SizeClass::Expanded {
             return;
         }
         overlay::set_click_through(self.hwnd(), true);
+        taskbar::tray::island::close();
+        self.system_status = None;
+        self.tray_row.clear();
         self.dwell.block_until_leave();
         self.end_tab_drag();
         self.dragging = None;
@@ -1646,7 +1804,6 @@ impl App {
     /// The dock's battery was clicked: the notch's Quick Controls, or
     /// Windows' own quick settings when the notch can't show them.
     fn open_controls(&mut self) {
-        if self.game_active { return; }
         let tab = self.panels.iter().position(|p| p.id() == PanelId::Controls);
         let can = tab.is_some() && !self.paused && self.presence != Presence::Hidden;
         let open = self.size == SizeClass::Expanded;
@@ -1695,6 +1852,7 @@ impl App {
             self.tab_slide.start(self.active, idx, Self::now_ms());
         }
         self.active = idx;
+        if id == PanelId::Controls { self.system_status = None; }
         self.with_active(|p, ctx| p.on_open(ctx));
         self.redraw();
     }
@@ -1819,6 +1977,31 @@ impl App {
                 // Clicked to search: type at once.
                 *id == PanelId::Search && self.with_active(|p, ctx| p.on_action(&Action::Search(SearchAction::Focus), ctx))
             }
+            Action::ToggleGameMode => {
+                let value = if self.cfg.current.island.game_mode { "false" } else { "true" };
+                match crate::settings::edit::save_key("island", "game_mode", value) {
+                    Ok(_) => self.reload_config(),
+                    Err(e) => self.push_popup(PopupKind::Error(e)),
+                }
+                false
+            }
+            Action::OpenSystem => {
+                let detail = self.system_status.as_ref().and_then(|(_, k)| system_detail(k));
+                self.select_tab(PanelId::Controls);
+                detail.is_some_and(|a| self.with_active(|p, ctx| p.on_action(&a, ctx)))
+            }
+            Action::OpenTray => {
+                self.select_tab(PanelId::Controls);
+                self.with_active(|p, ctx| p.on_action(&Action::Ctl(crate::controls::panel::CtlAction::TrayPage), ctx))
+            }
+            Action::Ctl(crate::controls::panel::CtlAction::TrayIcon(id)) => {
+                self.select_tab(PanelId::Controls);
+                self.with_active(|p, ctx| p.on_action(&Action::Ctl(crate::controls::panel::CtlAction::TrayIcon(*id)), ctx))
+            }
+            Action::OpenAgenda => {
+                self.select_tab(PanelId::Calendar);
+                false
+            }
             Action::Update => {
                 self.install_update();
                 false
@@ -1846,6 +2029,7 @@ impl App {
             self.route_to_panels(&e);
         }
         match e {
+            AppEvent::NativeButtons(id, span) => taskbar::native::buttons(id, span),
             AppEvent::ConfigChanged => self.reload_config(),
             AppEvent::WorkArea => {
                 self.follow_work_area();
@@ -1926,6 +2110,15 @@ impl App {
             | AppEvent::BluetoothDisconnected { .. }
             | AppEvent::WifiChanged { .. }
             => {}
+            AppEvent::IslandTray(generation, icons) => {
+                if taskbar::tray::island::install(generation, icons) {
+                    self.tray_row = taskbar::island_tray().into_iter().take(4).map(|item| {
+                        (item.id, item.bitmap(&self.dev, 32))
+                    }).collect();
+                    self.route_to_panels(&AppEvent::TrayChanged);
+                    if self.size == SizeClass::Expanded { self.redraw(); }
+                }
+            }
             AppEvent::TrayChanged => self.route_to_panels(&e),
         }
     }
@@ -1972,7 +2165,6 @@ impl App {
     /// while it plays (with that option on).
     fn island_theme(&self) -> crate::config::Theme {
         let theme = self.cfg.current.active_theme().clone();
-        if self.cfg.current.theme == "custom_rgb" || self.cfg.current.theme.starts_with("pastel_") { return solid_of(theme); }
         let theme = match self.tinted {
             Some(c) => crate::config::Theme { tint: crate::render::music_tint(theme.tint, c), ..theme },
             None => theme,
@@ -1980,7 +2172,17 @@ impl App {
         let theme = if let Some((sky, day)) = self.weather_tint.filter(|_| self.cfg.current.island.weather_colors) {
             crate::config::Theme { tint: weather_palette(sky, day, theme.text), ..theme }
         } else { theme };
-        solid_of(theme)
+        let config::Rgba(r, g, b, a) = theme.tint;
+        // Increase chroma around the original luminance, keeping text legible.
+        let luma = (r as f32 * 0.30 + g as f32 * 0.59 + b as f32 * 0.11).round();
+        let neutral = r.max(g).max(b) - r.min(g).min(b) < 12;
+        let gain = if luma < 128.0 { 9.0 } else { 2.0 };
+        let fresh = |v: u8| (luma + (v as f32 - luma) * 1.24 + gain).clamp(0.0, 255.0) as u8;
+        let (r, g, b) = if neutral {
+            (fresh(r).saturating_sub(13), fresh(g).saturating_sub(6), fresh(b).saturating_add(16))
+        } else { (fresh(r), fresh(g), fresh(b)) };
+        config::Theme { backdrop: config::Backdrop::Glass,
+            tint: config::Rgba(r, g, b, a.clamp(148, 205)), ..theme }
     }
 
     fn set_island_theme(&mut self) {
@@ -1994,10 +2196,8 @@ impl App {
     /// Tints the island with the playing music's colour, or stops.
     fn follow_music_colour(&mut self, live: Option<crate::config::Rgba>) {
         let want = music_colour(live, self.cfg.current.music.tint, self.size);
-        let solid = solid_closed(self.cfg.current.island.solid, self.size);
-        if want != self.tinted || solid != self.solid_now {
+        if want != self.tinted {
             self.tinted = want;
-            self.solid_now = solid;
             self.set_island_theme();
         }
     }
@@ -2008,6 +2208,7 @@ impl App {
             // Changed in the file: an open Settings window follows too.
             crate::settings::window::reread();
         }
+        self.compact_refresh_at = None;
         self.set_island_theme();
         crate::calendar::feeds::set_notes(self.cfg.current.calendar.notes);
         crate::music::session::set_player(&self.cfg.current.music.player);
@@ -2026,9 +2227,8 @@ impl App {
         }
         self.update_foreground_watch();
         self.tell_tabs();
-        self.fullscreen_reveal = false;
         self.update_game_lock();
-        self.presence = self.compute_presence();
+        (self.fullscreen, self.presence) = self.screen_state();
         if self.size != SizeClass::Expanded && !self.size.is_popup() {
             self.size = self.rest_size();
         }
@@ -2040,10 +2240,7 @@ impl App {
 
     fn set_paused(&mut self, paused: bool) {
         self.paused = paused;
-        if paused && self.fullscreen_reveal {
-            self.fullscreen_reveal = false;
-            self.presence = self.compute_presence();
-        }
+
         self.keep_room();
         taskbar::set_paused(paused);
         if paused {
@@ -2057,10 +2254,9 @@ impl App {
         self.refresh_rest();
     }
 
-    /// Shows/hides the window for pause and fullscreen, and runs the poll only
-    /// while the island is visible.
+    /// Pause hides the overlay. Fullscreen keeps the compact strip available.
     fn apply_visibility(&mut self) {
-        let show = !self.game_active && !self.paused && (self.presence != Presence::Hidden || self.popups.showing_notification());
+        let show = !self.paused && (self.presence != Presence::Hidden || self.popups.showing_notification());
         self.update_volume_keys();
         let _ = self.visual.set_visible(show);
         unsafe {
@@ -2081,7 +2277,7 @@ impl App {
         self.polling = on;
         unsafe {
             if on {
-                SetTimer(Some(self.hwnd()), TIMER_POLL, if self.game_active { 750 } else { POLL_MS }, None);
+                SetTimer(Some(self.hwnd()), TIMER_POLL, POLL_MS, None);
             } else {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_POLL);
             }
@@ -2093,7 +2289,7 @@ impl App {
         if let Some(m) = choose_monitor(&self.cfg.current, Some(&self.monitor.id)) {
             self.monitor = m;
         }
-        if let Err(e) = self.resize_content().and_then(|_| self.place(self.size, false)) {
+        if let Err(e) = self.place(self.size, false) {
             log::debug(&format!("place failed: {e}"));
         }
         self.redraw();
@@ -2116,22 +2312,9 @@ impl App {
         if active == self.game_active { return false; }
         self.game_active = active;
         taskbar::set_game_lock(active);
-        self.set_polling(false);
-        self.fullscreen_reveal = false;
-        self.fullscreen_left_at = None;
         if active {
-            self.presence = Presence::Hidden;
-            unsafe { let _ = ShowWindow(self.hwnd(), SW_HIDE); let _ = ReleaseCapture(); }
             crate::window::pip::close();
             unsafe { let _ = KillTimer(Some(self.hwnd()), TIMER_PIP); }
-            self.touch = None;
-            self.waiting.extend(self.popups.clear());
-            self.waiting.truncate(32);
-            unsafe { let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP); }
-            if self.size.is_popup() { self.close_popup(); }
-            self.collapse();
-            overlay::set_click_through(self.hwnd(), true);
-            self.apply_visibility();
         } else {
             // Restart the normal video-preview lifecycle only after leaving fullscreen.
             unsafe { SetTimer(Some(self.hwnd()), TIMER_PIP, 1000, None); }
@@ -2139,26 +2322,23 @@ impl App {
         true
     }
 
-    fn compute_presence(&self) -> Presence {
-        if self.game_active { return Presence::Hidden; }
-        let cfg = &self.cfg.current.island;
+    fn screen_state(&self) -> (bool, Presence) {
         let screen = self.monitor.rect;
         let windows = foreground::app_windows(screen);
         let (fullscreen, maximized) = foreground::island_screen_state(&windows, screen);
-        if maximized && !fullscreen { Presence::Slim } else { presence(fullscreen, maximized, cfg) }
+        (fullscreen, if fullscreen || maximized { Presence::Slim } else { Presence::Normal })
     }
 
     fn on_foreground(&mut self) {
         let game_changed = self.update_game_lock();
-        if self.game_active { return; }
-        if !self.fullscreen_reveal && self.cfg.current.general.follow == FollowMode::Auto && self.monitor_count > 1
+        if self.cfg.current.general.follow == FollowMode::Auto && self.monitor_count > 1
             && self.size != SizeClass::Expanded && !self.size.is_popup() && !self.pressed_in
             && self.dragging.is_none() && self.bar_drag.is_none() && self.tab_drag.is_none()
         {
             if let Some(m) = choose_monitor(&self.cfg.current, Some(&self.monitor.id)) {
                 if m != self.monitor {
                     self.monitor = m;
-                    if let Err(e) = self.resize_content().and_then(|_| self.place(self.size, false)) {
+                    if let Err(e) = self.place(self.size, false) {
                         log::debug(&format!("monitor placement failed: {e}"));
                     }
                     self.redraw();
@@ -2166,22 +2346,19 @@ impl App {
             }
         }
         self.fullscreen_checked_at = Self::now_ms();
-        let raw = self.compute_presence();
-        if raw != Presence::Hidden {
-            self.fullscreen_reveal = false;
-            self.fullscreen_left_at = None;
-        }
-        let new = if self.fullscreen_reveal { Presence::Normal } else { raw };
-        if new == self.presence && !game_changed {
+        let (fullscreen, new) = self.screen_state();
+        let changed = fullscreen != self.fullscreen;
+        self.fullscreen = fullscreen;
+        if fullscreen && !self.paused { self.come_to_front(); }
+        if new == self.presence && !game_changed && !changed {
             self.keep_room();
             return;
         }
         let was_hidden = self.presence == Presence::Hidden;
         self.presence = new;
         self.keep_room();
-        if self.popups.showing_notification() && self.size.is_popup() {
+        if self.size.is_popup() && self.popups.current(Self::now_ms()).is_some() {
             self.show_current_popup();
-            overlay::set_click_through(self.hwnd(), new == Presence::Hidden);
             if new == Presence::Hidden { self.come_to_front(); }
             self.apply_visibility();
             return;
@@ -2191,7 +2368,7 @@ impl App {
             unsafe { let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP); }
             if self.size.is_popup() { self.close_popup(); }
             self.collapse();
-        } else if new == Presence::Slim && self.size == SizeClass::Expanded {
+        } else if new == Presence::Slim && self.size == SizeClass::Expanded && !game_changed {
             self.collapse();
         } else if self.size != SizeClass::Expanded {
             let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
@@ -2220,66 +2397,45 @@ impl App {
         }
         if self.paused { return; }
         let now = Self::now_ms();
-        if self.game_active {
-            self.on_foreground();
-            return;
-        }
-        // Some borderless players change style without a foreground event.
-        // Reuse the cursor timer, but enumerate windows at most twice a second.
+        // Borderless video can change state without a foreground event.
         if now.saturating_sub(self.fullscreen_checked_at) >= 1500 {
             self.fullscreen_checked_at = now;
-            if self.update_game_lock() { return; }
-            let raw = self.compute_presence();
-            let expected = if self.fullscreen_reveal { Presence::Hidden } else { self.presence };
-            if raw != expected { self.on_foreground(); taskbar::on_foreground(); }
-        }
-        if self.presence == Presence::Hidden {
-            self.follow_cursor();
-            if self.presence != Presence::Hidden || self.popups.showing_notification() { return; }
-            let screen = self.monitor.rect;
-            let mini = island_rect(screen, self.monitor.scale, &self.cfg.current.island, self.rest_size());
-            let edge = RectI { top: screen.top, bottom: screen.top + (8.0 * self.monitor.scale).ceil() as i32, ..mini };
-            if edge.contains(pt.x, pt.y) {
-                self.fullscreen_reveal = true;
-                self.fullscreen_left_at = None;
-                self.presence = Presence::Normal;
-                self.dwell = HoverDwell::default();
-                if let Err(e) = self.place(self.rest_size(), false) {
-                    log::debug(&format!("fullscreen reveal failed: {e}"));
-                    self.fullscreen_reveal = false;
-                    self.presence = Presence::Hidden;
-                    return;
-                }
-                self.redraw();
-                let _ = self.visual.set_content_opacity(1.0);
-                self.come_to_front();
-                self.apply_visibility();
-            }
-            return;
-        }
-        if self.fullscreen_reveal {
-            let inside = hover_zone(self.target_rect, self.monitor.rect.top).contains(pt.x, pt.y);
-            let busy = self.pressed_in || self.dragging.is_some() || self.bar_drag.is_some()
-                || self.tab_drag.is_some() || self.touch.is_some()
-                || held_open(self.held_until, now) || self.panels[self.active].holds_open();
-            if inside || busy {
-                self.fullscreen_left_at = None;
+            if self.screen_state() != (self.fullscreen, self.presence)
+                || self.game_active != (self.cfg.current.island.game_mode && monitors::game_mode_active()) {
+                self.on_foreground();
+                taskbar::on_foreground();
             } else {
-                let left = *self.fullscreen_left_at.get_or_insert(now);
-                if now.saturating_sub(left) >= 180 {
-                    self.fullscreen_reveal = false;
-                    self.fullscreen_left_at = None;
-                    self.on_foreground();
-                }
-                return;
+                // Explorer can reset auto-hide while the foreground HWND
+                // and the island's monitor stay unchanged.
+                taskbar::visibility::foreground();
             }
         }
         if self.dragging.is_some() || self.bar_drag.is_some() || self.tab_drag.is_some() || self.pressed_in {
             return;
         }
+        if self.size != SizeClass::Expanded && !self.size.is_popup() {
+            use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON, VK_MBUTTON};
+            let pressed = [VK_LBUTTON, VK_RBUTTON, VK_MBUTTON].iter()
+                .any(|key| (unsafe { GetAsyncKeyState(key.0 as i32) }) < 0);
+            if matches!(self.size, SizeClass::Slim | SizeClass::MicroMusic) {
+                // Let the browser tab beneath the strip become readable before
+                // the click. The top edge opens the cards immediately.
+                let over = self.target_rect.contains(pt.x, pt.y);
+                let visible = self.fullscreen || !over || (!pressed && self.hot_zone().contains(pt.x, pt.y));
+                if visible != self.visual.is_seen() {
+                    if visible { self.redraw(); }
+                    let _ = self.visual.set_seen(visible, true);
+                    self.update_tick();
+                }
+            }
+            if pressed {
+                self.dwell.block_until_leave();
+                return;
+            }
+        }
         let inside = self.hot_zone().contains(pt.x, pt.y);
         let now = unsafe { GetTickCount64() };
-        let delay = if self.presence == Presence::Slim { self.cfg.current.island.hover_delay_ms.max(350) } else { self.cfg.current.island.hover_delay_ms };
+        let delay = 0;
         if self.size == SizeClass::Expanded {
             self.dwell.update(inside, now, delay);
             if inside {
@@ -2290,7 +2446,7 @@ impl App {
             }
             return;
         }
-        if inside && matches!(self.popups.current(Self::now_ms()), Some(PopupKind::Volume { .. } | PopupKind::Notification { .. })) {
+        if inside && self.popups.current(now).is_some_and(|k| system_popup(k) || matches!(k, PopupKind::Notification { .. })) {
             return;
         }
         if self.dwell.update(inside, now, delay) {
@@ -2423,13 +2579,14 @@ impl App {
 
     /// The area that counts as "on the island" right now.
     fn hot_zone(&self) -> RectI {
-        if self.fullscreen_reveal {
-            hover_zone(self.target_rect, self.monitor.rect.top)
-        } else if self.size == SizeClass::Expanded {
-            hover_zone(self.target_rect, self.area.top)
-        } else if matches!(self.size, SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music) {
-            let h = (4.0 * self.monitor.scale).round().max(1.0) as i32;
-            RectI { bottom: (self.target_rect.top + h).min(self.target_rect.bottom), ..self.target_rect }
+        if self.size == SizeClass::Expanded {
+            self.target_rect
+        } else if !self.size.is_popup() {
+            let r = self.target_rect;
+            if self.presence == Presence::Slim && !self.fullscreen {
+                // The browser still owns all clicks on its tab strip.
+                RectI { bottom: r.top + 2, ..r }
+            } else { r }
         } else {
             let px = |d: f32| (d * self.monitor.scale).round() as i32;
             catch_zone(self.target_rect, self.area.top, self.monitor.rect.top, px(BAR_CLEAR_DIP), px(BAR_CATCH_DIP))
@@ -2462,6 +2619,24 @@ impl App {
 
     pub fn handle_message(&mut self, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
         match msg {
+            windows::Win32::UI::WindowsAndMessaging::WM_NCHITTEST => {
+                use windows::Win32::UI::WindowsAndMessaging::HTTRANSPARENT;
+                let x = lparam.0 as i16 as i32;
+                let y = (lparam.0 >> 16) as i16 as i32;
+                if !self.target_rect.contains(x, y) { return Some(LRESULT(HTTRANSPARENT as isize)); }
+                if self.size != SizeClass::Expanded && !self.size.is_popup() && !self.hot_zone().contains(x, y) {
+                    return Some(LRESULT(HTTRANSPARENT as isize));
+                }
+                let inset = (crate::layout::shoulder_dip(&self.cfg.current.island, self.size) * self.monitor.scale).round() as i32;
+                let body = self.target_rect;
+                let radius = corner_radius(&self.cfg.current.island, self.size, self.monitor.scale);
+                let dx = (x - body.left - inset).min(body.right - 1 - x - inset) as f32;
+                let dy = (if inset > 0 { body.bottom - 1 - y } else { (y - body.top).min(body.bottom - 1 - y) }) as f32;
+                if dx < 0.0 || (radius - dx).max(0.0).powi(2) + (radius - dy).max(0.0).powi(2) > radius * radius {
+                    return Some(LRESULT(HTTRANSPARENT as isize));
+                }
+                None
+            }
             WM_APP_EVENT => {
                 self.tx.begin_drain();
                 let start = Self::now_ms();
@@ -2511,6 +2686,11 @@ impl App {
                 taskbar::visibility::on_message();
                 Some(LRESULT(0))
             }
+            WM_TIMER if wparam.0 == taskbar::native::TIMER_LAYOUT => {
+                unsafe { let _ = KillTimer(Some(self.hwnd()), taskbar::native::TIMER_LAYOUT); }
+                taskbar::native::layout_changed();
+                Some(LRESULT(0))
+            }
             crate::events::WM_APP_NATIVE_TASKBAR => {
                 taskbar::native::on_message();
                 Some(LRESULT(0))
@@ -2527,10 +2707,27 @@ impl App {
                 taskbar::on_foreground();
                 Some(LRESULT(0))
             }
+            WM_MOUSEMOVE if self.size != SizeClass::Expanded && !self.size.is_popup() => {
+                self.on_poll();
+                Some(LRESULT(0))
+            }
+            WM_LBUTTONDOWN if self.size != SizeClass::Expanded && !self.size.is_popup() => {
+                if self.cursor_inside() {
+                    self.pick_first_tab();
+                    self.expand();
+                    self.held_until = Some(Self::now_ms() + DOCK_HOLD_MS);
+                    self.opening_press = true;
+                }
+                Some(LRESULT(0))
+            }
             WM_LBUTTONDOWN if self.size == SizeClass::Expanded && self.grab_bar(lparam) => Some(LRESULT(0)),
             WM_MOUSEMOVE if self.bar_drag.is_some() => {
                 let (x, y) = self.dip_from_lparam(lparam);
                 self.drag_bar(x, y);
+                Some(LRESULT(0))
+            }
+            WM_LBUTTONUP if self.opening_press => {
+                self.opening_press = false;
                 Some(LRESULT(0))
             }
             WM_LBUTTONUP if self.bar_drag.is_some() => {
@@ -2544,7 +2741,14 @@ impl App {
                 Some(LRESULT(0))
             }
             WM_LBUTTONDOWN => {
+                self.opening_press = false;
                 let (x, y) = self.dip_from_lparam(lparam);
+                if matches!(hit_test(&self.hits, x, y).map(|h| &h.action), Some(Action::OpenSystem)) {
+                    let (px, py) = self.island_px(lparam);
+                    self.on_click(px, py);
+                    self.opening_press = true;
+                    return Some(LRESULT(0));
+                }
                 // A mouse may drag a tab; a finger swipes between them.
                 if self.size == SizeClass::Expanded && !touch::from_finger() {
                     if let Some(Action::SelectTab(id)) = hit_test(&self.hits, x, y).map(|h| h.action.clone()) {
@@ -2608,9 +2812,14 @@ impl App {
                 None
             }
             WM_TIMER if wparam.0 == TIMER_IDLE => {
-                // Refresh the compact activity once per second.
+                if matches!(self.size, SizeClass::Slim | SizeClass::MicroMusic) && !self.visual.is_seen() {
+                    return Some(LRESULT(0));
+                }
                 if !self.paused && self.presence != Presence::Hidden && matches!(self.size, SizeClass::Slim | SizeClass::MicroMusic | SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Expanded) {
-                    if self.mini_marquee.progress.is_some() && matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && self.frames.is_none() { self.tick_marquee(); } else { self.redraw(); }
+                    if self.frames.is_none() && (self.size == SizeClass::MicroMusic ||
+                        (self.mini_marquee.progress.is_some() && matches!(self.size, SizeClass::Collapsed | SizeClass::Music))) {
+                        self.tick_marquee();
+                    } else { self.redraw(); }
                 }
                 Some(LRESULT(0))
             }
@@ -2759,7 +2968,7 @@ impl App {
                 }
                 let (x, y) = self.dip_from_lparam(lparam);
                 let notches = self.touch.as_mut().map_or(0, |t| t.move_to(x, y));
-                if notches != 0 && y >= STATUS_HEADER_H + TAB_ROW_HEIGHT {
+                if notches != 0 && y >= TAB_TOP + TAB_ROW_HEIGHT {
                     self.panels[self.active].on_hover(x, y);
                     if self.panels[self.active].on_wheel(notches) {
                         self.redraw();
@@ -2835,9 +3044,14 @@ impl App {
                     let _ = KillTimer(Some(self.hwnd()), TIMER_COLLAPSE);
                 }
                 self.collapse_pending = false;
-                if !self.fullscreen_reveal && !self.pressed_in && self.dragging.is_none() && self.touch.is_none() && self.tab_drag.is_none() && self.bar_drag.is_none() && !held_open(self.held_until, Self::now_ms()) && !self.cursor_inside() && !self.panels[self.active].holds_open() {
+                if !self.pressed_in && self.dragging.is_none() && self.touch.is_none() && self.tab_drag.is_none() && self.bar_drag.is_none() && !held_open(self.held_until, Self::now_ms()) && !self.cursor_inside() && !self.panels[self.active].holds_open() {
                     self.collapse();
                 }
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_STATUS => {
+                unsafe { let _ = KillTimer(Some(self.hwnd()), TIMER_STATUS); }
+                if self.system_status.take().is_some() { self.redraw(); }
                 Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == TIMER_POLL => {
@@ -2880,6 +3094,14 @@ impl App {
                 let (x, y) = self.dip_from_lparam(lparam);
                 if matches!(hit_test(&self.hits, x, y).map(|h| &h.action), Some(Action::ToggleMute)) {
                     self.popup_audio_action(&Action::ToggleMute);
+                    return Some(LRESULT(0));
+                }
+                if let Some(k) = self.popups.current(Self::now_ms()).filter(|k| system_popup(k)) {
+                    let detail = system_detail(k);
+                    self.open_controls();
+                    if self.size == SizeClass::Expanded && let Some(action) = detail {
+                        self.panel_action(&action);
+                    }
                     return Some(LRESULT(0));
                 }
                 if let Some(id) = app_of_popup(self.popups.current(Self::now_ms())).map(str::to_owned) {
@@ -2976,7 +3198,9 @@ impl App {
             WM_RBUTTONUP => {
                 let (x, y) = self.dip_from_lparam(lparam);
                 if let Some(Action::Ctl(crate::controls::panel::CtlAction::TrayIcon(id))) = hit_test(&self.hits, x, y).map(|h| &h.action) {
-                    crate::taskbar::island_tray_click(*id, true);
+                    let action = Action::Ctl(crate::controls::panel::CtlAction::TrayIcon(*id));
+                    self.select_tab(PanelId::Controls);
+                    self.panel_action(&action);
                     return Some(LRESULT(0));
                 }
                 self.show_app_menu();
@@ -3008,6 +3232,7 @@ impl App {
 
 impl Drop for App {
     fn drop(&mut self) {
+        taskbar::tray::island::close();
         crate::window::pip::close();
         taskbar::shutdown();
         tools::convert::end();
@@ -3459,7 +3684,7 @@ mod tests {
 }
 #[test]
 fn status_header_is_not_a_tab() {
-    assert!(!over_tabs(10.0));
-    assert!(over_tabs(STATUS_HEADER_H + 1.0));
-    assert!(!over_tabs(STATUS_HEADER_H + TAB_ROW_HEIGHT));
+    assert!(!over_tabs(1.0));
+    assert!(over_tabs(TAB_TOP + 1.0));
+    assert!(!over_tabs(TAB_TOP + TAB_ROW_HEIGHT));
 }

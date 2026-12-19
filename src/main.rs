@@ -98,6 +98,7 @@ fn run() -> Result<()> {
         }
 
         // Restore a stale marker before GPU initialization, even if the dock is enabled.
+        taskbar::native::region::recover(None);
         taskbar::explorer::recover_at_startup();
         taskbar::visibility::recover_at_startup();
         let (cfg, cfg_err) = app::load_startup_config();

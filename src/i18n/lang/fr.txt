@@ -129,7 +129,6 @@ Found {} events in {} ✓	{} événements trouvés dans {} ✓
 Frequent	Fréquents
 GPU	GPU
 Game Mode	Mode Jeu
-Games and videos get the whole screen	Les jeux et vidéos occupent tout l'écran
 Gap from top	Écart du haut
 General	Général
 Get LibreOffice	Obtenir LibreOffice
@@ -143,8 +142,6 @@ Heavy rain	Fortes pluies
 Hidden	Masqué
 Hidden (password). Click to copy it again.	Masqué (mot de passe). Cliquez pour le recopier.
 Hidden on screen and encrypted for your Windows account	Masqués à l'écran et chiffrés pour votre compte Windows
-Hide in fullscreen	Masquer en plein écran
-How long the pointer rests before it opens	Durée de survol avant l'ouverture
 How long volume, caps lock… popups stay	Durée d'affichage des popups (volume, Verr. Maj…)
 How quickly the island opens and closes	Vitesse d'ouverture et de fermeture de l'îlot
 How thick the line is over maximised windows	Épaisseur de la ligne sur les fenêtres agrandies
@@ -250,6 +247,7 @@ No output device	Aucun périphérique de sortie
 No paired devices	Aucun appareil associé
 No place by that name	Aucun lieu de ce nom
 No sound device	Aucun périphérique audio
+No tray icons	Aucune icône dans la zone de notification
 No wireless displays found	Aucun écran sans fil trouvé
 None. Use the bell-off button on a notification to mute its app.	Aucune. Utilisez le bouton cloche barrée d'une notification pour mettre son application en sourdine.
 None. Use the button on a clipboard item to skip its app.	Aucune. Pour exclure une application, utilisez le bouton de l’un de ses éléments dans le presse-papiers.
@@ -297,7 +295,6 @@ Open Google Calendar's settings with the button below.	Ouvrez les paramètres de
 Open Outlook's shared calendar settings with the button below.	Ouvrez les paramètres des calendriers partagés d'Outlook avec le bouton ci-dessous.
 Open PixelPerch when you sign in	Ouvrir PixelPerch à l'ouverture de session
 Open Todoist's integration settings with the button below.	Ouvrez les paramètres d'intégration de Todoist avec le bouton ci-dessous.
-Open after hovering	Délai avant ouverture
 Open config file	Ouvrir le fichier de configuration
 Open corners	Coins (ouvert)
 Open data folder	Ouvrir le dossier de données
@@ -330,6 +327,7 @@ Privacy and security	Confidentialité et sécurité
 Project	Projeter
 Quick Controls	Contrôles rapides
 Quick settings	Paramètres rapides
+Quiet notifications and pause video previews during games	Mettre les notifications en sourdine et suspendre les aperçus vidéo pendant les jeux
 Quit	Quitter
 RAM	RAM
 Rain	Pluie
@@ -583,7 +581,6 @@ Accent opacity	Accent opacity
 Accent width	Accent width
 Adds a rounded accent. Windows handles all buttons and menus.	Adds a rounded accent. Windows handles all buttons and menus.
 Alignment, auto-hide and system tray	Alignment, auto-hide and system tray
-Hide Island and taskbar decoration during fullscreen	Hide Island and taskbar decoration during fullscreen
 Native taskbar styling	Native taskbar styling
 System background, transparency and accent colour	System background, transparency and accent colour
 Windows colour settings	Windows colour settings

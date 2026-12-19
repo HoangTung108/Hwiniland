@@ -129,7 +129,6 @@ Found {} events in {} ✓	{1} में {0} इवेंट मिले ✓
 Frequent	बार-बार
 GPU	GPU
 Game Mode	गेम मोड
-Games and videos get the whole screen	गेम और वीडियो को पूरी स्क्रीन मिलती है
 Gap from top	ऊपर से दूरी
 General	सामान्य
 Get LibreOffice	LibreOffice पाएँ
@@ -143,8 +142,6 @@ Heavy rain	भारी बारिश
 Hidden	छिपा हुआ
 Hidden (password). Click to copy it again.	छिपा है (पासवर्ड)। फिर से कॉपी करने के लिए क्लिक करें।
 Hidden on screen and encrypted for your Windows account	स्क्रीन पर छिपा और आपके Windows खाते के लिए एन्क्रिप्ट किया हुआ
-Hide in fullscreen	फ़ुल स्क्रीन में छिपाएँ
-How long the pointer rests before it opens	खुलने से पहले पॉइंटर कितनी देर रुके
 How long volume, caps lock… popups stay	वॉल्यूम, Caps Lock… पॉपअप कितनी देर दिखें
 How quickly the island opens and closes	आइलैंड कितनी जल्दी खुलता और बंद होता है
 How thick the line is over maximised windows	अधिकतम विंडो पर लाइन कितनी मोटी हो
@@ -250,6 +247,7 @@ No output device	कोई आउटपुट डिवाइस नहीं
 No paired devices	कोई युग्मित डिवाइस नहीं
 No place by that name	इस नाम की कोई जगह नहीं
 No sound device	कोई ध्वनि डिवाइस नहीं
+No tray icons	सिस्टम ट्रे में कोई आइकन नहीं है
 No wireless displays found	कोई वायरलेस डिस्प्ले नहीं मिला
 None. Use the bell-off button on a notification to mute its app.	कोई नहीं। किसी ऐप को म्यूट करने के लिए उसकी सूचना पर घंटी-बंद बटन का उपयोग करें।
 None. Use the button on a clipboard item to skip its app.	कोई नहीं। किसी ऐप को बाहर रखने के लिए उससे कॉपी किए गए आइटम के बटन पर क्लिक करें।
@@ -297,7 +295,6 @@ Open Google Calendar's settings with the button below.	नीचे दिए �
 Open Outlook's shared calendar settings with the button below.	नीचे दिए बटन से Outlook की साझा कैलेंडर सेटिंग्स खोलें।
 Open PixelPerch when you sign in	साइन इन करने पर PixelPerch खोलें
 Open Todoist's integration settings with the button below.	नीचे दिए बटन से Todoist की इंटीग्रेशन सेटिंग्स खोलें।
-Open after hovering	होवर करने के बाद खोलें
 Open config file	कॉन्फ़िग फ़ाइल खोलें
 Open corners	खुलने पर कोने
 Open data folder	डेटा फ़ोल्डर खोलें
@@ -330,6 +327,7 @@ Privacy and security	गोपनीयता और सुरक्षा
 Project	प्रोजेक्ट
 Quick Controls	त्वरित नियंत्रण
 Quick settings	त्वरित सेटिंग्स
+Quiet notifications and pause video previews during games	गेम खेलते समय सूचनाएँ म्यूट करें और वीडियो का पूर्वावलोकन रोकें
 Quit	बाहर निकलें
 RAM	RAM
 Rain	बारिश
@@ -583,7 +581,6 @@ Accent opacity	Accent opacity
 Accent width	Accent width
 Adds a rounded accent. Windows handles all buttons and menus.	Adds a rounded accent. Windows handles all buttons and menus.
 Alignment, auto-hide and system tray	Alignment, auto-hide and system tray
-Hide Island and taskbar decoration during fullscreen	Hide Island and taskbar decoration during fullscreen
 Native taskbar styling	Native taskbar styling
 System background, transparency and accent colour	System background, transparency and accent colour
 Windows colour settings	Windows colour settings

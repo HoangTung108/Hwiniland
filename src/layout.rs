@@ -163,12 +163,13 @@ pub const SLIM_H_MAX: f32 = 12.0;
 /// Island size in DIPs for a state.
 pub fn island_size_dip(cfg: &IslandCfg, size: SizeClass) -> (f32, f32) {
     match size {
-        SizeClass::Slim => (180.0, 18.0),
-        SizeClass::MicroMusic | SizeClass::MicroNotification => (480.0, 18.0),
-        SizeClass::Idle => ((IDLE_WIDTH + 2.0 * shoulder_dip(cfg, size)).max(cfg.collapsed_w).min(COMPACT_MAX_W), IDLE_HEIGHT),
+        SizeClass::Slim => (242.0, 18.0),
+        SizeClass::MicroMusic => (450.0, 18.0),
+        SizeClass::MicroNotification => (480.0, 18.0),
+        SizeClass::Idle => ((IDLE_WIDTH + 2.0 * shoulder_dip(cfg, size)).max(cfg.collapsed_w).min(COMPACT_MAX_W).min(cfg.expanded_w.max(OPEN_WIDTH_MIN)), IDLE_HEIGHT),
         SizeClass::Collapsed => (cfg.collapsed_w, cfg.collapsed_h),
         SizeClass::Notification => island_size_dip(cfg, SizeClass::Music),
-        SizeClass::Music => (500.0_f32.max(island_size_dip(cfg, SizeClass::Idle).0), 44.0),
+        SizeClass::Music => (500.0, 44.0),
         SizeClass::Level | SizeClass::Popup => {
             let (w, h) = if size == SizeClass::Level { LEVEL_SIZE } else { POPUP_SIZE };
             ((w + 2.0 * shoulder_dip(cfg, size)).min(cfg.expanded_w), h)
@@ -232,7 +233,11 @@ pub fn island_space(screen: RectI, work: Option<RectI>, clear: i32, keeping_room
 /// new place inside it reach the screen a frame apart: the island jumped.)
 /// Closed, the window lets clicks through; open, it is about the open island.
 pub fn frame_rect(monitor: RectI, scale: f32, cfg: &IslandCfg) -> RectI {
-    SizeClass::ALL.iter().map(|s| island_rect(monitor, scale, cfg, *s)).reduce(|a, b| a.union(&b)).unwrap_or_default()
+    let mut frame = SizeClass::ALL.iter().map(|s| island_rect(monitor, scale, cfg, *s)).reduce(|a, b| a.union(&b)).unwrap_or_default();
+    frame.left -= 16;
+    frame.right += 16;
+    frame.bottom += 20;
+    frame
 }
 
 /// Width of the curved "shoulders" where a hanging notch meets the top edge.
@@ -305,8 +310,8 @@ mod tests {
                     assert_eq!(frame.union(&r), frame, "{shape:?} {scale} {size:?}");
                 }
                 let open = island_rect(monitor, scale, &cfg, SizeClass::Expanded);
-                // No more than that: open, it catches the clicks on all of it.
-                assert_eq!((frame.left, frame.right, frame.bottom), (open.left, open.right, open.bottom), "{shape:?} {scale}");
+                // The margins hold the compositor shadow and pass input through.
+                assert_eq!((frame.left, frame.right, frame.bottom), (open.left - 16, open.right + 16, open.bottom + 20), "{shape:?} {scale}");
                 assert_eq!(frame.top, monitor.top, "the slim line is at the very top");
             }
         }
@@ -340,9 +345,9 @@ mod tests {
         for shape in [Shape::Floating, Shape::Hanging] {
             let cfg = IslandCfg { shape, top_offset: 12.0, ..Default::default() };
             let r = island_rect(m, 1.25, &cfg, SizeClass::Slim);
-            assert_eq!(island_size_dip(&cfg, SizeClass::Slim), (180.0, 18.0));
-            assert_eq!((r.width(), r.height(), r.top), (225, 23, 0));
-            assert_eq!(r.left, (1920 - 225) / 2);
+            assert_eq!(island_size_dip(&cfg, SizeClass::Slim), (242.0, 18.0));
+            assert_eq!((r.width(), r.height(), r.top), (303, 23, 0));
+            assert_eq!(r.left, (1920 - 303) / 2);
             assert_eq!(corner_radius(&cfg, SizeClass::Slim, 1.25), 11.25);
         }
     }
@@ -468,7 +473,7 @@ fn notification_matches_music_geometry() {
 fn micro_states_keep_the_same_height() {
     let cfg = IslandCfg::default();
     for size in [SizeClass::MicroMusic, SizeClass::MicroNotification] {
-        assert_eq!(island_size_dip(&cfg, size), (480.0, 18.0));
+        assert_eq!(island_size_dip(&cfg, size), (if size == SizeClass::MicroMusic { 450.0 } else { 480.0 }, 18.0));
         assert_eq!(shoulder_dip(&cfg, size), SHOULDER_DIP);
         assert!(corner_radius(&cfg, size, 1.0) + shoulder_dip(&cfg, size) <= 18.0);
     }

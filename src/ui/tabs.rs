@@ -7,7 +7,7 @@ use crate::ui::hit::{Action, HitRegion};
 use crate::config::Rgba;
 use crate::ui::painter::{Align, Painter, TextStyle};
 
-pub const TAB_ROW_HEIGHT: f32 = 54.0;
+pub const TAB_ROW_HEIGHT: f32 = 34.0;
 const TAB_SIZE: f32 = 32.0;
 /// The room between a tab's content and the island's sides and bottom.
 const PANEL_INSET: f32 = 12.0;
@@ -37,7 +37,7 @@ fn update_place(full: RectF, tabs: usize, word_w: f32) -> RectF {
     let free = row(full, tabs).0 - full.x - 14.0;
     let wide = word_w.max(UPDATE_W);
     let w = if free >= wide + 4.0 { wide } else { ARROW_W };
-    RectF { x: full.x + full.w - 14.0 - w, y: full.y + 8.0, w, h: 24.0 }
+    RectF { x: full.x + full.w - 14.0 - w, y: full.y + 3.0, w, h: 24.0 }
 }
 
 /// A new version can be put in place.
@@ -55,7 +55,7 @@ pub fn draw_update(p: &mut Painter, full: RectF, tabs: usize, hits: &mut Vec<Hit
     hits.push(HitRegion { rect: r, action: Action::Update, drag: false });
 }
 
-const SLIDE_MS: u64 = 180;
+const SLIDE_MS: u64 = 220;
 
 /// Position in tab slots, so the marker follows the row at any width.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -65,6 +65,11 @@ pub struct Marker {
 }
 
 impl Marker {
+    pub fn offset(self, index: usize) -> f32 {
+        let delta = index as f32 - self.slot;
+        32.0 * delta / (1.0 + delta.abs())
+    }
+
     fn resting(index: usize) -> Self {
         Self { slot: index as f32, stretch: 0.0 }
     }
@@ -90,7 +95,7 @@ impl TabSlide {
             return None;
         }
         let t = elapsed as f32 / SLIDE_MS as f32;
-        let ease = t * t * (3.0 - 2.0 * t);
+        let ease = t * t * t * (10.0 + t * (6.0 * t - 15.0));
         let slot = from.slot + (to as f32 - from.slot) * ease;
         let stretch = (4.0 * t * (1.0 - t)).max(from.stretch * (1.0 - ease));
         Some(Marker { slot, stretch })
@@ -103,32 +108,31 @@ impl TabSlide {
 
 /// Draws tab icons centred in the top row (the active one bright with a dot
 /// under it) and returns the remaining area.
-pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelId, marker: Option<Marker>, hits: &mut Vec<HitRegion>, header_h: f32, header_side: f32) -> RectF {
-    // On very narrow islands keep the status text clear.
-    let header_h = if full.w >= 4.0 * header_side { header_h } else { 0.0 };
-    let n = order.len().max(1) as f32;
-    let side = if header_h > 0.0 { header_side } else { SIDE.min(full.w.max(0.0) * 0.15) };
-    let step = ((full.w - 2.0 * side).max(0.0) / n).min(TAB_SIZE + TAB_GAP);
-    let mut x = full.x + (full.w - n * step) / 2.0;
-    let diameter = (step - 3.0).clamp(1.0, 27.0);
-    let y = if header_h > 0.0 { full.y - header_h / 2.0 - diameter / 2.0 } else { full.y + 2.0 };
-    let theme = p.theme.clone();
-    let left = x;
-    // Lower half of an ellipse, centred on the date above the toolbar.
-    let arc = |slot: f32| {
-        let u = if order.len() > 1 { 2.0 * slot / (order.len() - 1) as f32 - 1.0 } else { 0.0 };
-        (if header_h > 0.0 { 52.0 } else { 22.0 }) * (1.0 - u * u).max(0.0).sqrt()
+pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelId, marker: Option<Marker>, hits: &mut Vec<HitRegion>, update: bool) -> RectF {
+    let (left, step) = if update { row(full, order.len()) } else {
+        let n = order.len().max(1) as f32;
+        let step = ((full.w - 24.0).max(0.0) / n).min(TAB_SIZE + TAB_GAP);
+        (full.x + (full.w - n * step) / 2.0, step)
     };
+    let mut x = left;
+    let diameter = (step - 4.0).clamp(1.0, 27.0);
+    let y = full.y + 1.0;
+    let theme = p.theme.clone();
+    let slot = marker.map(|m| m.slot);
     for (index, &id) in order.iter().enumerate() {
-        let r = RectF { x, y: y + arc(index as f32), w: step, h: diameter + 3.0 };
+        let r = RectF { x, y, w: step, h: diameter + 3.0 };
         let tile = RectF { x: x + (step - diameter) / 2.0, y: r.y, w: diameter, h: diameter };
         let selected = id == active;
+        let glow = slot.map_or(if selected { 1.0 } else { 0.0 }, |s| (1.0 - (s - index as f32).abs()).max(0.0));
         let a = if selected { theme.accent } else { theme.text };
-        p.round_rect(tile, diameter / 2.0, Rgba(a.0, a.1, a.2, if selected { 65 } else { 15 }));
-        p.sheen(tile, diameter / 2.0, Rgba(255, 255, 255, 255), 52);
-        p.round_rect_stroke(tile, diameter / 2.0, 0.8, Rgba(a.0, a.1, a.2, if selected { 110 } else { 32 }));
-        p.icon(id.glyph(), tile, 15.0_f32.min(diameter * 0.65), theme.text);
-        p.light_as(tile, TAB_LIGHT_R.min(diameter / 2.0));
+        let radius = diameter * 0.5;
+        if glow > 0.01 {
+            p.round_rect(tile, radius, Rgba(a.0, a.1, a.2, (glow * 66.0) as u8));
+            p.sheen(tile, radius, Rgba(255, 255, 255, 255), (glow * 55.0) as u8);
+            p.round_rect_stroke(tile, radius, 0.8, Rgba(a.0, a.1, a.2, (glow * 75.0) as u8));
+        }
+        p.icon(id.glyph(), tile, 15.0_f32.min(diameter * 0.65), if selected { theme.text } else { theme.subtext });
+        p.light_as(tile, TAB_LIGHT_R.min(radius));
         hits.push(HitRegion { rect: r, action: Action::SelectTab(id), drag: false });
         x += step;
     }
@@ -136,7 +140,7 @@ pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelI
         let dot = marker.unwrap_or_else(|| Marker::resting(index));
         let center = left + (dot.slot + 0.5) * step;
         let w = 4.0 + 8.0 * dot.stretch;
-        p.round_rect(RectF { x: center - w / 2.0, y: y + arc(dot.slot) + diameter + 1.0, w, h: 2.0 }, 1.0, theme.accent);
+        p.round_rect(RectF { x: center - w / 2.0, y: y + diameter + 1.0, w, h: 2.0 }, 1.0, theme.accent);
     }
     // The same room at the sides and below (#22).
     RectF { x: full.x + PANEL_INSET, y: full.y + TAB_ROW_HEIGHT + 4.0, w: full.w - 2.0 * PANEL_INSET, h: full.h - TAB_ROW_HEIGHT - 4.0 - PANEL_INSET }

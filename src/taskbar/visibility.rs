@@ -3,11 +3,12 @@
 //! Uses the existing foreground notifications; no timer, cursor hook or worker.
 use std::{cell::{Cell, RefCell}, path::PathBuf};
 use windows::Win32::{
-    Foundation::{HWND, LPARAM, WPARAM},
+    Foundation::{HWND, LPARAM, RECT, WPARAM},
+    Graphics::Gdi::{GetMonitorInfoW, MonitorFromWindow, MONITOR_DEFAULTTONEAREST, MONITORINFO},
     System::Threading::GetCurrentProcessId,
     UI::{
         Shell::{ABM_GETSTATE, ABM_SETSTATE, ABS_ALWAYSONTOP, ABS_AUTOHIDE, APPBARDATA, SHAppBarMessage},
-        WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId, GetWindowLongW,
+        WindowsAndMessaging::{GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId, GetWindowLongW,
             IsZoomed, IsIconic, IsWindowArranged, GWL_EXSTYLE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, PostMessageW},
     },
 };
@@ -23,8 +24,8 @@ thread_local! {
 #[derive(Default)]
 struct Policy {
     mode: NativeTaskbarBehavior,
-    /// Last policy decision; no shell call unless this changes, or Explorer restarts.
-    last: Option<bool>,
+    /// Bound retries while Explorer is changing the work area.
+    retry_after: Option<(bool, std::time::Instant)>,
     /// Capture the Windows preference before changing it, only once per session.
     baseline: Option<bool>,
     /// Until configured, leave all Windows settings alone.
@@ -109,9 +110,20 @@ fn foreground_overlay() -> Option<bool> {
             "Windows.UI.Core.CoreWindow" | "MultitaskingViewFrame" | "#32768") {
             return None;
         }
-        // IsWindowArranged is already used by the app's foreground watcher.
-        if IsZoomed(h).as_bool() || IsWindowArranged(h).as_bool() ||
-            monitors::game_mode_active() { return Some(true); }
+        if IsZoomed(h).as_bool() || IsWindowArranged(h).as_bool() { return Some(true); }
+        // F11 and borderless players can retain caption/resize flags. Use
+        // their actual monitor, independently of Game Mode and island location.
+        let mut info = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
+        let mut r = RECT::default();
+        if GetWindowRect(h, &mut r).is_ok()
+            && GetMonitorInfoW(MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST), &mut info).as_bool()
+        {
+            let m = info.rcMonitor;
+            if r.left <= m.left + 1 && r.top <= m.top + 1
+                && r.right >= m.right - 1 && r.bottom >= m.bottom - 1 {
+                return Some(true);
+            }
+        }
         let ex = GetWindowLongW(h,GWL_EXSTYLE) as u32;
         if ex & (WS_EX_TOOLWINDOW.0 | WS_EX_TOPMOST.0) != 0 { return None; }
         Some(false)
@@ -134,12 +146,14 @@ impl Policy {
             // not on foreground events. Retry pending crash recovery too.
             restore_saved();
             self.baseline = None;
-            self.last = None;
+            self.retry_after = None;
             return;
         }
         let covering = if self.mode == NativeTaskbarBehavior::Smart { foreground_overlay() } else { None };
         let Some(want) = desired(self.mode, covering) else { return; };
-        if self.last == Some(want) { return; }
+        if self.retry_after.is_some_and(|(requested, until)| requested == want && std::time::Instant::now() < until) {
+            return;
+        }
         let Some(main) = explorer::explorer_main_tray() else { return; };
         let state = shell_state();
         if auto_hide(state) != want {
@@ -161,9 +175,10 @@ impl Policy {
                 self.baseline = Some(baseline);
             }
             apply_shell(main,state,want);
+            self.retry_after = Some((want, std::time::Instant::now() + std::time::Duration::from_millis(250)));
+        } else {
+            self.retry_after = None;
         }
-        // Do not fight Explorer/Settings repeatedly on every foreground message.
-        self.last = Some(want);
     }
 }
 
@@ -182,17 +197,17 @@ pub fn sync(mode: NativeTaskbarBehavior, owner: HWND) {
         if s.initialized && s.mode == mode { return false; }
         s.initialized = true;
         s.mode = mode;
-        s.last = None;
+        s.retry_after = None;
         true
     });
     if changed { queue(); }
 }
 
 pub fn foreground() {
-    if STATE.with(|s| s.try_borrow().map_or(false, |s| s.initialized && s.mode == NativeTaskbarBehavior::Smart)) { queue(); }
+    if STATE.with(|s| s.try_borrow().is_ok_and(|s| s.initialized && s.mode != NativeTaskbarBehavior::Windows)) { queue(); }
 }
 pub fn shell_changed() {
-    STATE.with(|s| { if let Ok(mut s) = s.try_borrow_mut() { s.last = None; } });
+    STATE.with(|s| { if let Ok(mut s) = s.try_borrow_mut() { s.retry_after = None; } });
     queue();
 }
 pub fn on_message() {

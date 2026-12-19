@@ -141,7 +141,6 @@ Frequent
 GPU
 Game Mode
 GameMode
-Games and videos get the whole screen
 Gap from top
 General
 Get LibreOffice
@@ -155,9 +154,6 @@ Heavy rain
 Hidden
 Hidden (password). Click to copy it again.
 Hidden on screen and encrypted for your Windows account
-Hide Island and taskbar decoration during fullscreen
-Hide in fullscreen
-How long the pointer rests before it opens
 How long volume, caps lock… popups stay
 How quickly the island opens and closes
 How thick the line is over maximised windows
@@ -267,6 +263,7 @@ No output device
 No paired devices
 No place by that name
 No sound device
+No tray icons
 No wireless displays found
 None. Use the bell-off button on a notification to mute its app.
 None. Use the button on a clipboard item to skip its app.
@@ -314,7 +311,6 @@ Open Google Calendar's settings with the button below.
 Open Outlook's shared calendar settings with the button below.
 Open PixelPerch when you sign in
 Open Todoist's integration settings with the button below.
-Open after hovering
 Open config file
 Open corners
 Open data folder
@@ -353,6 +349,7 @@ Privacy and security
 Project
 Quick Controls
 Quick settings
+Quiet notifications and pause video previews during games
 Quit
 RAM
 RGB — Blue

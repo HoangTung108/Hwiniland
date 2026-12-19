@@ -129,7 +129,6 @@ Found {} events in {} ✓	在 {1} 中找到 {0} 个日程 ✓
 Frequent	常用
 GPU	GPU
 Game Mode	游戏模式
-Games and videos get the whole screen	让游戏和视频占满整个屏幕
 Gap from top	与顶部的间距
 General	常规
 Get LibreOffice	获取 LibreOffice
@@ -143,8 +142,6 @@ Heavy rain	大雨
 Hidden	隐藏
 Hidden (password). Click to copy it again.	已隐藏（密码）。单击可再次复制。
 Hidden on screen and encrypted for your Windows account	在屏幕上隐藏，并针对你的 Windows 帐户加密
-Hide in fullscreen	全屏时隐藏
-How long the pointer rests before it opens	指针停留多久后打开
 How long volume, caps lock… popups stay	音量、大写锁定等弹窗的显示时长
 How quickly the island opens and closes	灵动岛打开和关闭的速度
 How thick the line is over maximised windows	窗口最大化时细线的粗细
@@ -250,6 +247,7 @@ No output device	没有输出设备
 No paired devices	没有已配对的设备
 No place by that name	找不到该地点
 No sound device	没有声音设备
+No tray icons	没有托盘图标
 No wireless displays found	未找到无线显示器
 None. Use the bell-off button on a notification to mute its app.	无。在通知上使用静音铃铛按钮，即可将其应用静音。
 None. Use the button on a clipboard item to skip its app.	暂无。点击剪贴板条目旁的按钮，即可排除复制该内容的来源应用。
@@ -297,7 +295,6 @@ Open Google Calendar's settings with the button below.	使用下面的按钮打�
 Open Outlook's shared calendar settings with the button below.	使用下面的按钮打开 Outlook 的共享日历设置。
 Open PixelPerch when you sign in	登录时打开 PixelPerch
 Open Todoist's integration settings with the button below.	使用下面的按钮打开 Todoist 的集成设置。
-Open after hovering	悬停后打开
 Open config file	打开配置文件
 Open corners	展开时圆角
 Open data folder	打开数据文件夹
@@ -330,6 +327,7 @@ Privacy and security	隐私和安全性
 Project	投影
 Quick Controls	快捷控制
 Quick settings	快速设置
+Quiet notifications and pause video previews during games	游戏时静音通知并暂停视频预览
 Quit	退出
 RAM	RAM
 Rain	雨
@@ -583,7 +581,6 @@ Accent opacity	Accent opacity
 Accent width	Accent width
 Adds a rounded accent. Windows handles all buttons and menus.	Adds a rounded accent. Windows handles all buttons and menus.
 Alignment, auto-hide and system tray	Alignment, auto-hide and system tray
-Hide Island and taskbar decoration during fullscreen	Hide Island and taskbar decoration during fullscreen
 Native taskbar styling	Native taskbar styling
 System background, transparency and accent colour	System background, transparency and accent colour
 Windows colour settings	Windows colour settings

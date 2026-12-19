@@ -74,7 +74,9 @@ pub enum CtlAction {
     ProjectRow(ProjectMode),
     CastRow,
     TrayPage,
-    TrayIcon(crate::taskbar::tray::parse::TrayId),
+    TrayIcon(u64),
+    TrayMixer,
+    TrayWindow,
     TrayNext,
     NetworkSettings,
 }
@@ -500,8 +502,10 @@ pub struct ControlsPanel {
     /// A network or device being connected (cleared by the next state).
     pending: Option<String>,
     tray_page: bool,
+    tray_selected: Option<u64>,
+    tray_more: bool,
     tray_offset: usize,
-    tray_icons: Vec<(crate::taskbar::tray::host::Icon, Option<windows::Win32::Graphics::Direct2D::ID2D1Bitmap1>)>,
+    tray_icons: Vec<(crate::taskbar::tray::island::Item, Option<windows::Win32::Graphics::Direct2D::ID2D1Bitmap1>)>,
 }
 
 impl ControlsPanel {
@@ -523,6 +527,8 @@ impl ControlsPanel {
             detail_scroll: 0.0,
             pending: None,
             tray_page: false,
+            tray_selected: None,
+            tray_more: false,
             tray_offset: 0,
             tray_icons: Vec::new(),
         }
@@ -530,10 +536,16 @@ impl ControlsPanel {
 
     fn refresh_tray(&mut self, ctx: &Ctx) {
         let icons = crate::taskbar::island_tray();
+        self.tray_more = icons.len() > 8;
+        if let Some(id) = self.tray_selected {
+            if let Some(i) = icons.iter().position(|v| v.id == id) {
+                self.tray_offset = i / 8 * 8;
+            } else { self.tray_selected = None; }
+        }
         self.tray_offset = self.tray_offset.min(icons.len().saturating_sub(1) / 8 * 8);
         let old = std::mem::take(&mut self.tray_icons);
         self.tray_icons = icons.into_iter().skip(self.tray_offset).take(8).map(|ic| {
-            let bmp = old.iter().find(|(prev, _)| prev.id == ic.id && prev.icon.as_ref().map(|h| h.handle()) == ic.icon.as_ref().map(|h| h.handle())).map(|(_, bmp)| bmp.clone()).unwrap_or_else(|| ic.icon.as_ref().and_then(|h| crate::render::image::icon_bitmap(ctx.dev, h.handle(), 32).ok()));
+            let bmp = old.iter().find(|(prev, _)| prev.id == ic.id && prev.icon.as_ref().map(|h| h.handle()) == ic.icon.as_ref().map(|h| h.handle())).map(|(_, bmp)| bmp.clone()).unwrap_or_else(|| ic.bitmap(ctx.dev, 40));
             (ic, bmp)
         }).collect();
     }
@@ -1138,6 +1150,7 @@ impl Panel for ControlsPanel {
         self.service = None;
         self.state = None;
         self.tray_page = false;
+        self.tray_selected = None;
         self.tray_offset = 0;
         self.tray_icons.clear();
         self.dragging = None;
@@ -1159,10 +1172,34 @@ impl Panel for ControlsPanel {
             p.icon('\u{E72B}', back, 14.0, fg);
             hits.push(HitRegion { rect: back, action: Action::Ctl(CtlAction::TrayPage), drag: false });
             p.text(tr("Tray icons"), RectF { x: area.x + 36.0, w: (area.w - 72.0).max(1.0), h: 26.0, ..area }, &st);
-            let next = RectF { x: area.x + area.w - 32.0, ..back };
+            if self.tray_more {
+                let next = RectF { x: area.x + area.w - 32.0, ..back };
             card(p, next);
             p.icon('\u{E76C}', next, 14.0, fg);
             hits.push(HitRegion { rect: next, action: Action::Ctl(CtlAction::TrayNext), drag: false });
+            }
+            let selected = self.tray_icons.iter().find(|(ic, _)| Some(ic.id) == self.tray_selected);
+            let footer = if selected.is_some() { 40.0_f32.min(area.h * 0.33) } else { 0.0 };
+            if let Some((item, _)) = selected {
+                let cell = footer.min(area.w / 5.0);
+                let y = area.y + area.h - footer;
+                let actions = [
+                    ('\u{E767}', CtlAction::TrayMixer),
+                    ('\u{E701}', CtlAction::More(TileId::Wifi)),
+                    ('\u{E702}', CtlAction::More(TileId::Bluetooth)),
+                    ('\u{E8A7}', CtlAction::TrayWindow),
+                ];
+                let n = if item.exe.is_empty() { 3 } else { 4 };
+                let start = area.x + area.w - cell * n as f32;
+                p.text(&item.tip, RectF { x: area.x + 5.0, y, w: (start - area.x - 10.0).max(1.0), h: footer }, &st);
+                for (i, (glyph, action)) in actions.into_iter().take(n).enumerate() {
+                    let r = RectF { x: start + i as f32 * cell, y, w: cell, h: footer }.inset(2.0);
+                    card(p, r);
+                    p.icon(glyph, r, 15.0, fg);
+                    hits.push(HitRegion { rect: r, action: Action::Ctl(action), drag: false });
+                }
+            }
+            let area = RectF { h: area.h - footer, ..area };
             // Prefer a single horizontal strip on wide dashboards, two rows otherwise.
             let cols: usize = if area.w >= 460.0 { 8 } else { 4 };
             let rows = 8_usize.div_ceil(cols);
@@ -1170,6 +1207,10 @@ impl Panel for ControlsPanel {
             let cell = ((area.w - 2.0 * gap - (cols - 1) as f32 * gap) / cols as f32)
                 .min((area.h - 36.0 - (rows - 1) as f32 * gap) / rows as f32).clamp(1.0, 52.0);
             let count = self.tray_icons.len().min(8);
+            if count == 0 {
+                p.text(tr("No tray icons"), area, &st);
+                return;
+            }
             let used_rows = count.max(1).div_ceil(cols);
             let height = used_rows as f32 * cell + (used_rows - 1) as f32 * gap;
             let y = area.y + 30.0 + ((area.h - 30.0 - height) / 2.0).max(0.0);
@@ -1179,6 +1220,9 @@ impl Panel for ControlsPanel {
                 let x = area.x + (area.w - width) / 2.0;
                 let r = RectF { x: x + (i % cols) as f32 * (cell + gap), y: y + (i / cols) as f32 * (cell + gap), w: cell, h: cell };
                 card(p, r);
+                if self.tray_selected == Some(ic.id) {
+                    p.round_rect_stroke(r.inset(1.0), 10.0, 1.5, p.theme.accent);
+                }
                 let sz = 28.0_f32.min(cell * 0.65);
                 let icon = RectF { x: r.x + (cell - sz) / 2.0, y: r.y + (cell - sz) / 2.0, w: sz, h: sz };
                 if let Some(bmp) = bmp { p.scaled_image(bmp, icon); }
@@ -1243,10 +1287,38 @@ impl Panel for ControlsPanel {
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
         let Action::Ctl(a) = a else { return false };
         match a {
-            CtlAction::TrayPage => { self.tray_page = !self.tray_page; self.tray_offset = 0; if self.tray_page { self.refresh_tray(ctx); } else { self.tray_icons.clear(); } true }
-            CtlAction::TrayNext => { self.tray_offset += 8; if self.tray_offset >= crate::taskbar::island_tray().len() { self.tray_offset = 0; } self.refresh_tray(ctx); true }
-            CtlAction::TrayIcon(id) => { crate::taskbar::island_tray_click(*id, false); false }
-            CtlAction::NetworkSettings => { self.act(ControlAction::Open("ms-settings:network-status")); false }
+            CtlAction::TrayPage => {
+                self.tray_selected = None;
+                self.tray_page = !self.tray_page;
+                self.tray_offset = 0;
+                if self.tray_page { self.refresh_tray(ctx); }
+                else { self.tray_icons.clear(); }
+                true
+            }
+            CtlAction::TrayNext => { self.tray_selected = None; self.tray_offset += 8; if self.tray_offset >= crate::taskbar::island_tray().len() { self.tray_offset = 0; } self.refresh_tray(ctx); true }
+            CtlAction::TrayIcon(id) => {
+                self.tray_page = true;
+                self.tray_selected = Some(*id);
+                self.refresh_tray(ctx);
+                true
+            }
+            CtlAction::TrayMixer => {
+                self.tray_page = false;
+                self.close_detail();
+                self.apps_open = true;
+                self.outputs_open = false;
+                self.apps_scroll = 0.0;
+                true
+            }
+            CtlAction::TrayWindow => {
+                if let Some((item, _)) = self.tray_icons.iter().find(|(i, _)| Some(i.id) == self.tray_selected)
+                    && !item.exe.is_empty() && let Some(window) = crate::taskbar::winwatch::enum_tasks()
+                        .into_iter().find(|w| w.exe.eq_ignore_ascii_case(&item.exe)) {
+                    crate::taskbar::winwatch::activate(window.hwnd);
+                }
+                false
+            }
+            CtlAction::NetworkSettings => self.open_detail(DetailKind::Wifi),
             CtlAction::Slider(_) => false,
             CtlAction::Slide(s, f, done) => self.slide(*s, *f, *done),
             CtlAction::ShowOutputs => {
@@ -1285,6 +1357,7 @@ impl Panel for ControlsPanel {
                 true
             }
             CtlAction::More(id) => {
+                self.tray_page = false;
                 match detail_kind_of(*id) {
                     Some(kind) => self.open_detail(kind),
                     None => false,

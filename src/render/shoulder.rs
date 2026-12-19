@@ -121,6 +121,7 @@ struct Piece {
     root: ContainerVisual,
     backdrop: SpriteVisual,
     tint: SpriteVisual,
+    rim: SpriteVisual,
 }
 
 pub struct Shoulders {
@@ -140,12 +141,13 @@ impl Shoulders {
             root.SetIsVisible(false)?;
             let backdrop = c.CreateSpriteVisual()?;
             let tint = c.CreateSpriteVisual()?;
-            for v in [&backdrop, &tint] {
+            let rim = c.CreateSpriteVisual()?;
+            for v in [&backdrop, &tint, &rim] {
                 v.SetRelativeSizeAdjustment(Vector2 { x: 1.0, y: 1.0 })?;
                 root.Children()?.InsertAtTop(v)?;
             }
             parent.Children()?.InsertAtBottom(&root)?;
-            Ok(Piece { root, backdrop, tint })
+            Ok(Piece { root, backdrop, tint, rim })
         };
         Ok(Self { c: c.clone(), factory: factory.clone(), island: island.clone(), pieces: [piece()?, piece()?], size_px: 0.0, edge: Edge::Top, metallic: false })
     }
@@ -158,12 +160,15 @@ impl Shoulders {
         Ok(())
     }
 
-    /// Reuse the existing tint sprite for the outer rim; no extra surface.
-    pub fn set_metallic_brushes(&mut self, base: &CompositionBrush, rim: &CompositionBrush) -> Result<()> {
-        self.set_brushes(base, Some(rim))?;
+    /// Keep the glass tint intact underneath the narrow outer arc.
+    pub fn set_rim(&mut self, rim: &CompositionBrush) -> Result<()> {
+        for p in &self.pieces { p.rim.SetBrush(rim)?; }
         if !self.metallic {
             self.metallic = true;
-            if self.size_px > 0.0 { self.update_rim(self.size_px)?; }
+            if self.size_px > 0.0 && self.edge == Edge::Top {
+                self.update_rim(self.size_px)?;
+                for p in &self.pieces { p.rim.SetIsVisible(true)?; }
+            }
         }
         Ok(())
     }
@@ -177,12 +182,12 @@ impl Shoulders {
             for (r, reverse) in [(s, false), (s + 1.0, true)] {
                 for j in 0..=48 {
                     let k = if reverse { 48-j } else { j };
-                    let a = -((1.0 - 1.0 / s.max(1.0)).clamp(0.0, 1.0)).asin() * k as f32 / 48.0;
+                    let a = -FRAC_PI_2 * k as f32 / 48.0;
                     pts.push(Vector2 { x: mirror(r*a.cos()), y: s+r*a.sin() });
                 }
             }
             let geo = self.c.CreatePathGeometryWithPath(&path(&self.factory, &pts)?)?;
-            p.tint.SetClip(&self.c.CreateGeometricClipWithGeometry(&geo)?)?;
+            p.rim.SetClip(&self.c.CreateGeometricClipWithGeometry(&geo)?)?;
         }
         Ok(())
     }
@@ -212,6 +217,7 @@ impl Shoulders {
             const EXPR: &str = "Vector3(island.Offset.X + ax * (island.Size.X - s), island.Offset.Y + ay * (island.Size.Y - s), 0)";
             for (i, p) in self.pieces.iter().enumerate() {
                 let first = i == 0;
+                p.rim.SetIsVisible(edge == Edge::Top && self.metallic)?;
                 p.root.SetSize(Vector2 { x: s, y: s })?;
                 let geo = self.c.CreatePathGeometryWithPath(&path(&self.factory, &shoulder_piece(edge, s, first))?)?;
                 p.root.SetClip(&self.c.CreateGeometricClipWithGeometry(&geo)?)?;

@@ -146,7 +146,7 @@ fn held_icon(s: &IconSetting, w: &Owner, uid: u32) -> Icon {
     }
 }
 
-fn icon_from_png(png: &[u8]) -> Option<Arc<OwnedIcon>> {
+pub(super) fn icon_from_png(png: &[u8]) -> Option<Arc<OwnedIcon>> {
     let (w, h, px) = decode(png).map_err(|e| log::debug(&format!("tray: saved picture failed: {e}"))).ok()?;
     let data = icon_resource(w, h, &without_backing(w as usize, h as usize, px));
     let icon = unsafe { CreateIconFromResourceEx(&data, true, ICON_FORMAT, w as i32, h as i32, LR_DEFAULTCOLOR) }.ok()?;

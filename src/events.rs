@@ -109,6 +109,8 @@ pub enum AppEvent {
     Identity(crate::setup::identity::Outcome),
     /// An app added, changed or removed a tray icon.
     TrayChanged,
+    IslandTray(u64, Vec<crate::taskbar::tray::island::Item>),
+    NativeButtons(isize, Vec<(i32, i32)>),
 }
 
 /// Cloneable, thread-safe handle for sending events to the UI thread.

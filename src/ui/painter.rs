@@ -337,6 +337,18 @@ impl Painter<'_> {
         unsafe { self.ctx.FillRoundedRectangle(&rr, &brush) }
     }
 
+    /// A shared reflection on the island and dock.
+    pub fn glass_light(&mut self, r: RectF, radius: f32) {
+        if r.w <= 2.0 || r.h <= 2.0 { return; }
+        let white = Rgba(255, 255, 255, 255);
+        self.sheen(r, radius, white, 43);
+        let from = Vector2 { x: r.x, y: r.y };
+        let to = Vector2 { x: r.x + r.w * 0.68, y: r.y + r.h };
+        let Some(brush) = self.gradient(white, 85, from, to) else { return };
+        let edge = D2D1_ROUNDED_RECT { rect: d2d_rect(r.inset(0.75)), radiusX: radius, radiusY: radius };
+        unsafe { self.ctx.DrawRoundedRectangle(&edge, &brush, 0.9, None) }
+    }
+
     /// Clips drawing to `r` until `pop_clip`.
     pub fn push_clip(&mut self, r: RectF) {
         unsafe { self.ctx.PushAxisAlignedClip(&d2d_rect(r), D2D1_ANTIALIAS_MODE_PER_PRIMITIVE) }
@@ -806,7 +818,7 @@ pub mod shot {
         clear(name, w as u32, 260, |p| {
             let mut hits = Vec::new();
             let full = RectF { x: 0.0, y: 0.0, w, h: 260.0 };
-            let area = crate::ui::tabs::draw_tabs(p, full, &order, id, None, &mut hits, 0.0, 44.0);
+            let area = crate::ui::tabs::draw_tabs(p, full, &order, id, None, &mut hits, false);
             f(p, area, &mut hits);
         });
     }

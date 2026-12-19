@@ -100,7 +100,7 @@ impl TimePanel {
         }
     }
 
-    fn draw_head(&self, p: &mut Painter, r: RectF, today: i64, hits: &mut Vec<HitRegion>) {
+    fn draw_head(&self, p: &mut Painter, r: RectF, hits: &mut Vec<HitRegion>) {
         let theme = p.theme.clone();
         let pills = [(tr("Today"), TimeAction::Today, self.shown == Shown::Today), (tr("7 days"), TimeAction::Week, self.shown == Shown::Week)];
         let confirm = clear_confirmed(self.clear_armed, tick_ms());
@@ -223,7 +223,7 @@ impl Panel for TimePanel {
         self.clear_armed = self.clear_armed.filter(|t| clear_confirmed(Some(*t), tick_ms()));
         let (left, right) = crate::layout::split_columns(area, crate::layout::CONTENT_GAP,
             (area.w * 0.40).clamp(150.0, 260.0), 180.0);
-        self.draw_head(p, left, today, hits);
+        self.draw_head(p, left, hits);
         self.draw_total(p, RectF { x: left.x + 2.0, y: left.y + PILL_H + 8.0, w: left.w - 2.0, ..left }, today);
         let top = PILL_H + 8.0 + 58.0;
         self.draw_days(p, RectF { y: left.y + top, h: left.h - top, ..left }, today, hits);

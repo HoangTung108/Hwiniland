@@ -1,10 +1,9 @@
-//! The notification area: icons apps add with `Shell_NotifyIcon`. Apps
-//! send them to the first `Shell_TrayWnd` window; while our taskbar runs
-//! that is ours, and every message is passed on to Windows' own.
+//! Explorer owns tray registration and input.
 
 pub mod click;
 pub mod held;
 pub mod host;
+pub mod island;
 pub mod parse;
 pub mod settings;
 pub mod store;

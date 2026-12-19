@@ -129,7 +129,6 @@ Found {} events in {} ✓	{1} içinde {0} etkinlik bulundu ✓
 Frequent	Sık kullanılanlar
 GPU	GPU
 Game Mode	Oyun Modu
-Games and videos get the whole screen	Oyunlar ve videolar tüm ekranı kullanır
 Gap from top	Üste uzaklık
 General	Genel
 Get LibreOffice	LibreOffice'i edinin
@@ -143,8 +142,6 @@ Heavy rain	Şiddetli yağmur
 Hidden	Gizli
 Hidden (password). Click to copy it again.	Gizli (parola). Yeniden kopyalamak için tıklayın.
 Hidden on screen and encrypted for your Windows account	Ekranda gizlenir ve Windows hesabınız için şifrelenir
-Hide in fullscreen	Tam ekranda gizle
-How long the pointer rests before it opens	Açılmadan önce işaretçinin ne kadar bekleyeceği
 How long volume, caps lock… popups stay	Ses düzeyi, Caps Lock… açılır pencerelerinin ekranda kalma süresi
 How quickly the island opens and closes	Adanın ne kadar hızlı açılıp kapandığı
 How thick the line is over maximised windows	Ekranı kaplayan pencerelerin üstündeki çizginin kalınlığı
@@ -250,6 +247,7 @@ No output device	Çıkış cihazı yok
 No paired devices	Eşleştirilmiş cihaz yok
 No place by that name	Bu adla bir yer bulunamadı
 No sound device	Ses cihazı yok
+No tray icons	Sistem tepsisinde simge yok
 No wireless displays found	Kablosuz ekran bulunamadı
 None. Use the bell-off button on a notification to mute its app.	Yok. Bir uygulamayı sessize almak için bildirimindeki üstü çizili zil düğmesini kullanın.
 None. Use the button on a clipboard item to skip its app.	Henüz yok. Bir uygulamayı hariç tutmak için o uygulamadan kopyaladığınız pano öğesinin yanındaki düğmeyi kullanın.
@@ -297,7 +295,6 @@ Open Google Calendar's settings with the button below.	Aşağıdaki düğmeyle G
 Open Outlook's shared calendar settings with the button below.	Aşağıdaki düğmeyle Outlook paylaşılan takvim ayarlarını açın.
 Open PixelPerch when you sign in	Oturum açınca PixelPerch açılsın
 Open Todoist's integration settings with the button below.	Aşağıdaki düğmeyle Todoist tümleştirme ayarlarını açın.
-Open after hovering	Üzerine gelince açılma süresi
 Open config file	Yapılandırma dosyasını aç
 Open corners	Köşeler (açık)
 Open data folder	Veri klasörünü aç
@@ -330,6 +327,7 @@ Privacy and security	Gizlilik ve güvenlik
 Project	Yansıt
 Quick Controls	Hızlı Denetimler
 Quick settings	Hızlı ayarlar
+Quiet notifications and pause video previews during games	Oyun sırasında bildirimleri sessize al ve video önizlemelerini duraklat
 Quit	Çıkış
 RAM	RAM
 Rain	Yağmur
@@ -583,7 +581,6 @@ Accent opacity	Accent opacity
 Accent width	Accent width
 Adds a rounded accent. Windows handles all buttons and menus.	Adds a rounded accent. Windows handles all buttons and menus.
 Alignment, auto-hide and system tray	Alignment, auto-hide and system tray
-Hide Island and taskbar decoration during fullscreen	Hide Island and taskbar decoration during fullscreen
 Native taskbar styling	Native taskbar styling
 System background, transparency and accent colour	System background, transparency and accent colour
 Windows colour settings	Windows colour settings

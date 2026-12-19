@@ -129,7 +129,6 @@ Found {} events in {} ✓	{1}에서 일정 {0}개를 찾음 ✓
 Frequent	자주 사용
 GPU	GPU
 Game Mode	게임 모드
-Games and videos get the whole screen	게임과 동영상이 화면 전체를 사용합니다
 Gap from top	위쪽과의 간격
 General	일반
 Get LibreOffice	LibreOffice 받기
@@ -143,8 +142,6 @@ Heavy rain	폭우
 Hidden	숨김
 Hidden (password). Click to copy it again.	숨김(암호). 클릭하면 다시 복사합니다.
 Hidden on screen and encrypted for your Windows account	화면에서 숨기고 Windows 계정용으로 암호화합니다
-Hide in fullscreen	전체 화면에서 숨기기
-How long the pointer rests before it opens	열리기 전 포인터를 올려 둘 시간
 How long volume, caps lock… popups stay	볼륨, Caps Lock… 팝업이 표시되는 시간
 How quickly the island opens and closes	아일랜드가 열리고 닫히는 속도
 How thick the line is over maximised windows	최대화된 창 위에 표시되는 선의 두께
@@ -250,6 +247,7 @@ No output device	출력 장치 없음
 No paired devices	페어링된 장치 없음
 No place by that name	해당 이름의 장소가 없습니다
 No sound device	사운드 장치 없음
+No tray icons	트레이 아이콘 없음
 No wireless displays found	무선 디스플레이를 찾을 수 없음
 None. Use the bell-off button on a notification to mute its app.	없음. 알림의 종 끄기 단추를 눌러 해당 앱을 음소거하세요.
 None. Use the button on a clipboard item to skip its app.	없음. 클립보드 항목의 버튼을 눌러 복사한 원본 앱을 제외하세요.
@@ -297,7 +295,6 @@ Open Google Calendar's settings with the button below.	아래 단추로 Google C
 Open Outlook's shared calendar settings with the button below.	아래 단추로 Outlook의 공유 캘린더 설정을 여세요.
 Open PixelPerch when you sign in	로그인할 때 PixelPerch 열기
 Open Todoist's integration settings with the button below.	아래 단추로 Todoist의 통합 설정을 여세요.
-Open after hovering	마우스를 올린 후 열기
 Open config file	구성 파일 열기
 Open corners	열림 상태 모서리
 Open data folder	데이터 폴더 열기
@@ -330,6 +327,7 @@ Privacy and security	개인 정보 및 보안
 Project	프로젝트
 Quick Controls	빠른 컨트롤
 Quick settings	빠른 설정
+Quiet notifications and pause video previews during games	게임 중 알림을 음소거하고 동영상 미리 보기 일시 중지
 Quit	종료
 RAM	RAM
 Rain	비
@@ -583,7 +581,6 @@ Accent opacity	Accent opacity
 Accent width	Accent width
 Adds a rounded accent. Windows handles all buttons and menus.	Adds a rounded accent. Windows handles all buttons and menus.
 Alignment, auto-hide and system tray	Alignment, auto-hide and system tray
-Hide Island and taskbar decoration during fullscreen	Hide Island and taskbar decoration during fullscreen
 Native taskbar styling	Native taskbar styling
 System background, transparency and accent colour	System background, transparency and accent colour
 Windows colour settings	Windows colour settings

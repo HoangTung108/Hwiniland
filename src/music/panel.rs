@@ -18,15 +18,15 @@ use crate::events::{AppEvent, EventSender};
 use crate::layout::RectF;
 use crate::log;
 use crate::panels::{Ctx, Live, Panel, PanelId};
-use crate::render::image::{accent_from_pixels, decode_pixels, upload_pbgra};
+use crate::render::image::{decode_pixels, upload_pbgra};
 use crate::ui::brand::Brands;
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 /// Original thumbnail plus a single cached, premultiplied cover for the large view.
-const ART_DECODE_PX: u32 = 1920;
-const COVER_W: u32 = 1350;
-const COVER_H: u32 = 1080;
+const ART_DECODE_PX: u32 = 640;
+const COVER_W: u32 = 600;
+const COVER_H: u32 = 480;
 const COVER_ASPECT: f32 = COVER_W as f32 / COVER_H as f32;
 const GLYPH_MUSIC: char = '\u{E8D6}';
 const FRAME_MS: u32 = crate::ui::ANIMATION_FRAME_MS;
@@ -120,6 +120,23 @@ struct MusicLayout {
 
 fn music_layout(area: RectF, with_volume: bool, with_lyrics: bool) -> MusicLayout {
     let (w, h) = (area.w.max(0.0), area.h.max(0.0));
+    // The compact card uses a square cover beside the title and full-width
+    // controls below. Keep all drag regions within the same card.
+    if h >= 190.0 && w >= 240.0 && (w < 470.0 || h >= 220.0) {
+        let volume_h = if with_volume { 24.0 } else { 0.0 };
+        let lyrics_h = if with_lyrics { 34.0 } else { 0.0 };
+        let header_h = (h - 94.0 - volume_h - lyrics_h).clamp(38.0, 76.0);
+        let gap = ((h - header_h - 86.0 - volume_h - lyrics_h) / 3.0).max(1.0);
+        let cover = RectF { w: header_h, h: header_h, ..area };
+        let title = RectF { x: area.x + header_h + 12.0, w: w - header_h - 12.0, h: header_h.min(57.0),
+            y: area.y + (header_h - 57.0).max(0.0) / 2.0 };
+        let wave = RectF { y: area.y + header_h + gap, h: 26.0, ..area };
+        let times = RectF { y: wave.y + wave.h, h: 16.0, ..area };
+        let transport = RectF { y: times.y + times.h + gap, h: 44.0, ..area };
+        let volume = with_volume.then_some(RectF { y: transport.y + transport.h, h: 22.0, ..area });
+        let lyrics = with_lyrics.then_some(RectF { y: area.y + h - 32.0, h: 32.0, ..area });
+        return MusicLayout { cover: Some(cover), title, wave, times, transport, volume, lyrics };
+    }
     let cover_w = (h * COVER_ASPECT).min(w * 0.44).min(w - 260.0 - 12.0).min(360.0).max(0.0);
     let cover = if cover_w >= 72.0 {
         let cover_h = cover_w / COVER_ASPECT;
@@ -276,14 +293,14 @@ fn draw_controls(
     for (x, a) in [(cx - step, MusicAction::Prev), (cx, MusicAction::PlayPause), (cx + step, MusicAction::Next)] {
         let rect = RectF { x: x - radius, y: cy - radius, w: radius * 2.0, h: radius * 2.0 };
         let face = rect.inset(2.0);
-        let corner = (face.h * 0.40).max(0.0);
+        let corner = face.h / 2.0;
         let main = a == MusicAction::PlayPause;
         let k = glow.filter(|(pressed, _)| *pressed == a).map_or(0.0, |(_, k)| k);
         let eased = k * k * (3.0 - 2.0 * k);
         let bg = if main { Rgba(accent.0, accent.1, accent.2, (180.0 + eased * 75.0) as u8) }
-            else { Rgba(c.0, c.1, c.2, (15.0 + eased * 40.0) as u8) };
+            else { Rgba(c.0, c.1, c.2, (eased * 40.0) as u8) };
         p.round_rect(face, corner, bg);
-        p.round_rect_stroke(face, corner, 1.0, Rgba(c.0, c.1, c.2, if main { 50 } else { 20 }));
+        if main { p.sheen(face, corner, Rgba(255, 255, 255, 255), 60); }
         if main {
             // Translucent accent remains readable even on a very dark theme.
             let ink = ink_on(accent);
@@ -373,6 +390,7 @@ pub struct MusicPanel {
     snap: Option<MediaSnapshot>,
     art_src: Option<Arc<Vec<u8>>>,
     art: Option<ID2D1Bitmap1>,
+    expanded: bool,
     faded_cover: Option<ID2D1Bitmap1>,
     art_accent: Option<Rgba>,
     /// Seek fraction while the user drags the bar.
@@ -404,6 +422,7 @@ impl MusicPanel {
             snap: None,
             art_src: None,
             art: None,
+            expanded: false,
             faded_cover: None,
             art_accent: None,
             drag: None,
@@ -495,30 +514,33 @@ impl MusicPanel {
             (None, None) => true,
             _ => false,
         };
-        if same {
-            return;
-        }
-        self.art = None;
-        self.faded_cover = None;
-        self.art_accent = None;
-        if let Some(bytes) = &src {
-            match decode_pixels(bytes, ART_DECODE_PX) {
-                Ok((w, h, px)) => {
-                    self.art_accent = accent_from_pixels(&px);
-                    match upload_pbgra(ctx.dev, w, h, &px) {
-                        Ok(bitmap) => self.art = Some(bitmap),
-                        Err(e) => log::debug(&format!("album thumbnail upload failed: {e}")),
+        if !same {
+            self.art = None;
+            self.art_accent = None;
+            self.faded_cover = None;
+            if let Some(bytes) = &src {
+                match crate::render::image::decode_art(ctx.dev, bytes, 160) {
+                    Ok(thumbnail) => {
+                        self.art = Some(thumbnail.bitmap);
+                        self.art_accent = thumbnail.accent;
                     }
-                    let cover = cover_pixels(w, h, &px);
-                    match upload_pbgra(ctx.dev, COVER_W, COVER_H, &cover) {
-                        Ok(bitmap) => self.faded_cover = Some(bitmap),
-                        Err(e) => log::debug(&format!("faded album cover upload failed: {e}")),
-                    }
+                    Err(e) => log::debug(&format!("album thumbnail failed: {e}")),
                 }
-                Err(e) => log::debug(&format!("album art decode failed: {e}")),
+            }
+            self.art_src = src;
+        }
+        // The thumbnail and accent stay stable when switching tabs. Only
+        // the expanded player holds a full-size texture.
+        let card = ctx.cfg.panels.iter().any(|name| PanelId::from_config_name(name) == Some(PanelId::Calendar));
+        if self.expanded && !card && self.faded_cover.is_none() && let Some(bytes) = &self.art_src {
+            let cover = decode_pixels(bytes, ART_DECODE_PX).and_then(|(w, h, px)| {
+                upload_pbgra(ctx.dev, COVER_W, COVER_H, &cover_pixels(w, h, &px))
+            });
+            match cover {
+                Ok(bitmap) => self.faded_cover = Some(bitmap),
+                Err(e) => log::debug(&format!("album cover failed: {e}")),
             }
         }
-        self.art_src = src;
     }
 
     /// Optimistic local update so buttons feel instant; the next snapshot
@@ -540,7 +562,9 @@ impl MusicPanel {
     fn draw_art(&self, p: &mut Painter, art: RectF) {
         let theme = p.theme.clone();
         p.push_clip(art);
-        if let Some(bmp) = &self.faded_cover {
+        if art.w == art.h && let Some(bmp) = &self.art {
+            p.image(bmp, art, art.h * 0.21);
+        } else if let Some(bmp) = &self.faded_cover {
             p.scaled_image(bmp, art);
         } else if let Some(bmp) = &self.art {
             // The unfaded thumbnail remains usable if the second upload failed.
@@ -559,12 +583,16 @@ impl Panel for MusicPanel {
     }
 
     fn on_open(&mut self, ctx: &mut Ctx) {
+        self.expanded = true;
+        self.update_art(ctx);
         if self.snap.is_none() {
             self.places = empty::places(ctx.dev, &ctx.cfg.music.player, ctx.cfg.taskbar.pinned.as_deref().unwrap_or_default(), ctx.cfg.music.icons_only);
         }
     }
 
     fn on_close(&mut self, _ctx: &mut Ctx) {
+        self.expanded = false;
+        self.faded_cover = None;
         self.places = Vec::new();
         self.brands = Brands::default();
         self.drag = None;
@@ -724,6 +752,8 @@ impl Panel for MusicPanel {
         let age = self.pressed.map(|(_, at)| now_ms().saturating_sub(at));
         frame_interval(moving, age)
     }
+
+    fn has_media(&self) -> bool { self.snap.is_some() }
 
     fn activity_progress(&self) -> Option<f32> {
         let s = self.snap.as_ref()?;

@@ -129,7 +129,6 @@ Found {} events in {} ✓	Tìm thấy {} sự kiện trong {} ✓
 Frequent	Thường dùng
 GPU	GPU
 Game Mode	Chế độ trò chơi
-Games and videos get the whole screen	Trò chơi và video chiếm toàn màn hình
 Gap from top	Khoảng cách từ trên
 General	Chung
 Get LibreOffice	Tải LibreOffice
@@ -143,8 +142,6 @@ Heavy rain	Mưa lớn
 Hidden	Ẩn
 Hidden (password). Click to copy it again.	Đã ẩn (mật khẩu). Nhấp để sao chép lại.
 Hidden on screen and encrypted for your Windows account	Được ẩn trên màn hình và mã hóa cho tài khoản Windows của bạn
-Hide in fullscreen	Ẩn khi toàn màn hình
-How long the pointer rests before it opens	Thời gian con trỏ dừng trước khi mở
 How long volume, caps lock… popups stay	Thời gian hiện các popup âm lượng, caps lock…
 How quickly the island opens and closes	Tốc độ island mở và đóng
 How thick the line is over maximised windows	Độ dày của đường kẻ trên các cửa sổ phóng to
@@ -250,6 +247,7 @@ No output device	Không có thiết bị đầu ra
 No paired devices	Không có thiết bị đã ghép nối
 No place by that name	Không có địa điểm nào mang tên đó
 No sound device	Không có thiết bị âm thanh
+No tray icons	Không có biểu tượng trong khay hệ thống
 No wireless displays found	Không tìm thấy màn hình không dây
 None. Use the bell-off button on a notification to mute its app.	Không có. Dùng nút chuông gạch chéo trên thông báo để tắt thông báo của ứng dụng đó.
 None. Use the button on a clipboard item to skip its app.	Chưa có. Để loại trừ một ứng dụng, hãy dùng nút bên cạnh mục đã sao chép từ ứng dụng đó trong bảng nhớ tạm.
@@ -297,7 +295,6 @@ Open Google Calendar's settings with the button below.	Mở cài đặt Google C
 Open Outlook's shared calendar settings with the button below.	Mở cài đặt lịch chia sẻ của Outlook bằng nút bên dưới.
 Open PixelPerch when you sign in	Mở PixelPerch khi bạn đăng nhập
 Open Todoist's integration settings with the button below.	Mở cài đặt tích hợp của Todoist bằng nút bên dưới.
-Open after hovering	Mở sau khi di chuột
 Open config file	Mở tệp cấu hình
 Open corners	Góc khi mở
 Open data folder	Mở thư mục dữ liệu
@@ -330,6 +327,7 @@ Privacy and security	Quyền riêng tư & bảo mật
 Project	Chiếu
 Quick Controls	Điều khiển nhanh
 Quick settings	Cài đặt nhanh
+Quiet notifications and pause video previews during games	Tắt tiếng thông báo và tạm dừng xem trước video khi chơi game
 Quit	Thoát
 RAM	RAM
 Rain	Mưa
@@ -583,7 +581,6 @@ Accent opacity	Độ đậm viền nhấn
 Accent width	Chiều dài viền nhấn
 Adds a rounded accent. Windows handles all buttons and menus.	Thêm viền nhấn bo tròn. Windows xử lý tất cả nút và menu.
 Alignment, auto-hide and system tray	Căn lề, tự ẩn và khay hệ thống
-Hide Island and taskbar decoration during fullscreen	Ẩn Island và trang trí thanh tác vụ khi toàn màn hình
 Native taskbar styling	Trang trí thanh tác vụ gốc
 System background, transparency and accent colour	Màu nền hệ thống, độ trong suốt, màu nhấn
 Windows colour settings	Cài đặt màu Windows

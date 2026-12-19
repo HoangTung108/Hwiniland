@@ -51,6 +51,7 @@ pub fn run(pid: u32) {
             Err(e) => log::debug(&format!("watchdog: can't watch {pid}: {e}")),
         }
     }
+    super::native::region::recover(Some(pid));
     let marker = explorer::read_marker();
     let shutting_down = unsafe { GetSystemMetrics(SM_SHUTTINGDOWN) } != 0;
     if let Some(m) = marker.filter(|_| should_restore(true, shutting_down)) {

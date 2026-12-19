@@ -47,6 +47,7 @@ impl RenderDevice {
             let d2d_factory: ID2D1Factory1 = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, None)?;
             let dxgi_device: IDXGIDevice = d3d.cast()?;
             let d2d = d2d_factory.CreateDevice(&dxgi_device)?;
+            d2d.SetMaximumTextureMemory(4 * 1024 * 1024);
             let dwrite: IDWriteFactory = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED)?;
 
             let compositor = Compositor::new()?;

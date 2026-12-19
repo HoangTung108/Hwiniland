@@ -129,7 +129,6 @@ Found {} events in {} ✓	Событий в «{1}»: {0} ✓
 Frequent	Частые
 GPU	ГП
 Game Mode	Игровой режим
-Games and videos get the whole screen	Игры и видео занимают весь экран
 Gap from top	Отступ сверху
 General	Общие
 Get LibreOffice	Скачать LibreOffice
@@ -143,8 +142,6 @@ Heavy rain	Ливень
 Hidden	Скрыт
 Hidden (password). Click to copy it again.	Скрыто (пароль). Щелкните, чтобы скопировать снова.
 Hidden on screen and encrypted for your Windows account	Скрыто на экране и зашифровано для вашей учетной записи Windows
-Hide in fullscreen	Скрывать в полноэкранном режиме
-How long the pointer rests before it opens	Сколько держать указатель до открытия
 How long volume, caps lock… popups stay	Сколько видны окна громкости, Caps Lock…
 How quickly the island opens and closes	Как быстро остров открывается и закрывается
 How thick the line is over maximised windows	Толщина линии над развернутыми окнами
@@ -250,6 +247,7 @@ No output device	Нет устройства вывода
 No paired devices	Нет сопряженных устройств
 No place by that name	Место с таким названием не найдено
 No sound device	Нет звукового устройства
+No tray icons	В области уведомлений нет значков
 No wireless displays found	Беспроводные дисплеи не найдены
 None. Use the bell-off button on a notification to mute its app.	Нет. Чтобы заглушить приложение, нажмите кнопку с перечеркнутым колокольчиком в его уведомлении.
 None. Use the button on a clipboard item to skip its app.	Нет. Чтобы исключить приложение, нажмите кнопку у скопированного из него элемента буфера обмена.
@@ -297,7 +295,6 @@ Open Google Calendar's settings with the button below.	Откройте наст
 Open Outlook's shared calendar settings with the button below.	Откройте параметры общих календарей Outlook кнопкой ниже.
 Open PixelPerch when you sign in	Открывать PixelPerch при входе в систему
 Open Todoist's integration settings with the button below.	Откройте настройки интеграций Todoist кнопкой ниже.
-Open after hovering	Открывать после наведения
 Open config file	Открыть файл конфигурации
 Open corners	Углы в открытом виде
 Open data folder	Открыть папку данных
@@ -330,6 +327,7 @@ Privacy and security	Конфиденциальность и защита
 Project	Проецирование
 Quick Controls	Быстрое управление
 Quick settings	Быстрые настройки
+Quiet notifications and pause video previews during games	Отключать звук уведомлений и приостанавливать предпросмотр видео во время игр
 Quit	Выход
 RAM	ОЗУ
 Rain	Дождь
@@ -583,7 +581,6 @@ Accent opacity	Accent opacity
 Accent width	Accent width
 Adds a rounded accent. Windows handles all buttons and menus.	Adds a rounded accent. Windows handles all buttons and menus.
 Alignment, auto-hide and system tray	Alignment, auto-hide and system tray
-Hide Island and taskbar decoration during fullscreen	Hide Island and taskbar decoration during fullscreen
 Native taskbar styling	Native taskbar styling
 System background, transparency and accent colour	System background, transparency and accent colour
 Windows colour settings	Windows colour settings

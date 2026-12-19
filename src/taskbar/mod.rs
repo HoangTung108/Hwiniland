@@ -137,6 +137,8 @@ enum Mode {
     Real,
     /// Drawn over Windows' taskbar for a look; changes nothing in Windows.
     Preview,
+    /// A compositor dock over the desktop. Never reserves a work area.
+    Floating,
 }
 
 /// `preview` wins over `enabled`, so a look never hides Windows' bar.
@@ -146,9 +148,9 @@ pub fn takes_over(t: &TaskbarCfg) -> bool {
     mode_of(t) == Some(Mode::Real)
 }
 
-fn mode_of(_t: &TaskbarCfg) -> Option<Mode> {
-    // Even an old config enabling the replacement must use Explorer.
-    None
+fn mode_of(t: &TaskbarCfg) -> Option<Mode> {
+    (t.enabled && !t.preview && t.native_opacity > 0.0
+        && t.native_behavior != crate::config::NativeTaskbarBehavior::Windows).then_some(Mode::Floating)
 }
 
 /// Whether a config change needs the bars re-created (rather than redrawn).
@@ -388,17 +390,53 @@ pub(super) fn game_locked() -> bool { GAME_LOCKED.get() }
 
 pub fn set_game_lock(locked: bool) {
     GAME_LOCKED.set(locked);
-    native::game(locked);
+    native::foreground();
+    visibility::foreground();
 }
 
 pub fn sync_island_theme(theme: &Theme) {
     native::theme(theme);
+    if floating() { run(Deferred::Theme(theme.clone())); }
 }
 
-/// Explorer is always the taskbar. Hwiniland only draws the optional rail.
-pub fn sync(cfg: &Config, _dev: &RenderDevice, tx: &EventSender) {
-    native::sync(&cfg.taskbar, cfg.active_theme(), tx.hwnd());
-    visibility::sync(cfg.taskbar.native_behavior, tx.hwnd());
+fn floating() -> bool {
+    HOST.with(|slot| slot.try_borrow().is_ok_and(|s| s.as_ref().is_some_and(|h| h.mode == Mode::Floating)))
+}
+
+fn floating_here(x: i32, y: i32) -> bool {
+    HOST.with(|slot| slot.try_borrow().is_ok_and(|s| s.as_ref().is_some_and(|h|
+        h.mode == Mode::Floating && h.bars.iter().any(|b| b.dock().is_some() && b.monitor.rect.contains(x, y)))))
+}
+
+pub fn sync(cfg: &Config, dev: &RenderDevice, tx: &EventSender) {
+    use crate::config::{BarEdge, BarHide, BarShape, BarWidth, NativeTaskbarBehavior};
+    native::sync(&cfg.taskbar, cfg.active_theme(), tx, dev);
+    if mode_of(&cfg.taskbar).is_some() && native::protected() {
+        let mut overlay = cfg.clone();
+        let bar = &mut overlay.taskbar;
+        bar.shape = BarShape::Island;
+        bar.edge = BarEdge::Bottom;
+        bar.width = BarWidth::Fit;
+        bar.autohide = true;
+        bar.under = true;
+        bar.hide = if bar.native_behavior == NativeTaskbarBehavior::Overlay { BarHide::Always } else { BarHide::Maximized };
+        bar.start = false;
+        bar.search = false;
+        bar.mic = false;
+        bar.network = false;
+        bar.net_speed = false;
+        bar.language = false;
+        bar.desktop = false;
+        bar.clock = false;
+        run(Deferred::Sync(Box::new(overlay), dev.clone(), tx.clone()));
+    } else if floating() {
+        run(Deferred::Shutdown);
+    }
+    // Keep Explorer in one state. Only our compositor moves on focus changes.
+    let mode = if floating() { NativeTaskbarBehavior::Overlay }
+        else if cfg.taskbar.enabled { cfg.taskbar.native_behavior } else { NativeTaskbarBehavior::Windows };
+    visibility::sync(mode, tx.hwnd());
+    native::foreground();
 }
 
 fn sync_slot(slot: &mut Option<Host>, cfg: &Config, dev: &RenderDevice, tx: &EventSender) {
@@ -416,7 +454,7 @@ fn sync_slot(slot: &mut Option<Host>, cfg: &Config, dev: &RenderDevice, tx: &Eve
         }
         h.set_theme(cfg.active_theme());
         h.lang = shown_lang(h.cfg.language);
-        h.refresh_tray();
+        if h.mode != Mode::Floating { h.refresh_tray(); }
         if h.flyout.as_ref().is_some_and(|f| f.flyout.kind == flyout::FlyoutKind::TrayOverflow && !h.bar_has_tray(f.bar)) {
             h.close_flyout();
         }
@@ -436,11 +474,11 @@ pub fn on_event(_e: &AppEvent) {
     // Explorer handles application, tray, media and notification events.
 }
 
-pub fn on_foreground() { native::foreground(); visibility::foreground(); }
+pub fn on_foreground() { if floating() { run(Deferred::Foreground); } native::foreground(); visibility::foreground(); }
 
-pub fn on_displays_changed() { native::shell_changed(); visibility::shell_changed(); }
+pub fn on_displays_changed() { if floating() { run(Deferred::Displays); } native::shell_changed(); visibility::shell_changed(); }
 
-pub fn shutdown() { native::shutdown(); visibility::shutdown(); }
+pub fn shutdown() { run(Deferred::Shutdown); native::shutdown(); visibility::shutdown(); }
 
 /// We never replace Windows' taskbar.
 pub fn enabled() -> bool { false }
@@ -448,6 +486,7 @@ pub fn enabled() -> bool { false }
 pub fn set_paused(paused: bool) {
     PAUSED.with(|p| p.set(paused));
     native::pause(paused);
+    if floating() { run(Deferred::GameLock); }
 }
 
 /// Whether the island is paused, as `App` last said.
@@ -588,13 +627,15 @@ impl Host {
         log::debug(&format!("taskbar: watching windows, {} buttons", h.tasks.groups().len()));
         // A preview shows the real icons too: everything still reaches
         // Windows' own bar.
-        h.start_tray();
+        if mode != Mode::Floating { h.start_tray(); }
         NOTES.with_borrow(|n| h.badges.update(n));
         h.redraw_all();
         h.refresh_hiding();
-        h.arm_clock();
-        h.arm_live_speed();
-        h.watch_power();
+        if mode != Mode::Floating {
+            h.arm_clock();
+            h.arm_live_speed();
+            h.watch_power();
+        }
         Some(h)
     }
 
@@ -761,7 +802,7 @@ impl Host {
     fn scene(&mut self, i: usize) -> BarScene {
         let hwnd = self.bars[i].hwnd;
         let tasks = self.task_cells(i);
-        let (tray, chevron) = self.tray_scene(i);
+        let (tray, chevron) = if self.mode == Mode::Floating { (Vec::new(), None) } else { self.tray_scene(i) };
         BarScene {
             clock: self.cfg.clock.then(|| if self.side.is_vertical() { clock::clock_text_short() } else { clock::clock_text() }),
             accent: self.theme.accent,
@@ -890,7 +931,7 @@ impl Host {
     }
 
     fn on_foreground(&mut self) {
-        if game_locked() {
+        if game_locked() && self.mode != Mode::Floating {
             self.refresh_hiding();
             return;
         }
@@ -903,7 +944,7 @@ impl Host {
         }
         self.check_explorer();
         self.refresh_hiding();
-        self.keep_shell_panel_clear();
+        if self.mode != Mode::Floating { self.keep_shell_panel_clear(); }
         // Also called as the front window moves: the rest is only for a new one.
         let front = winwatch::foreground();
         if front != self.front {
@@ -975,6 +1016,11 @@ impl Host {
     fn load_pins(&mut self) {
         use crate::settings::edit::{save_key, toml_array};
         let windows = pins::import_windows_pins();
+        if self.mode == Mode::Floating && self.cfg.pinned.is_none() {
+            self.tasks.set_pins(windows.iter().map(|e| pins::keys_for(e)).collect());
+            self.cfg.pinned = Some(windows);
+            return;
+        }
         let entries = match &self.cfg.pinned {
             None => windows.clone(),
             Some(list) => {
@@ -1027,7 +1073,7 @@ impl Host {
         if let Some(f) = first {
             SHELL_MSG.set(winwatch::start(HWND(f as *mut _)));
             pins::watch_windows_pins(f);
-            net::watch(f);
+            if self.mode != Mode::Floating { net::watch(f); }
             self.watching = first;
         }
         self.watch_numbers();
@@ -1546,7 +1592,7 @@ mod tests {
         let t = |enabled, preview| TaskbarCfg { enabled, preview, ..TaskbarCfg::default() };
         assert_eq!(mode_of(&t(true, true)), None);
         assert_eq!(mode_of(&t(false, true)), None);
-        assert_eq!(mode_of(&t(true, false)), None);
+        assert_eq!(mode_of(&t(true, false)), Some(Mode::Floating));
         assert_eq!(mode_of(&t(false, false)), None);
     }
 
@@ -1567,19 +1613,7 @@ mod tests {
     }
 }
 
-/// The existing tray receiver is shared with the island; no second receiver.
-pub(crate) fn island_tray() -> Vec<tray::host::Icon> {
-    // Explorer owns the notification area; do not duplicate its icons.
-    Vec::new()
-}
-pub(crate) fn island_tray_click(id: tray::parse::TrayId, right: bool) {
-    let Some(icon) = island_tray().into_iter().find(|i| i.id == id) else { return };
-    let mut pt = windows::Win32::Foundation::POINT::default();
-    if unsafe { windows::Win32::UI::WindowsAndMessaging::GetCursorPos(&mut pt) }.is_ok() {
-        let click = if right { tray::click::TrayClick::Right } else { tray::click::TrayClick::Left };
-        tray::click::post_click(&icon, click, (pt.x, pt.y));
-    }
-}
+pub(crate) use tray::island::items as island_tray;
 
 /// Cached connection status, maintained by the existing network watcher.
 pub(crate) fn island_network() -> bar::Net {

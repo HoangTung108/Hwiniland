@@ -45,7 +45,7 @@ use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 pub const CLASS: PCWSTR = w!("PixelPerchBar");
 
 /// The dock's corner radius (DIP).
-const DOCK_RADIUS: f32 = 24.0;
+const DOCK_RADIUS: f32 = 17.0;
 /// A notch dock's curved shoulders where it meets the screen edge (DIP).
 const SHOULDER: f32 = 10.0;
 
@@ -490,7 +490,7 @@ impl Bar {
     }
 
     fn radius_dip(&self) -> f32 {
-        flat(self.full, self.gap).1
+        flat(self.full, self.gap).1.min(self.thick * 0.31)
     }
 
     fn radius_px(&self) -> f32 {
@@ -523,7 +523,7 @@ impl Bar {
         let place = self.hiding.place();
         let r = if place == Place::Tucked { hide::strip_rect(r, self.monitor.rect, STRIP_PX, self.side) } else { r };
         self.rect = r;
-        let show = if place == Place::Gone || super::game_locked() { SWP_HIDEWINDOW } else { SWP_SHOWWINDOW };
+        let show = if place == Place::Gone { SWP_HIDEWINDOW } else { SWP_SHOWWINDOW };
         unsafe { SetWindowPos(self.hwnd, Some(HWND_TOPMOST), r.left, r.top, r.width(), r.height(), SWP_NOACTIVATE | show)? };
         self.clip(None);
         Ok(())
@@ -962,16 +962,19 @@ impl Look<'_> {
     }
 }
 
+pub(super) fn dock_finish(p: &mut Painter, body: RectF, radius: f32, hair: f32, rim: Rgba) {
+    p.glass_light(body, radius);
+    p.round_rect_stroke(body, radius, hair, rim);
+
+}
+
 fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look: &Look) {
     let (theme, side, hair) = (look.theme, look.side, look.hair);
     // The glass catches the light on the side facing the middle of the
     // screen; the light follows the corners round and dies away there.
     let rim = crate::render::island::island_rim(theme.tint);
     if look.radius > 0.0 {
-        p.sheen(body, look.radius, Rgba(255, 255, 255, 255), 68);
-        p.round_rect_stroke(body, look.radius, hair, rim);
-        let inner = RectF { x: body.x + 1.5, y: body.y + 1.5, w: (body.w - 3.0).max(1.0), h: (body.h - 3.0).max(1.0) };
-        p.round_rect_stroke(inner, (look.radius - 1.5).max(0.0), hair, Rgba(255, 255, 255, 105));
+        dock_finish(p, body, look.radius, hair, rim);
     } else {
         p.stroke(&rim_path(body, hair, hair / 2.0, side), hair, rim);
     }

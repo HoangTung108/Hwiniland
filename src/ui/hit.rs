@@ -7,6 +7,10 @@ use crate::panels::PanelId;
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
     SelectTab(PanelId),
+    OpenAgenda,
+    ToggleGameMode,
+    OpenTray,
+    OpenSystem,
     /// Put the fetched update in place.
     Update,
     Music(crate::music::MusicAction),

@@ -179,6 +179,37 @@ fn fade(c: &windows::UI::Composition::Compositor, pace: f32, to: f32, ms: i64) -
 }
 
 impl IslandVisual {
+    /// Keep the content in its original visual tree. Only the translucent
+    /// silhouettes behind it follow the animated body clip.
+    pub fn enable_shadow(&self) -> Result<()> {
+        let c = &self.dev_compositor;
+        let shadows = c.CreateContainerVisual()?;
+        let follow = c.CreateExpressionAnimationWithExpression(&HSTRING::from("island.Offset"))?;
+        follow.SetReferenceParameter(&HSTRING::from("island"), &self.island)?;
+        shadows.StartAnimation(&HSTRING::from("Offset"), &follow)?;
+        for (spread, alpha) in [(1, 22), (2, 18), (4, 14), (6, 10), (9, 7), (12, 5), (15, 3)] {
+            let sprite = c.CreateSpriteVisual()?;
+            sprite.SetBrush(&c.CreateColorBrushWithColor(color(Rgba(13, 9, 32, alpha)))?)?;
+            let shape = c.CreateRoundedRectangleGeometry()?;
+            let expression = |source: String| {
+                let anim = c.CreateExpressionAnimationWithExpression(&HSTRING::from(source))?;
+                anim.SetReferenceParameter(&HSTRING::from("body"), &self.geometry)?;
+                Ok::<_, windows::core::Error>(anim)
+            };
+            let diameter = spread * 2;
+            let size = expression(format!("body.Size + Vector2({diameter}, {diameter})"))?;
+            sprite.StartAnimation(&HSTRING::from("Size"), &size)?;
+            shape.StartAnimation(&HSTRING::from("Size"), &size)?;
+            shape.StartAnimation(&HSTRING::from("CornerRadius"),
+                &expression(format!("body.CornerRadius + Vector2({spread}, {spread})"))?)?;
+            sprite.StartAnimation(&HSTRING::from("Offset"),
+                &expression(format!("Vector3(body.Offset.X - {spread}, body.Offset.Y + 5 - {spread}, 0)"))?)?;
+            sprite.SetClip(&c.CreateGeometricClipWithGeometry(&shape)?)?;
+            shadows.Children()?.InsertAtBottom(&sprite)?;
+        }
+        self.root.Children()?.InsertAtBottom(&shadows)
+    }
+
     pub fn new(dev: &RenderDevice, hwnd: HWND) -> Result<Self> {
         Self::build(dev, hwnd, true)
     }
@@ -321,19 +352,9 @@ impl IslandVisual {
 
     pub fn set_theme(&mut self, t: &Theme) -> Result<()> {
         let c = &self.dev_compositor;
-        // Keep the island readable even on bright windows, without a new effect.
-        let mut dense = t.clone();
-        dense.tint.3 = dense.tint.3.max(254);
-        let t = &dense;
-        if self.content_from_island {
-            // One opaque colour across the body and both shoulders.
-            let base: CompositionBrush = c.CreateColorBrushWithColor(color(Rgba(t.tint.0, t.tint.1, t.tint.2, 255)))?.cast()?;
-            self.backdrop.SetBrush(&base)?;
-            self.tint.SetBrush(None::<&CompositionBrush>)?;
-            let rim: CompositionBrush = c.CreateColorBrushWithColor(color(island_rim(t.tint)))?.cast()?;
-            self.shoulders.set_metallic_brushes(&base, &rim)?;
-            return Ok(());
-        }
+        let rim: CompositionBrush = c.CreateColorBrushWithColor(color(island_rim(t.tint)))?.cast()?;
+        self.shoulders.set_rim(&rim)?;
+        // A host backdrop and the same tint cover both the body and shoulders.
         match t.backdrop {
             // Transparency effects off: Windows would paint the blur as a flat
             // colour, so show the desktop through a denser tint instead.

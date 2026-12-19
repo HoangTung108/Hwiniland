@@ -110,7 +110,7 @@ fn reg_text(root: HKEY, sub: PCWSTR, name: PCWSTR) -> Option<String> {
 fn reg_bytes(root: HKEY, sub: PCWSTR, name: PCWSTR) -> Option<Vec<u8>> {
     let mut len = 0u32;
     let r = unsafe { RegGetValueW(root, sub, name, RRF_RT_REG_BINARY, None, None, Some(&mut len)) };
-    if r != ERROR_SUCCESS || len == 0 {
+    if r != ERROR_SUCCESS || len == 0 || len > 256 * 1024 {
         return None;
     }
     let mut buf = vec![0u8; len as usize];

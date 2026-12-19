@@ -25,8 +25,8 @@ pub(super) const TIMER_EDGE: usize = 3;
 pub(super) const TIMER_AWAY: usize = 4;
 /// How long the pointer must push before the dock comes (a pointer only
 /// passing along the edge doesn't call it).
-const EDGE_MS: u32 = 20;
-const AWAY_MS: u32 = 100;
+const EDGE_MS: u32 = 10;
+const AWAY_MS: u32 = 75;
 
 /// The desktop (there are small helper windows of its class too).
 fn is_whole_desktop(hwnd: HWND) -> bool {
@@ -144,7 +144,7 @@ fn see(hwnd: HWND) -> Option<(String, Seen)> {
 impl Host {
     /// The windows changed: docks go or come back as `hide` says.
     pub(super) fn refresh_hiding(&mut self) {
-        if super::game_locked() {
+        if super::paused() || (super::game_locked() && self.mode != super::Mode::Floating) {
             for i in 0..self.bars.len() {
                 let next = self.bars[i].hiding.lock(true);
                 self.apply_hiding(i, next);

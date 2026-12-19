@@ -187,7 +187,7 @@ impl Default for IslandCfg {
             top_offset: 8.0,
             collapse_delay_ms: 100,
             hover_delay_ms: 0,
-            hide_in_fullscreen: true,
+            hide_in_fullscreen: false,
             game_mode: true,
             custom_red: 218,
             custom_green: 232,

@@ -218,6 +218,10 @@ pub trait Panel {
     fn activity_progress(&self) -> Option<f32> { None }
     fn refresh_compact(&mut self, _ctx: &mut Ctx) {}
 
+    /// The next calendar item today, as a local time and title.
+    fn agenda_item(&self) -> Option<(String, String)> { None }
+    fn has_media(&self) -> bool { false }
+
     fn compact_weather(&self) -> Option<(String, crate::widgets::sky::Sky, bool)> { None }
     /// Something live to show on the closed island (music playing).
     fn live_color(&self) -> Option<Rgba> {

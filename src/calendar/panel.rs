@@ -461,6 +461,22 @@ fn on_accent(c: Rgba) -> Rgba {
 }
 
 impl Panel for CalendarPanel {
+    fn agenda_item(&self) -> Option<(String, String)> {
+        let day = Day::today();
+        let now = remind::now();
+        let reminder = self.reminders.next().find(|r| r.at >= now && r.day() == day);
+        let event = feeds::on(day).into_iter().map(|(_, event)| event)
+            .filter(|e| e.end > now || e.start >= now)
+            .min_by_key(|e| (e.all_day, e.start));
+        match (reminder, event) {
+            (Some(r), Some(e)) if !e.all_day && e.start <= r.at =>
+                Some((event_time(&e, day), e.title.to_string())),
+            (Some(r), _) => Some((Row::time(r), r.what.clone())),
+            (_, Some(e)) => Some((event_time(&e, day), e.title.to_string())),
+            _ => None,
+        }
+    }
+
     fn id(&self) -> PanelId {
         PanelId::Calendar
     }
