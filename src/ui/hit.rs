@@ -48,6 +48,19 @@ pub struct HitRegion {
     pub drag: bool,
 }
 
+impl HitRegion {
+    pub fn contains(&self, x: f32, y: f32) -> bool {
+        let r = self.rect;
+        if !r.contains(x, y) { return false; }
+        let rounded = matches!(self.action, Action::SelectTab(_) | Action::OpenTray | Action::ToggleGameMode | Action::Update)
+            || (r.y < crate::ui::tabs::TAB_ROW_HEIGHT && matches!(self.action, Action::Ctl(crate::controls::panel::CtlAction::TrayIcon(_))));
+        if !rounded { return true; }
+        let radius = r.h.min(r.w) / 2.0;
+        let dx = (x - r.x - r.w / 2.0).abs() - (r.w / 2.0 - radius);
+        let dy = (y - r.y - r.h / 2.0).abs() - (r.h / 2.0 - radius);
+        dx.max(0.0).powi(2) + dy.max(0.0).powi(2) <= radius * radius
+    }
+}
 /// What a drag on a `drag` region reports at fraction `f` across it;
 /// `done` on release. A seek bar previews while moving and seeks on release.
 pub fn drag_action(base: &Action, f: f32, done: bool) -> Action {
@@ -72,7 +85,7 @@ pub fn drag_out(a: &Action) -> Option<Action> {
 
 /// The region under a point; the last drawn (topmost) wins.
 pub fn hit_test(regions: &[HitRegion], x: f32, y: f32) -> Option<&HitRegion> {
-    regions.iter().rev().find(|r| r.rect.contains(x, y))
+    regions.iter().rev().find(|r| r.contains(x, y))
 }
 
 #[cfg(test)]
@@ -89,6 +102,16 @@ mod tests {
 
     fn region(x: f32, id: PanelId) -> HitRegion {
         HitRegion { rect: RectF { x, y: 0.0, w: 10.0, h: 10.0 }, action: Action::SelectTab(id), drag: false }
+    }
+
+    #[test]
+    fn toolbar_clicks_follow_the_round_icon() {
+        let button = region(0.0, PanelId::Music);
+        assert!(button.contains(5.0, 5.0));
+        assert!(!button.contains(0.1, 0.1));
+        let update = HitRegion { rect: RectF { x: 0.0, y: 0.0, w: 64.0, h: 24.0 }, action: Action::Update, drag: false };
+        assert!(update.contains(32.0, 1.0));
+        assert!(!update.contains(1.0, 1.0));
     }
 
     #[test]

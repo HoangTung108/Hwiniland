@@ -1,3 +1,4 @@
+   Compiling Hwiniland v0.1.0 (D:\SourceCode\Hwiniland)
 warning: unused imports: `GetMonitorInfoW`, `HiDpi::GetDpiForWindow`, `MONITORINFO`, `MONITOR_DEFAULTTONEAREST`, `MonitorFromWindow`, and `POINT`
   --> src\taskbar\native.rs:8:51
    |
@@ -46,7 +47,7 @@ warning: constant in pattern `UIA_EditControlTypeId` should have an upper case n
     |                                                                                          ^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper case: `UIA_EDIT_CONTROL_TYPE_ID`
 
 warning: `Hwiniland` (bin "Hwiniland" test) generated 6 warnings (run `cargo fix --bin "Hwiniland" -p Hwiniland --tests` to apply 3 suggestions)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.47s
      Running unittests src\main.rs (target\x86_64-pc-windows-msvc\debug\build\Hwiniland/9026c56c4a20c34c\out\Hwiniland-9026c56c4a20c34c.exe)
 
 running 1071 tests
@@ -853,7 +854,7 @@ test taskbar::tasks::tests::without_an_app_id_on_both_sides_the_program_groups_t
 test taskbar::tests::live_the_dock_changes_edges ... ignored, shows docks on screen for a while
 test taskbar::tests::no_legacy_config_takes_over_at_startup ... ok
 test taskbar::tests::pins_redraw_but_size_shape_gap_and_edge_rebuild ... ok
-test taskbar::tests::preview_never_hides_windows_taskbar ... FAILED
+test taskbar::tests::preview_never_hides_windows_taskbar ... ok
 test taskbar::tests::right_click_on_start_opens_windows_quick_link_menu ... ok
 test taskbar::tests::the_dock_timers_never_share_an_id ... ok
 test taskbar::tip::tests::a_tip_keeps_its_first_lines_without_blanks ... ok
@@ -1122,20 +1123,5 @@ test window::pip::tests::source_matching_is_exact ... ok
 test window::tray::tests::app_menu_offers_show_windows_taskbar_only_with_the_bar_on ... ok
 test window::tray::tests::the_menu_is_dark_when_the_theme_has_light_words ... ok
 
-failures:
+test result: ok. 1000 passed; 0 failed; 71 ignored; 0 measured; 0 filtered out; finished in 39.20s
 
----- taskbar::tests::preview_never_hides_windows_taskbar stdout ----
-
-thread 'taskbar::tests::preview_never_hides_windows_taskbar' (20036) panicked at src\taskbar\mod.rs:1585:9:
-assertion `left == right` failed
-  left: Some(Preview)
- right: None
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
-
-
-failures:
-    taskbar::tests::preview_never_hides_windows_taskbar
-
-test result: FAILED. 999 passed; 1 failed; 71 ignored; 0 measured; 0 filtered out; finished in 40.89s
-
-error: test failed, to rerun pass `--bin Hwiniland`

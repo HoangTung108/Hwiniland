@@ -288,12 +288,12 @@ On the island, 10 minutes before each one starts	Na ilha, 10 minutos antes de ca
 On the left, under “Settings for my calendars”, pick a calendar.	À esquerda, em “Configurações das minhas agendas”, escolha uma agenda.
 One moment	Um momento
 Only icons on the buttons	Apenas ícones nos botões
-Only read: PixelPerch never changes your calendar.	Somente leitura: o PixelPerch nunca altera seu calendário.
+Only read: Hwiniland never changes your calendar.	Somente leitura: o Hwiniland nunca altera seu calendário.
 Opacity	Opacidade
 Open	Abrir
 Open Google Calendar's settings with the button below.	Abra as configurações do Google Calendar com o botão abaixo.
 Open Outlook's shared calendar settings with the button below.	Abra as configurações de calendário compartilhado do Outlook com o botão abaixo.
-Open PixelPerch when you sign in	Abrir o PixelPerch ao entrar
+Open Hwiniland when you sign in	Abrir o Hwiniland ao entrar
 Open Todoist's integration settings with the button below.	Abra as configurações de integrações do Todoist com o botão abaixo.
 Open config file	Abrir arquivo de configuração
 Open corners	Cantos (aberta)
@@ -387,7 +387,7 @@ Sticky keys aren't available	Teclas de aderência não disponíveis
 Stopped; the rest wasn't converted	Parado; o resto não foi convertido
 Storage	Armazenamento
 Sunset	Pôr do sol
-Support PixelPerch	Apoiar o PixelPerch
+Support Hwiniland	Apoiar o Hwiniland
 Synced lyrics	Letras sincronizadas
 Tabs	Guias
 Task Manager	Gerenciador de Tarefas
@@ -432,7 +432,7 @@ Thin line while music plays	Linha fina enquanto toca música
 This file can't be made into that format	Este arquivo não pode ser convertido nesse formato
 This file can't be read: {}	Não é possível ler este arquivo: {}
 This file couldn't be converted	Não foi possível converter este arquivo
-This is PixelPerch {}	Este é o PixelPerch {}
+This is Hwiniland {}	Este é o Hwiniland {}
 This is the newest	Esta é a versão mais recente
 This needs Microsoft Office or LibreOffice	Isso requer o Microsoft Office ou o LibreOffice
 Thunderstorm	Tempestade

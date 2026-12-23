@@ -288,12 +288,12 @@ On the island, 10 minutes before each one starts	각 일정 시작 10분 전에 
 On the left, under “Settings for my calendars”, pick a calendar.	왼쪽의 “내 캘린더의 설정”에서 캘린더를 선택하세요.
 One moment	잠시만 기다려 주세요
 Only icons on the buttons	버튼에는 아이콘만
-Only read: PixelPerch never changes your calendar.	읽기 전용: PixelPerch는 캘린더를 변경하지 않습니다.
+Only read: Hwiniland never changes your calendar.	읽기 전용: Hwiniland는 캘린더를 변경하지 않습니다.
 Opacity	불투명도
 Open	열기
 Open Google Calendar's settings with the button below.	아래 단추로 Google Calendar 설정을 여세요.
 Open Outlook's shared calendar settings with the button below.	아래 단추로 Outlook의 공유 캘린더 설정을 여세요.
-Open PixelPerch when you sign in	로그인할 때 PixelPerch 열기
+Open Hwiniland when you sign in	로그인할 때 Hwiniland 열기
 Open Todoist's integration settings with the button below.	아래 단추로 Todoist의 통합 설정을 여세요.
 Open config file	구성 파일 열기
 Open corners	열림 상태 모서리
@@ -387,7 +387,7 @@ Sticky keys aren't available	고정 키를 사용할 수 없습니다
 Stopped; the rest wasn't converted	중지됨. 나머지는 변환되지 않았습니다
 Storage	저장소
 Sunset	노을
-Support PixelPerch	PixelPerch 후원하기
+Support Hwiniland	Hwiniland 후원하기
 Synced lyrics	동기화된 가사
 Tabs	탭
 Task Manager	작업 관리자
@@ -432,7 +432,7 @@ Thin line while music plays	음악 재생 중에도 얇은 선
 This file can't be made into that format	이 파일은 해당 형식으로 변환할 수 없습니다
 This file can't be read: {}	이 파일을 읽을 수 없습니다: {}
 This file couldn't be converted	이 파일을 변환할 수 없습니다
-This is PixelPerch {}	PixelPerch {}입니다
+This is Hwiniland {}	Hwiniland {}입니다
 This is the newest	최신 버전입니다
 This needs Microsoft Office or LibreOffice	Microsoft Office 또는 LibreOffice가 필요합니다
 Thunderstorm	뇌우

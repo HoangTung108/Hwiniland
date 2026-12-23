@@ -30,7 +30,7 @@ use crate::render::island::IslandVisual;
 use crate::ui::painter::{Align, TextCache, TextStyle, draw_on};
 use crate::i18n::tr;
 
-pub const CLASS: PCWSTR = w!("PixelPerchPeek");
+pub const CLASS: PCWSTR = w!("HwinilandPeek");
 
 /// Sizes (DIP): the popup's padding, a card's padding, its title row, its
 /// picture's box, the gap between cards, and the gap from the dock.
@@ -207,7 +207,7 @@ impl Peek {
         let rect = geometry::beside(of.anchor, w, h, of.monitor.rect, (DOCK_GAP * s).round() as i32, of.side);
         let ex = WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP;
         let hwnd = unsafe {
-            CreateWindowExW(ex, CLASS, w!("PixelPerch previews"), WS_POPUP, rect.left, rect.top, w, h, None, None, Some(GetModuleHandleW(None)?.into()), None)?
+            CreateWindowExW(ex, CLASS, w!("Hwiniland previews"), WS_POPUP, rect.left, rect.top, w, h, None, None, Some(GetModuleHandleW(None)?.into()), None)?
         };
         let built = (|| {
             let on = BOOL(1);

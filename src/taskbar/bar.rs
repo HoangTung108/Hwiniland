@@ -42,7 +42,7 @@ use crate::render::island::IslandVisual;
 use crate::render::shoulder::Edge;
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 
-pub const CLASS: PCWSTR = w!("PixelPerchBar");
+pub const CLASS: PCWSTR = w!("HwinilandBar");
 
 /// The dock's corner radius (DIP).
 const DOCK_RADIUS: f32 = 20.0;
@@ -50,7 +50,10 @@ const DOCK_RADIUS: f32 = 20.0;
 const SHOULDER: f32 = 10.0;
 
 /// How much of a tucked dock's window stays on the screen's edge (px).
-const STRIP_PX: i32 = 2;
+// A slightly wider invisible edge makes a tucked dock reliably wake when a
+// window leaves fullscreen/maximized mode, without changing the dock's layout
+// or the work area reserved for it.
+const STRIP_PX: i32 = 5;
 
 /// `dip` moved to the nearest whole number of pixels at `scale`: two glass
 /// pieces that meet there share no half-covered row (a dark seam).
@@ -320,7 +323,7 @@ fn create_window(r: RectI) -> Result<HWND> {
         let hwnd = CreateWindowExW(
             WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP,
             CLASS,
-            w!("PixelPerch taskbar"),
+            w!("Hwiniland taskbar"),
             WS_POPUP,
             r.left,
             r.top,

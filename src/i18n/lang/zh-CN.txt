@@ -288,12 +288,12 @@ On the island, 10 minutes before each one starts	在每个日程开始前 10 分
 On the left, under “Settings for my calendars”, pick a calendar.	在左侧“我的日历的设置”下，选择一个日历。
 One moment	请稍候
 Only icons on the buttons	按钮上仅显示图标
-Only read: PixelPerch never changes your calendar.	只读：PixelPerch 绝不会更改你的日历。
+Only read: Hwiniland never changes your calendar.	只读：Hwiniland 绝不会更改你的日历。
 Opacity	不透明度
 Open	打开
 Open Google Calendar's settings with the button below.	使用下面的按钮打开 Google 日历的设置。
 Open Outlook's shared calendar settings with the button below.	使用下面的按钮打开 Outlook 的共享日历设置。
-Open PixelPerch when you sign in	登录时打开 PixelPerch
+Open Hwiniland when you sign in	登录时打开 Hwiniland
 Open Todoist's integration settings with the button below.	使用下面的按钮打开 Todoist 的集成设置。
 Open config file	打开配置文件
 Open corners	展开时圆角
@@ -387,7 +387,7 @@ Sticky keys aren't available	粘滞键不可用
 Stopped; the rest wasn't converted	已停止；其余文件未转换
 Storage	存储
 Sunset	日落
-Support PixelPerch	支持 PixelPerch
+Support Hwiniland	支持 Hwiniland
 Synced lyrics	同步歌词
 Tabs	标签页
 Task Manager	任务管理器
@@ -432,7 +432,7 @@ Thin line while music plays	播放音乐时保持细线
 This file can't be made into that format	此文件无法转换为该格式
 This file can't be read: {}	无法读取此文件：{}
 This file couldn't be converted	无法转换此文件
-This is PixelPerch {}	这是 PixelPerch {}
+This is Hwiniland {}	这是 Hwiniland {}
 This is the newest	已是最新版本
 This needs Microsoft Office or LibreOffice	需要 Microsoft Office 或 LibreOffice
 Thunderstorm	雷暴

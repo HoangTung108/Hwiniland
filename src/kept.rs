@@ -62,7 +62,7 @@ pub fn save<T: Serialize>(file: &Path, v: &T) -> io::Result<()> {
 
 #[cfg(test)]
 pub fn test_file(name: &str) -> std::path::PathBuf {
-    std::env::temp_dir().join(format!("pixelperch-{name}-{}.json", std::process::id()))
+    std::env::temp_dir().join(format!("hwiniland-{name}-{}.json", std::process::id()))
 }
 
 #[cfg(test)]

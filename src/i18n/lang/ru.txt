@@ -288,12 +288,12 @@ On the island, 10 minutes before each one starts	На острове, за 10 м
 On the left, under “Settings for my calendars”, pick a calendar.	Слева в разделе «Настройки моих календарей» выберите календарь.
 One moment	Минутку
 Only icons on the buttons	Только значки на кнопках
-Only read: PixelPerch never changes your calendar.	Только чтение: PixelPerch никогда не изменяет ваш календарь.
+Only read: Hwiniland never changes your calendar.	Только чтение: Hwiniland никогда не изменяет ваш календарь.
 Opacity	Непрозрачность
 Open	Открыть
 Open Google Calendar's settings with the button below.	Откройте настройки Google Календаря кнопкой ниже.
 Open Outlook's shared calendar settings with the button below.	Откройте параметры общих календарей Outlook кнопкой ниже.
-Open PixelPerch when you sign in	Открывать PixelPerch при входе в систему
+Open Hwiniland when you sign in	Открывать Hwiniland при входе в систему
 Open Todoist's integration settings with the button below.	Откройте настройки интеграций Todoist кнопкой ниже.
 Open config file	Открыть файл конфигурации
 Open corners	Углы в открытом виде
@@ -387,7 +387,7 @@ Sticky keys aren't available	Залипание клавиш недоступн�
 Stopped; the rest wasn't converted	Остановлено; остальное не преобразовано
 Storage	Память
 Sunset	Закат
-Support PixelPerch	Поддержать PixelPerch
+Support Hwiniland	Поддержать Hwiniland
 Synced lyrics	Синхронизированный текст
 Tabs	Вкладки
 Task Manager	Диспетчер задач
@@ -432,7 +432,7 @@ Thin line while music plays	Тонкая линия во время музыки
 This file can't be made into that format	Этот файл нельзя преобразовать в этот формат
 This file can't be read: {}	Не удается прочитать этот файл: {}
 This file couldn't be converted	Не удалось преобразовать этот файл
-This is PixelPerch {}	Это PixelPerch {}
+This is Hwiniland {}	Это Hwiniland {}
 This is the newest	Это последняя версия
 This needs Microsoft Office or LibreOffice	Для этого нужен Microsoft Office или LibreOffice
 Thunderstorm	Гроза

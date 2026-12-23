@@ -152,6 +152,10 @@ pub struct IslandCfg {
     pub custom_red: u8,
     pub custom_green: u8,
     pub custom_blue: u8,
+    /// Accent/button colour used by the custom RGB theme.
+    pub custom_button_red: u8,
+    pub custom_button_green: u8,
+    pub custom_button_blue: u8,
     pub dodge: Dodge,
     pub idle: Idle,
     pub slim_w: f32,
@@ -192,6 +196,9 @@ impl Default for IslandCfg {
             custom_red: 218,
             custom_green: 232,
             custom_blue: 250,
+            custom_button_red: 43,
+            custom_button_green: 228,
+            custom_button_blue: 234,
             dodge: Dodge::Slim,
             idle: Idle::Clock,
             slim_w: 120.0,
@@ -279,12 +286,12 @@ pub fn with_panel(list: &[String], name: &str) -> Vec<String> {
 }
 
 /// In the order Settings shows them.
-fn rgb_theme(r: u8, g: u8, b: u8) -> Theme {
+fn rgb_theme(r: u8, g: u8, b: u8, button_r: u8, button_g: u8, button_b: u8) -> Theme {
     let tint = Rgba(r, g, b, 255);
     let luminance = |v: u8| { let x = f32::from(v) / 255.0; if x <= 0.04045 { x / 12.92 } else { ((x + 0.055) / 1.055).powf(2.4) } };
     let light = 0.2126 * luminance(r) + 0.7152 * luminance(g) + 0.0722 * luminance(b) >= 0.179;
     let (text, subtext) = if light { (Rgba(0, 0, 0, 255), Rgba(0, 0, 0, 190)) } else { (WHITE, WHITE_DIM) };
-    let accent = accent::readable_on(Rgba(0x38, 0x63, 0xAA, 255), tint);
+    let accent = accent::readable_on(Rgba(button_r, button_g, button_b, 255), tint);
     Theme { backdrop: Backdrop::Solid, tint, text, subtext, accent, chosen: true }
 }
 
@@ -313,13 +320,13 @@ fn builtin_themes() -> [(&'static str, Theme); 17] {
         ("sunset", glass((0x35, 0x18, 0x14), Rgba(0xFF, 0xA5, 0x6E, 0xFF))),
         ("rose", glass((0x34, 0x13, 0x28), Rgba(0xFF, 0x98, 0xC8, 0xFF))),
         ("violet", glass((0x22, 0x18, 0x3A), Rgba(0xBE, 0xA6, 0xFF, 0xFF))),
-        ("pastel_sky", rgb_theme(185, 220, 250)),
-        ("pastel_mint", rgb_theme(190, 235, 215)),
-        ("pastel_rose", rgb_theme(250, 202, 216)),
-        ("pastel_lavender", rgb_theme(219, 205, 246)),
-        ("pastel_peach", rgb_theme(251, 218, 188)),
-        ("pastel_cream", rgb_theme(249, 239, 192)),
-        ("custom_rgb", rgb_theme(218, 232, 250)),
+        ("pastel_sky", rgb_theme(185, 220, 250, 0x38, 0x63, 0xAA)),
+        ("pastel_mint", rgb_theme(190, 235, 215, 0x38, 0x63, 0xAA)),
+        ("pastel_rose", rgb_theme(250, 202, 216, 0x38, 0x63, 0xAA)),
+        ("pastel_lavender", rgb_theme(219, 205, 246, 0x38, 0x63, 0xAA)),
+        ("pastel_peach", rgb_theme(251, 218, 188, 0x38, 0x63, 0xAA)),
+        ("pastel_cream", rgb_theme(249, 239, 192, 0x38, 0x63, 0xAA)),
+        ("custom_rgb", rgb_theme(218, 232, 250, 43, 228, 234)),
     ]
 }
 
@@ -519,7 +526,7 @@ impl QuickButton {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum StartLogo {
-    /// In the accent colour, like the rest of PixelPerch.
+    /// In the accent colour, like the rest of Hwiniland.
     #[default]
     Accent,
     /// Windows' own blue.
@@ -855,7 +862,10 @@ impl Config {
         for (name, theme) in builtin_themes() {
             self.themes.entry(name.to_string()).or_insert(theme);
         }
-        self.themes.insert("custom_rgb".into(), rgb_theme(self.island.custom_red, self.island.custom_green, self.island.custom_blue));
+        self.themes.insert("custom_rgb".into(), rgb_theme(
+            self.island.custom_red, self.island.custom_green, self.island.custom_blue,
+            self.island.custom_button_red, self.island.custom_button_green, self.island.custom_button_blue,
+        ));
     }
 
     /// Every theme's name: the built-in ones, then the user's own.

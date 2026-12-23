@@ -1,6 +1,6 @@
 //! The AI tab: the well-known assistants a click away, and the user's own
 //! (#27), apps on this PC or websites. A tile only opens the page or starts
-//! the app; PixelPerch itself sends them nothing.
+//! the app; Hwiniland itself sends them nothing.
 
 pub mod panel;
 

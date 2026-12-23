@@ -288,12 +288,12 @@ On the island, 10 minutes before each one starts	各予定の 10 分前にアイ
 On the left, under “Settings for my calendars”, pick a calendar.	左側の「マイカレンダーの設定」でカレンダーを選びます。
 One moment	お待ちください
 Only icons on the buttons	ボタンにはアイコンのみ
-Only read: PixelPerch never changes your calendar.	読み取りのみ：PixelPerch がカレンダーを変更することはありません。
+Only read: Hwiniland never changes your calendar.	読み取りのみ：Hwiniland がカレンダーを変更することはありません。
 Opacity	不透明度
 Open	開く
 Open Google Calendar's settings with the button below.	下のボタンで Google カレンダーの設定を開きます。
 Open Outlook's shared calendar settings with the button below.	下のボタンで Outlook の共有カレンダーの設定を開きます。
-Open PixelPerch when you sign in	サインイン時に PixelPerch を開く
+Open Hwiniland when you sign in	サインイン時に Hwiniland を開く
 Open Todoist's integration settings with the button below.	下のボタンで Todoist の連携設定を開きます。
 Open config file	構成ファイルを開く
 Open corners	開いたときの角
@@ -387,7 +387,7 @@ Sticky keys aren't available	固定キーは利用できません
 Stopped; the rest wasn't converted	停止しました。残りは変換されていません
 Storage	ストレージ
 Sunset	サンセット
-Support PixelPerch	PixelPerch を支援
+Support Hwiniland	Hwiniland を支援
 Synced lyrics	同期歌詞
 Tabs	タブ
 Task Manager	タスク マネージャー
@@ -432,7 +432,7 @@ Thin line while music plays	音楽再生中も細い線
 This file can't be made into that format	このファイルはその形式に変換できません
 This file can't be read: {}	このファイルを読み取れません：{}
 This file couldn't be converted	このファイルを変換できませんでした
-This is PixelPerch {}	PixelPerch {} です
+This is Hwiniland {}	Hwiniland {} です
 This is the newest	最新バージョンです
 This needs Microsoft Office or LibreOffice	Microsoft Office または LibreOffice が必要です
 Thunderstorm	雷雨

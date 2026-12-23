@@ -2,7 +2,7 @@
 
 use windows::Win32::Foundation::{HWND, POINT};
 use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW};
-use windows::Win32::UI::Shell::{NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW, Shell_NotifyIconW};
+use windows::Win32::UI::Shell::{NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_SETVERSION, NOTIFYICON_VERSION_4, NOTIFYICONDATAW, Shell_NotifyIconW};
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, DestroyMenu, GetCursorPos, LoadIconW, MF_SEPARATOR, MF_STRING, SetForegroundWindow,
     TPM_BOTTOMALIGN, TPM_NONOTIFY, TPM_RETURNCMD, TPM_RIGHTBUTTON, TrackPopupMenu,
@@ -66,10 +66,12 @@ impl Tray {
         if show == self.shown {
             return;
         }
-        self.shown = show;
         if show {
-            self.add_icon();
+            if self.add_icon() {
+                self.shown = true;
+            }
         } else {
+            self.shown = false;
             self.remove_icon();
         }
     }
@@ -82,18 +84,23 @@ impl Tray {
         }
     }
 
-    fn add_icon(&self) {
+    fn add_icon(&self) -> bool {
         unsafe {
             let mut nid = self.data();
             nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
             nid.uCallbackMessage = WM_APP_TRAY;
+            nid.Anonymous.uVersion = NOTIFYICON_VERSION_4;
             // Icon resource 1 from res/app.rc.
             if let Ok(inst) = GetModuleHandleW(None) {
                 nid.hIcon = LoadIconW(Some(inst.into()), PCWSTR(1 as _)).unwrap_or_default();
             }
-            let tip: Vec<u16> = "PixelPerch".encode_utf16().collect();
+            let tip: Vec<u16> = "Hwiniland".encode_utf16().collect();
             nid.szTip[..tip.len()].copy_from_slice(&tip);
-            let _ = Shell_NotifyIconW(NIM_ADD, &nid);
+            if !Shell_NotifyIconW(NIM_ADD, &nid).as_bool() {
+                return false;
+            }
+            let _ = Shell_NotifyIconW(NIM_SETVERSION, &nid);
+            true
         }
     }
 

@@ -288,12 +288,12 @@ On the island, 10 minutes before each one starts	आइलैंड पर, ह�
 On the left, under “Settings for my calendars”, pick a calendar.	बाईं ओर, “Settings for my calendars” के नीचे एक कैलेंडर चुनें।
 One moment	एक क्षण
 Only icons on the buttons	बटनों पर केवल आइकन
-Only read: PixelPerch never changes your calendar.	केवल पढ़ता है: PixelPerch आपका कैलेंडर कभी नहीं बदलता।
+Only read: Hwiniland never changes your calendar.	केवल पढ़ता है: Hwiniland आपका कैलेंडर कभी नहीं बदलता।
 Opacity	अपारदर्शिता
 Open	खोलें
 Open Google Calendar's settings with the button below.	नीचे दिए बटन से Google Calendar की सेटिंग्स खोलें।
 Open Outlook's shared calendar settings with the button below.	नीचे दिए बटन से Outlook की साझा कैलेंडर सेटिंग्स खोलें।
-Open PixelPerch when you sign in	साइन इन करने पर PixelPerch खोलें
+Open Hwiniland when you sign in	साइन इन करने पर Hwiniland खोलें
 Open Todoist's integration settings with the button below.	नीचे दिए बटन से Todoist की इंटीग्रेशन सेटिंग्स खोलें।
 Open config file	कॉन्फ़िग फ़ाइल खोलें
 Open corners	खुलने पर कोने
@@ -387,7 +387,7 @@ Sticky keys aren't available	स्टिकी कुंजियाँ उप�
 Stopped; the rest wasn't converted	रोका गया; बाकी कन्वर्ट नहीं हुए
 Storage	संग्रहण
 Sunset	सूर्यास्त
-Support PixelPerch	PixelPerch का समर्थन करें
+Support Hwiniland	Hwiniland का समर्थन करें
 Synced lyrics	सिंक किए गए बोल
 Tabs	टैब
 Task Manager	कार्य प्रबंधक
@@ -432,7 +432,7 @@ Thin line while music plays	संगीत चलते समय पतली 
 This file can't be made into that format	यह फ़ाइल उस फ़ॉर्मेट में नहीं बदली जा सकती
 This file can't be read: {}	यह फ़ाइल पढ़ी नहीं जा सकती: {}
 This file couldn't be converted	यह फ़ाइल कन्वर्ट नहीं हो सकी
-This is PixelPerch {}	यह PixelPerch {} है
+This is Hwiniland {}	यह Hwiniland {} है
 This is the newest	यह नवीनतम है
 This needs Microsoft Office or LibreOffice	इसके लिए Microsoft Office या LibreOffice चाहिए
 Thunderstorm	आँधी-तूफ़ान

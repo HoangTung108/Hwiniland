@@ -102,7 +102,7 @@ Dynamic Island and dock	Dynamic Island và dock
 Empty pill	Dạng con nhộng trống
 End	Kết thúc
 End task	Kết thúc tác vụ
-Energy saver	Trình tiết kiệm năng lượng
+Energy saver	Tiết kiệm pin
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter để mở  ·  Ctrl+Enter hiện thư mục  ·  Esc để đóng
 Events from the calendars you use	Sự kiện từ các lịch bạn dùng
 Every screen	Mọi màn hình
@@ -288,12 +288,12 @@ On the island, 10 minutes before each one starts	Trên island, 10 phút trước
 On the left, under “Settings for my calendars”, pick a calendar.	Ở bên trái, dưới “Cài đặt cho lịch của tôi” (“Settings for my calendars”), hãy chọn một lịch.
 One moment	Chờ một chút
 Only icons on the buttons	Chỉ biểu tượng trên các nút
-Only read: PixelPerch never changes your calendar.	Chỉ đọc: PixelPerch không bao giờ thay đổi lịch của bạn.
+Only read: Hwiniland never changes your calendar.	Chỉ đọc: Hwiniland không bao giờ thay đổi lịch của bạn.
 Opacity	Độ mờ đục
 Open	Mở
 Open Google Calendar's settings with the button below.	Mở cài đặt Google Calendar bằng nút bên dưới.
 Open Outlook's shared calendar settings with the button below.	Mở cài đặt lịch chia sẻ của Outlook bằng nút bên dưới.
-Open PixelPerch when you sign in	Mở PixelPerch khi bạn đăng nhập
+Open Hwiniland when you sign in	Mở Hwiniland khi bạn đăng nhập
 Open Todoist's integration settings with the button below.	Mở cài đặt tích hợp của Todoist bằng nút bên dưới.
 Open config file	Mở tệp cấu hình
 Open corners	Góc khi mở
@@ -387,7 +387,7 @@ Sticky keys aren't available	Phím cố định không khả dụng
 Stopped; the rest wasn't converted	Đã dừng; phần còn lại chưa được chuyển đổi
 Storage	Lưu trữ
 Sunset	Hoàng hôn
-Support PixelPerch	Ủng hộ PixelPerch
+Support Hwiniland	Ủng hộ Hwiniland
 Synced lyrics	Lời bài hát đồng bộ
 Tabs	Tab
 Task Manager	Trình quản lý tác vụ
@@ -432,7 +432,7 @@ Thin line while music plays	Đường mỏng khi đang phát nhạc
 This file can't be made into that format	Không thể chuyển tệp này sang định dạng đó
 This file can't be read: {}	Không đọc được tệp này: {}
 This file couldn't be converted	Không thể chuyển đổi tệp này
-This is PixelPerch {}	Đây là PixelPerch {}
+This is Hwiniland {}	Đây là Hwiniland {}
 This is the newest	Bạn đang dùng phiên bản mới nhất
 This needs Microsoft Office or LibreOffice	Cần có Microsoft Office hoặc LibreOffice
 Thunderstorm	Dông

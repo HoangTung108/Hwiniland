@@ -32,7 +32,16 @@ impl Item {
         -> Option<windows::Win32::Graphics::Direct2D::ID2D1Bitmap1>
     {
         self.icon.as_ref().and_then(|h| crate::render::image::icon_bitmap(dev, h.handle(), size).ok())
-            .or_else(|| if self.exe.is_empty() { None } else { crate::render::image::exe_icon(dev, &self.exe).ok() })
+            .or_else(|| {
+                // Explorer owns the UIA tray container. Its process path is
+                // not the icon's application, so using explorer.exe here
+                // turns every missing tray picture into a folder icon.
+                let explorer = std::path::Path::new(&self.exe)
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| n.eq_ignore_ascii_case("explorer.exe"));
+                (!self.exe.is_empty() && !explorer).then(|| crate::render::image::exe_icon(dev, &self.exe).ok()).flatten()
+            })
     }
 }
 
@@ -72,19 +81,31 @@ pub fn open(tx: EventSender) {
 }
 
 fn enumerate(ui: &IUIAutomation) -> Option<Vec<Item>> {
-    let shell = crate::taskbar::explorer::explorer_main_tray()?;
+    // Read Explorer's real notification areas, including secondary monitors.
+    // The custom dock may hide these windows, but their UIA tree remains the
+    // authoritative source for Windows' tray and overflow icons.
+    let shells = crate::taskbar::explorer::explorer_trays();
+    if shells.is_empty() { return None; }
     let mut out = Vec::new();
     unsafe {
-        let _ = collect(ui, shell, false, &mut out);
-        // Older shells expose notification buttons under a dedicated toolbar.
-        if out.is_empty() && let Ok(tray) = FindWindowExW(Some(shell), None, w!("TrayNotifyWnd"), None)
-            && let Ok(pager) = FindWindowExW(Some(tray), None, w!("SysPager"), None)
-            && let Ok(toolbar) = FindWindowExW(Some(pager), None, w!("ToolbarWindow32"), None) {
-            let _ = collect(ui, toolbar, true, &mut out);
-        }
-        for class in [w!("TopLevelWindowForOverflowXamlIsland"), w!("NotifyIconOverflowWindow")] {
-            if let Ok(overflow) = FindWindowW(class, PCWSTR::null()) {
-                let _ = collect(ui, overflow, false, &mut out);
+        for shell in shells {
+            let _ = collect(ui, shell, false, &mut out);
+            // Older shells and Windows' hidden-icon store expose notification
+            // buttons under a dedicated toolbar. This is collected even when
+            // modern visible NotifyIconView nodes were found.
+            if let Ok(tray) = FindWindowExW(Some(shell), None, w!("TrayNotifyWnd"), None)
+                && let Ok(pager) = FindWindowExW(Some(tray), None, w!("SysPager"), None)
+                && let Ok(toolbar) = FindWindowExW(Some(pager), None, w!("ToolbarWindow32"), None) {
+                let _ = collect(ui, toolbar, true, &mut out);
+            }
+            for class in [w!("TopLevelWindowForOverflowXamlIsland"), w!("NotifyIconOverflowWindow")] {
+                // The overflow may be top-level on older Explorer builds or a
+                // child of Shell_TrayWnd on newer ones.
+                let overflow = FindWindowW(class, PCWSTR::null())
+                    .or_else(|_| FindWindowExW(Some(shell), None, class, None));
+                if let Ok(overflow) = overflow {
+                    let _ = collect(ui, overflow, true, &mut out);
+                }
             }
         }
     }
@@ -96,7 +117,7 @@ fn collect(ui: &IUIAutomation, shell: HWND, legacy: bool, out: &mut Vec<Item>) -
     unsafe {
         let root = ui.ElementFromHandle(shell).ok()?;
         let cache = ui.CreateCacheRequest().ok()?;
-        for prop in [UIA_ClassNamePropertyId, UIA_NamePropertyId, UIA_AutomationIdPropertyId, UIA_ControlTypePropertyId] {
+        for prop in [UIA_ClassNamePropertyId, UIA_NamePropertyId, UIA_AutomationIdPropertyId, UIA_ControlTypePropertyId, UIA_ProcessIdPropertyId] {
             cache.AddProperty(prop).ok()?;
         }
         let nodes = root.FindAllBuildCache(TreeScope_Descendants, &ui.CreateTrueCondition().ok()?, &cache).ok()?;
@@ -115,7 +136,9 @@ fn collect(ui: &IUIAutomation, shell: HWND, legacy: bool, out: &mut Vec<Item>) -
                 (key, &tip).hash(&mut hash);
                 let id = hash.finish();
                 if !out.iter().any(|v| v.id == id) {
-                    out.push(Item { id, tip, exe: String::new(), icon: None });
+                    let pid = node.CachedProcessId().unwrap_or_default();
+                    let exe = (pid > 0).then(|| crate::taskmgr::sys::exe_path(pid as u32)).flatten().unwrap_or_default();
+                    out.push(Item { id, tip, exe, icon: None });
                 }
             }
         }

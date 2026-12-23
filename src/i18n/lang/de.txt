@@ -288,12 +288,12 @@ On the island, 10 minutes before each one starts	In der Insel, 10 Minuten vor Be
 On the left, under “Settings for my calendars”, pick a calendar.	Wählen Sie links unter „Einstellungen für meine Kalender“ einen Kalender aus.
 One moment	Einen Moment
 Only icons on the buttons	Nur Symbole auf den Schaltflächen
-Only read: PixelPerch never changes your calendar.	Nur lesend: PixelPerch ändert Ihren Kalender nie.
+Only read: Hwiniland never changes your calendar.	Nur lesend: Hwiniland ändert Ihren Kalender nie.
 Opacity	Deckkraft
 Open	Öffnen
 Open Google Calendar's settings with the button below.	Öffnen Sie mit der Schaltfläche unten die Einstellungen von Google Kalender.
 Open Outlook's shared calendar settings with the button below.	Öffnen Sie mit der Schaltfläche unten die Einstellungen für freigegebene Kalender in Outlook.
-Open PixelPerch when you sign in	PixelPerch bei der Anmeldung öffnen
+Open Hwiniland when you sign in	Hwiniland bei der Anmeldung öffnen
 Open Todoist's integration settings with the button below.	Öffnen Sie mit der Schaltfläche unten die Integrationseinstellungen von Todoist.
 Open config file	Konfigurationsdatei öffnen
 Open corners	Ecken (offen)
@@ -339,7 +339,7 @@ Remove	Entfernen
 Remove Hwiniland	Hwiniland entfernen
 Remove Hwiniland from this PC?	Hwiniland von diesem PC entfernen?
 Removing. Windows may ask for your permission…	Wird entfernt. Windows fragt evtl. nach Ihrer Erlaubnis…
-Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Halten Sie den Zeiger auf die Insel oben am Bildschirm, um sie zu öffnen. PixelPerch startet mit Windows; das und alles andere finden Sie in den Einstellungen.
+Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Halten Sie den Zeiger auf die Insel oben am Bildschirm, um sie zu öffnen. Hwiniland startet mit Windows; das und alles andere finden Sie in den Einstellungen.
 Restart	Neu starten
 Rose	Rosé
 Same as Windows	Wie Windows
@@ -387,7 +387,7 @@ Sticky keys aren't available	Einrastfunktion nicht verfügbar
 Stopped; the rest wasn't converted	Angehalten; der Rest wurde nicht konvertiert
 Storage	Speicher
 Sunset	Abendrot
-Support PixelPerch	PixelPerch unterstützen
+Support Hwiniland	Hwiniland unterstützen
 Synced lyrics	Synchronisierte Songtexte
 Tabs	Tabs
 Task Manager	Task-Manager
@@ -432,7 +432,7 @@ Thin line while music plays	Dünne Linie, während Musik läuft
 This file can't be made into that format	Diese Datei kann nicht in dieses Format umgewandelt werden
 This file can't be read: {}	Diese Datei kann nicht gelesen werden: {}
 This file couldn't be converted	Diese Datei konnte nicht konvertiert werden
-This is PixelPerch {}	Das ist PixelPerch {}
+This is Hwiniland {}	Das ist Hwiniland {}
 This is the newest	Das ist die neueste Version
 This needs Microsoft Office or LibreOffice	Dafür ist Microsoft Office oder LibreOffice nötig
 Thunderstorm	Gewitter

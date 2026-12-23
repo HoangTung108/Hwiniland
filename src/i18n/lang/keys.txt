@@ -305,12 +305,12 @@ On the island, 10 minutes before each one starts
 On the left, under “Settings for my calendars”, pick a calendar.
 One moment
 Only icons on the buttons
-Only read: PixelPerch never changes your calendar.
+Only read: Hwiniland never changes your calendar.
 Opacity
 Open
 Open Google Calendar's settings with the button below.
+Open Hwiniland when you sign in
 Open Outlook's shared calendar settings with the button below.
-Open PixelPerch when you sign in
 Open Todoist's integration settings with the button below.
 Open config file
 Open corners
@@ -415,7 +415,7 @@ Sticky keys aren't available
 Stopped; the rest wasn't converted
 Storage
 Sunset
-Support PixelPerch
+Support Hwiniland
 Synced lyrics
 System background, transparency and accent colour
 Tabs
@@ -461,7 +461,7 @@ Thin line while music plays
 This file can't be made into that format
 This file can't be read: {}
 This file couldn't be converted
-This is PixelPerch {}
+This is Hwiniland {}
 This is the newest
 This needs Microsoft Office or LibreOffice
 Thunderstorm

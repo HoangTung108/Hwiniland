@@ -163,6 +163,14 @@ impl TrayHost {
         }
     }
 
+    /// Imports icons that Explorer already owns before the delayed watcher
+    /// starts. This keeps the Dynamic Island populated immediately after the
+    /// dock is enabled instead of waiting for the first retry interval.
+    pub fn adopt_missing_now(&self) {
+        adopt_missing(&self.shared);
+        self.ask_silent();
+    }
+
     /// Asks the apps of icons that can't be clicked yet once more.
     pub fn ask_silent(&self) {
         ask_silent(&self.shared, self.hwnd());

@@ -25,7 +25,7 @@ use crate::render::device::RenderDevice;
 use crate::render::island::IslandVisual;
 use crate::ui::painter::{Align, TextCache, TextStyle, draw_on};
 
-pub const CLASS: PCWSTR = w!("PixelPerchTip");
+pub const CLASS: PCWSTR = w!("HwinilandTip");
 
 /// Sizes (DIP): corner radius, padding, line height, the widest a tip
 /// grows, and its gap from the dock.
@@ -143,7 +143,7 @@ impl TipWindow {
         let (max_w, h) = (px(MAX_W), px(h_dip));
         let ex = WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT | WS_EX_NOREDIRECTIONBITMAP;
         let hwnd = unsafe {
-            CreateWindowExW(ex, CLASS, w!("PixelPerch tip"), WS_POPUP, 0, 0, max_w, h, None, None, Some(GetModuleHandleW(None)?.into()), None)?
+            CreateWindowExW(ex, CLASS, w!("Hwiniland tip"), WS_POPUP, 0, 0, max_w, h, None, None, Some(GetModuleHandleW(None)?.into()), None)?
         };
         let built = (|| {
             let on = BOOL(1);

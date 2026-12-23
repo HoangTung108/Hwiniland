@@ -288,12 +288,12 @@ On the island, 10 minutes before each one starts	Sur l'îlot, 10 minutes avant c
 On the left, under “Settings for my calendars”, pick a calendar.	À gauche, sous « Paramètres de mes agendas », choisissez un agenda.
 One moment	Un instant
 Only icons on the buttons	Uniquement les icônes sur les boutons
-Only read: PixelPerch never changes your calendar.	Lecture seule : PixelPerch ne modifie jamais votre calendrier.
+Only read: Hwiniland never changes your calendar.	Lecture seule : Hwiniland ne modifie jamais votre calendrier.
 Opacity	Opacité
 Open	Ouvrir
 Open Google Calendar's settings with the button below.	Ouvrez les paramètres de Google Agenda avec le bouton ci-dessous.
 Open Outlook's shared calendar settings with the button below.	Ouvrez les paramètres des calendriers partagés d'Outlook avec le bouton ci-dessous.
-Open PixelPerch when you sign in	Ouvrir PixelPerch à l'ouverture de session
+Open Hwiniland when you sign in	Ouvrir Hwiniland à l'ouverture de session
 Open Todoist's integration settings with the button below.	Ouvrez les paramètres d'intégration de Todoist avec le bouton ci-dessous.
 Open config file	Ouvrir le fichier de configuration
 Open corners	Coins (ouvert)
@@ -387,7 +387,7 @@ Sticky keys aren't available	Touches rémanentes indisponibles
 Stopped; the rest wasn't converted	Arrêté ; le reste n'a pas été converti
 Storage	Stockage
 Sunset	Crépuscule
-Support PixelPerch	Soutenir PixelPerch
+Support Hwiniland	Soutenir Hwiniland
 Synced lyrics	Paroles synchronisées
 Tabs	Onglets
 Task Manager	Gestionnaire des tâches
@@ -432,7 +432,7 @@ Thin line while music plays	Ligne fine pendant la musique
 This file can't be made into that format	Ce fichier ne peut pas être converti dans ce format
 This file can't be read: {}	Ce fichier est illisible : {}
 This file couldn't be converted	Impossible de convertir ce fichier
-This is PixelPerch {}	Voici PixelPerch {}
+This is Hwiniland {}	Voici Hwiniland {}
 This is the newest	C'est la version la plus récente
 This needs Microsoft Office or LibreOffice	Microsoft Office ou LibreOffice est nécessaire
 Thunderstorm	Orage

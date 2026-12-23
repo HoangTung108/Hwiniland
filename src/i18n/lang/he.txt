@@ -288,12 +288,12 @@ On the island, 10 minutes before each one starts	באי, 10 דקות לפני ת
 On the left, under “Settings for my calendars”, pick a calendar.	בצד שמאל, תחת "Settings for my calendars", בחר לוח שנה.
 One moment	רגע אחד
 Only icons on the buttons	סמלים בלבד על הלחצנים
-Only read: PixelPerch never changes your calendar.	קריאה בלבד: PixelPerch לעולם לא משנה את לוח השנה שלך.
+Only read: Hwiniland never changes your calendar.	קריאה בלבד: Hwiniland לעולם לא משנה את לוח השנה שלך.
 Opacity	אטימות
 Open	פתח
 Open Google Calendar's settings with the button below.	פתח את ההגדרות של Google Calendar באמצעות הלחצן שלמטה.
 Open Outlook's shared calendar settings with the button below.	פתח את הגדרות לוחות השנה המשותפים של Outlook באמצעות הלחצן שלמטה.
-Open PixelPerch when you sign in	פתח את PixelPerch בעת הכניסה
+Open Hwiniland when you sign in	פתח את Hwiniland בעת הכניסה
 Open Todoist's integration settings with the button below.	פתח את הגדרות השילוב של Todoist באמצעות הלחצן שלמטה.
 Open config file	פתח את קובץ התצורה
 Open corners	פינות במצב פתוח
@@ -387,7 +387,7 @@ Sticky keys aren't available	מקשים דביקים אינם זמינים
 Stopped; the rest wasn't converted	נעצר; השאר לא הומר
 Storage	אחסון
 Sunset	שקיעה
-Support PixelPerch	תמוך ב-PixelPerch
+Support Hwiniland	תמוך ב-Hwiniland
 Synced lyrics	מילים מסונכרנות
 Tabs	כרטיסיות
 Task Manager	מנהל המשימות
@@ -432,7 +432,7 @@ Thin line while music plays	קו דק בזמן נגינת מוזיקה
 This file can't be made into that format	לא ניתן להמיר את הקובץ לפורמט הזה
 This file can't be read: {}	לא ניתן לקרוא את הקובץ: {}
 This file couldn't be converted	לא ניתן היה להמיר את הקובץ
-This is PixelPerch {}	זוהי גרסה {} של PixelPerch
+This is Hwiniland {}	זוהי גרסה {} של Hwiniland
 This is the newest	זו הגרסה העדכנית ביותר
 This needs Microsoft Office or LibreOffice	לשם כך נדרש Microsoft Office או LibreOffice
 Thunderstorm	סופת רעמים

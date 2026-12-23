@@ -37,7 +37,7 @@ fn hoverable(r: &HitRegion, area: RectF) -> bool {
 /// The rectangle to light up, and its corners, for a pointer at (`x`, `y`):
 /// the topmost region under it that may light up.
 pub fn target(hits: &[HitRegion], shapes: &[Shape], area: RectF, x: f32, y: f32) -> Option<(RectF, f32)> {
-    let region = hits.iter().rev().find(|r| r.rect.contains(x, y) && hoverable(r, area))?.rect;
+    let region = hits.iter().rev().find(|r| r.contains(x, y) && hoverable(r, area))?.rect;
     Some(look(region, shapes))
 }
 
@@ -71,6 +71,8 @@ pub fn animations_on() -> bool {
 pub struct Hover {
     /// Where the pointer is on the island, if it is there (DIP).
     pointer: Option<(f32, f32)>,
+    pressed: Option<RectF>,
+    press_changed: bool,
     /// The lit rectangle and its corners.
     lit: Option<(RectF, f32)>,
     /// What the last drawing drew.
@@ -87,6 +89,16 @@ impl Hover {
 
     pub fn set_pointer(&mut self, p: Option<(f32, f32)>) {
         self.pointer = p;
+        if p.is_none() { self.set_pressed(None); }
+    }
+
+    pub fn set_pressed(&mut self, rect: Option<RectF>) {
+        self.press_changed |= self.pressed != rect;
+        self.pressed = rect;
+    }
+
+    pub fn pressed(&self) -> bool {
+        self.pressed.is_some() && self.pressed == self.lit.map(|(r, _)| r)
     }
 
     pub fn set_area(&mut self, area: RectF) {
@@ -101,7 +113,7 @@ impl Hover {
     /// changed.
     pub fn sync(&mut self, hits: &[HitRegion]) -> bool {
         let want = self.pointer.and_then(|(x, y)| target(hits, &self.shapes, self.area, x, y));
-        let changed = want != self.lit;
+        let changed = std::mem::take(&mut self.press_changed) || want != self.lit;
         self.lit = want;
         changed
     }
@@ -128,6 +140,20 @@ mod tests {
         let hits = [region(10.0, 10.0, 40.0, 30.0, Action::ToggleMute, false)];
         assert_eq!(target(&hits, &[], AREA, 20.0, 20.0), Some((hits[0].rect, RADIUS)));
         assert_eq!(target(&hits, &[], AREA, 200.0, 200.0), None);
+    }
+
+    #[test]
+    fn pressing_and_releasing_refreshes_a_stationary_toolbar_highlight() {
+        let hits = [region(10.0, 5.0, 26.0, 26.0, Action::ToggleGameMode, false)];
+        let mut hover = Hover::default();
+        hover.set_area(AREA);
+        hover.set_pointer(Some((23.0, 18.0)));
+        assert!(hover.sync(&hits));
+        hover.set_pressed(Some(hits[0].rect));
+        assert!(hover.sync(&hits) && hover.pressed());
+        hover.set_pressed(None);
+        assert!(hover.sync(&hits) && !hover.pressed());
+        assert_eq!(target(&hits, &[], AREA, 11.0, 6.0), None);
     }
 
     #[test]

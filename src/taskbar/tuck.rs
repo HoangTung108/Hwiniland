@@ -25,6 +25,8 @@ pub(super) const TIMER_EDGE: usize = 3;
 pub(super) const TIMER_AWAY: usize = 4;
 /// How long the pointer must push before the dock comes (a pointer only
 /// passing along the edge doesn't call it).
+// A short dwell keeps a pointer that merely grazes the screen edge from
+// opening the hidden dock immediately.
 const EDGE_MS: u32 = 10;
 const AWAY_MS: u32 = 75;
 

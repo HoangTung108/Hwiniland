@@ -288,12 +288,12 @@ On the island, 10 minutes before each one starts	Adada, her biri başlamadan 10 
 On the left, under “Settings for my calendars”, pick a calendar.	Solda, “Takvimlerimin ayarları” altında bir takvim seçin.
 One moment	Bir saniye
 Only icons on the buttons	Düğmelerde yalnızca simgeler
-Only read: PixelPerch never changes your calendar.	Salt okunur: PixelPerch takviminizi asla değiştirmez.
+Only read: Hwiniland never changes your calendar.	Salt okunur: Hwiniland takviminizi asla değiştirmez.
 Opacity	Opaklık
 Open	Aç
 Open Google Calendar's settings with the button below.	Aşağıdaki düğmeyle Google Takvim ayarlarını açın.
 Open Outlook's shared calendar settings with the button below.	Aşağıdaki düğmeyle Outlook paylaşılan takvim ayarlarını açın.
-Open PixelPerch when you sign in	Oturum açınca PixelPerch açılsın
+Open Hwiniland when you sign in	Oturum açınca Hwiniland açılsın
 Open Todoist's integration settings with the button below.	Aşağıdaki düğmeyle Todoist tümleştirme ayarlarını açın.
 Open config file	Yapılandırma dosyasını aç
 Open corners	Köşeler (açık)
@@ -387,7 +387,7 @@ Sticky keys aren't available	Yapışkan Tuşlar kullanılamıyor
 Stopped; the rest wasn't converted	Durduruldu; kalanlar dönüştürülmedi
 Storage	Depolama
 Sunset	Gün batımı
-Support PixelPerch	PixelPerch'ü destekle
+Support Hwiniland	Hwiniland'ü destekle
 Synced lyrics	Eşitlenmiş şarkı sözleri
 Tabs	Sekmeler
 Task Manager	Görev Yöneticisi
@@ -432,7 +432,7 @@ Thin line while music plays	Müzik çalarken ince çizgi
 This file can't be made into that format	Bu dosya o biçime dönüştürülemez
 This file can't be read: {}	Bu dosya okunamıyor: {}
 This file couldn't be converted	Bu dosya dönüştürülemedi
-This is PixelPerch {}	Bu, PixelPerch {}
+This is Hwiniland {}	Bu, Hwiniland {}
 This is the newest	En yeni sürümü kullanıyorsunuz
 This needs Microsoft Office or LibreOffice	Bunun için Microsoft Office veya LibreOffice gerekir
 Thunderstorm	Gök gürültülü fırtına

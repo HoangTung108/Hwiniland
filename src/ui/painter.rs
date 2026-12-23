@@ -451,6 +451,17 @@ impl Painter<'_> {
         }
     }
 
+    /// Use the tray bitmap alpha as a mask so its silhouette stays intact.
+    pub fn tinted_icon(&mut self, bmp: &ID2D1Bitmap1, r: RectF, color: Rgba) {
+        self.set(color);
+        unsafe {
+            let mode = self.ctx.GetAntialiasMode();
+            self.ctx.SetAntialiasMode(windows::Win32::Graphics::Direct2D::D2D1_ANTIALIAS_MODE_ALIASED);
+            let _ = self.ctx.FillOpacityMask(bmp, &self.brush, Some(&d2d_rect(r)), None);
+            self.ctx.SetAntialiasMode(mode);
+        }
+    }
+
     /// Draws a bitmap scaled to fill `r`, with rounded corners.
     pub fn image(&mut self, bmp: &ID2D1Bitmap1, r: RectF, radius: f32) {
         self.rotated_image(bmp, r, radius, 0.0);
@@ -818,7 +829,7 @@ pub mod shot {
         clear(name, w as u32, 260, |p| {
             let mut hits = Vec::new();
             let full = RectF { x: 0.0, y: 0.0, w, h: 260.0 };
-            let area = crate::ui::tabs::draw_tabs(p, full, &order, id, None, &mut hits, false);
+            let area = crate::ui::tabs::draw_tabs(p, full, &order, id, Default::default(), &mut hits, false);
             f(p, area, &mut hits);
         });
     }

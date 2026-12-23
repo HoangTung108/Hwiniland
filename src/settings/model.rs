@@ -136,7 +136,7 @@ pub fn pages() -> Vec<Page> {
             subtitle: k!("Startup, updates and where the island shows"),
             colour: Rgba(0x8A, 0x8F, 0x98, 0xFF),
             rows: vec![
-                row(k!("Start with Windows"), k!("Open PixelPerch when you sign in"), toggle("general", "start_with_windows", |c| c.general.start_with_windows)),
+                row(k!("Start with Windows"), k!("Open Hwiniland when you sign in"), toggle("general", "start_with_windows", |c| c.general.start_with_windows)),
                 row(k!("Look for updates"), k!("On GitHub, every 10 minutes; they are installed when you say so"), toggle("general", "updates", |c| c.general.updates)),
                 row(
                     k!("Show tray icon"),
@@ -208,6 +208,9 @@ pub fn pages() -> Vec<Page> {
                 row(k!("RGB — Red"), k!("Select Custom RGB to apply these sliders"), slider("island", "custom_red", 0.0, 255.0, 1.0, "", |c| f32::from(c.island.custom_red))),
                 row(k!("RGB — Green"), "", slider("island", "custom_green", 0.0, 255.0, 1.0, "", |c| f32::from(c.island.custom_green))),
                 row(k!("RGB — Blue"), "", slider("island", "custom_blue", 0.0, 255.0, 1.0, "", |c| f32::from(c.island.custom_blue))),
+                row("Button RGB — Red", "Custom button/accent colour", slider("island", "custom_button_red", 0.0, 255.0, 1.0, "", |c| f32::from(c.island.custom_button_red))),
+                row("Button RGB — Green", "", slider("island", "custom_button_green", 0.0, 255.0, 1.0, "", |c| f32::from(c.island.custom_button_green))),
+                row("Button RGB — Blue", "", slider("island", "custom_button_blue", 0.0, 255.0, 1.0, "", |c| f32::from(c.island.custom_button_blue))),
                 row(
                     k!("Windows accent colour"),
                     k!("Themes without an accent of their own use it, and follow when it changes"),
@@ -513,7 +516,8 @@ mod tests {
     fn rows_are_grouped_into_cards() {
         assert_eq!(cards_of("General"), [0..3, 3..8, 8..11, 11..12]);
         // The theme cards stand alone; sizes and corners each have their own card.
-        assert_eq!(cards_of("Appearance"), [0..1, 1..9, 9..13, 13..16]);
+        // Custom button RGB adds three rows to the theme card.
+        assert_eq!(cards_of("Appearance"), [0..1, 1..12, 12..16, 16..19]);
         let behaviour = cards_of("Behaviour");
         assert_eq!((behaviour.len(), behaviour[0].clone()), (1, 0..2));
         assert_eq!(cards_of("Data & about"), [0..1, 1..2]);

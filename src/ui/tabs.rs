@@ -12,15 +12,34 @@ const TAB_SIZE: f32 = 32.0;
 /// The room between a tab's content and the island's sides and bottom.
 const PANEL_INSET: f32 = 12.0;
 const TAB_GAP: f32 = 4.0;
-/// The corners of the light around a tab's icon.
-const TAB_LIGHT_R: f32 = 13.0;
+/// All toolbar glyphs share a centre line, even in narrow slots.
+pub fn toolbar_icon(slot: RectF) -> RectF {
+    let d = (slot.w - 2.0).clamp(1.0, 27.0);
+    RectF { x: slot.x + (slot.w - d) / 2.0, y: slot.y + (slot.h - d) / 2.0, w: d, h: d }
+}
 
 /// Kept free on both sides of the tabs: an arrow to update with fits there.
 const SIDE: f32 = 44.0;
 
 const UPDATE_W: f32 = 64.0;
 const ARROW_W: f32 = 24.0;
-const INK: Rgba = Rgba(0x10, 0x10, 0x12, 0xFF);
+#[derive(Clone, Copy, Default)]
+pub struct ToolbarState {
+    pub hot: Option<RectF>,
+    pub pressed: bool,
+}
+
+impl ToolbarState {
+    pub fn color(self, rect: RectF, active: bool, idle: Rgba) -> Rgba {
+        if self.hot == Some(rect) && self.pressed {
+            Rgba(255, 105, 143, 255)
+        } else if active || self.hot == Some(rect) {
+            Rgba(255, 151, 197, 255)
+        } else {
+            idle
+        }
+    }
+}
 
 /// Where `tabs` tabs go: the first one's left edge, and how far it is from
 /// one to the next. Many move closer together.
@@ -41,17 +60,17 @@ fn update_place(full: RectF, tabs: usize, word_w: f32) -> RectF {
 }
 
 /// A new version can be put in place.
-pub fn draw_update(p: &mut Painter, full: RectF, tabs: usize, hits: &mut Vec<HitRegion>) {
-    let st = TextStyle { size: 11.5, weight: 700, color: INK, align: Align::Center, ..TextStyle::default() };
+pub fn draw_update(p: &mut Painter, full: RectF, tabs: usize, hits: &mut Vec<HitRegion>, state: ToolbarState) {
+    let st = TextStyle { size: 11.5, weight: 700, color: p.theme.text, align: Align::Center, ..TextStyle::default() };
     let word = tr("Update");
     let r = update_place(full, tabs, p.text_width(word, &st).ceil() + 20.0);
-    let accent = p.theme.accent;
-    p.round_rect(r, r.h / 2.0, accent);
+    let st = TextStyle { color: state.color(r, false, st.color), ..st };
     if r.w < UPDATE_W {
-        p.icon('\u{E896}', r, 11.0, INK);
+        p.icon('\u{E896}', r, 11.0, st.color);
     } else {
         p.text(word, r, &st);
     }
+    p.light_as(r, r.h / 2.0);
     hits.push(HitRegion { rect: r, action: Action::Update, drag: false });
 }
 
@@ -106,41 +125,24 @@ impl TabSlide {
     }
 }
 
-/// Draws tab icons centred in the top row (the active one bright with a dot
-/// under it) and returns the remaining area.
-pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelId, marker: Option<Marker>, hits: &mut Vec<HitRegion>, update: bool) -> RectF {
+/// Selected and pointed icons use the same foreground highlight as Game Mode.
+pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelId, state: ToolbarState, hits: &mut Vec<HitRegion>, update: bool) -> RectF {
     let (left, step) = if update { row(full, order.len()) } else {
         let n = order.len().max(1) as f32;
         let step = ((full.w - 24.0).max(0.0) / n).min(TAB_SIZE + TAB_GAP);
         (full.x + (full.w - n * step) / 2.0, step)
     };
     let mut x = left;
-    let diameter = (step - 4.0).clamp(1.0, 27.0);
+
     let y = full.y + 1.0;
     let theme = p.theme.clone();
-    let slot = marker.map(|m| m.slot);
-    for (index, &id) in order.iter().enumerate() {
-        let r = RectF { x, y, w: step, h: diameter + 3.0 };
-        let tile = RectF { x: x + (step - diameter) / 2.0, y: r.y, w: diameter, h: diameter };
-        let selected = id == active;
-        let glow = slot.map_or(if selected { 1.0 } else { 0.0 }, |s| (1.0 - (s - index as f32).abs()).max(0.0));
-        let a = if selected { theme.accent } else { theme.text };
-        let radius = diameter * 0.5;
-        if glow > 0.01 {
-            p.round_rect(tile, radius, Rgba(a.0, a.1, a.2, (glow * 66.0) as u8));
-            p.sheen(tile, radius, Rgba(255, 255, 255, 255), (glow * 55.0) as u8);
-            p.round_rect_stroke(tile, radius, 0.8, Rgba(a.0, a.1, a.2, (glow * 75.0) as u8));
-        }
-        p.icon(id.glyph(), tile, 15.0_f32.min(diameter * 0.65), if selected { theme.text } else { theme.subtext });
-        p.light_as(tile, TAB_LIGHT_R.min(radius));
-        hits.push(HitRegion { rect: r, action: Action::SelectTab(id), drag: false });
+    for &id in order {
+        let tile = toolbar_icon(RectF { x, y, w: step, h: 27.0 });
+        let color = state.color(tile, id == active, theme.subtext);
+        p.icon(id.glyph(), tile, 15.0_f32.min(tile.w * 0.65), color);
+        p.light_as(tile, tile.w / 2.0);
+        hits.push(HitRegion { rect: tile, action: Action::SelectTab(id), drag: false });
         x += step;
-    }
-    if let Some(index) = order.iter().position(|&id| id == active) {
-        let dot = marker.unwrap_or_else(|| Marker::resting(index));
-        let center = left + (dot.slot + 0.5) * step;
-        let w = 4.0 + 8.0 * dot.stretch;
-        p.round_rect(RectF { x: center - w / 2.0, y: y + diameter + 1.0, w, h: 2.0 }, 1.0, theme.accent);
     }
     // The same room at the sides and below (#22).
     RectF { x: full.x + PANEL_INSET, y: full.y + TAB_ROW_HEIGHT + 4.0, w: full.w - 2.0 * PANEL_INSET, h: full.h - TAB_ROW_HEIGHT - 4.0 - PANEL_INSET }
@@ -179,6 +181,30 @@ pub fn step_tab(active: usize, count: usize, step: i32) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn toolbar_icons_share_activation_and_press_colors() {
+        let icon = RectF { x: 10.0, y: 7.0, w: 26.0, h: 26.0 };
+        let idle = Rgba(220, 220, 220, 255);
+        let state = ToolbarState::default();
+        assert_eq!(state.color(icon, false, idle), idle);
+        let hover = ToolbarState { hot: Some(icon), pressed: false };
+        assert_eq!(hover.color(icon, false, idle), state.color(icon, true, idle));
+        let press = ToolbarState { pressed: true, ..hover };
+        assert_ne!(press.color(icon, true, idle), hover.color(icon, true, idle));
+    }
+
+    #[test]
+    fn toolbar_circles_stay_inside_their_slots() {
+        for w in [16.0, 24.0, 28.0, 36.0] {
+            let slot = RectF { x: 10.0, y: 7.0, w, h: 27.0 };
+            let icon = toolbar_icon(slot);
+            assert_eq!(icon.w, icon.h);
+            assert!(icon.w < w && icon.h <= slot.h);
+            assert_eq!(icon.x + icon.w / 2.0, slot.x + w / 2.0);
+            assert_eq!(icon.y + icon.h / 2.0, 20.5);
+        }
+    }
 
     #[test]
     fn the_marker_stretches_then_returns_to_rest() {

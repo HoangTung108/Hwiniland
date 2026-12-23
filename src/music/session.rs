@@ -56,7 +56,10 @@ pub fn players_seen() -> Vec<String> {
 }
 
 /// Largest thumbnail we read (bytes); art is small, this guards odd sources.
-const MAX_ART_BYTES: u32 = 8 * 1024 * 1024;
+// Media thumbnails are decoded to at most 160 px in the panel. Refuse very
+// large browser/video payloads so a single bad Netflix thumbnail cannot add
+// several megabytes to the process; the app-icon fallback still renders.
+const MAX_ART_BYTES: u32 = 2 * 1024 * 1024;
 const TICKS_PER_MS: i64 = 10_000;
 
 struct Tracked {

@@ -29,7 +29,7 @@ use crate::render::image::upload_pbgra;
 use crate::render::island::IslandVisual;
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 
-const CLASS: PCWSTR = w!("PixelPerchPreview");
+const CLASS: PCWSTR = w!("HwinilandPreview");
 
 /// Sizes in DIP.
 const RADIUS: f32 = 18.0;
@@ -210,7 +210,7 @@ impl PreviewWindow {
         register_class();
         let ex = WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP;
         let hwnd =
-            unsafe { CreateWindowExW(ex, CLASS, w!("PixelPerch preview"), WS_POPUP, 0, 0, 16, 16, None, None, Some(GetModuleHandleW(None)?.into()), None)? };
+            unsafe { CreateWindowExW(ex, CLASS, w!("Hwiniland preview"), WS_POPUP, 0, 0, 16, 16, None, None, Some(GetModuleHandleW(None)?.into()), None)? };
         let on = BOOL(1);
         unsafe {
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, island.0 as isize);

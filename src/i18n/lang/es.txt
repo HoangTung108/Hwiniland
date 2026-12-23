@@ -288,12 +288,12 @@ On the island, 10 minutes before each one starts	En la isla, 10 minutos antes de
 On the left, under “Settings for my calendars”, pick a calendar.	A la izquierda, en “Configuración de mis calendarios”, elige un calendario.
 One moment	Un momento
 Only icons on the buttons	Solo iconos en los botones
-Only read: PixelPerch never changes your calendar.	Solo lectura: PixelPerch nunca cambia tu calendario.
+Only read: Hwiniland never changes your calendar.	Solo lectura: Hwiniland nunca cambia tu calendario.
 Opacity	Opacidad
 Open	Abrir
 Open Google Calendar's settings with the button below.	Abre la configuración de Google Calendar con el botón de abajo.
 Open Outlook's shared calendar settings with the button below.	Abre la configuración de calendarios compartidos de Outlook con el botón de abajo.
-Open PixelPerch when you sign in	Abrir PixelPerch al iniciar sesión
+Open Hwiniland when you sign in	Abrir Hwiniland al iniciar sesión
 Open Todoist's integration settings with the button below.	Abre la configuración de integraciones de Todoist con el botón de abajo.
 Open config file	Abrir archivo de configuración
 Open corners	Esquinas (abierta)
@@ -387,7 +387,7 @@ Sticky keys aren't available	Las teclas especiales no están disponibles
 Stopped; the rest wasn't converted	Detenido; el resto no se convirtió
 Storage	Almacenamiento
 Sunset	Atardecer
-Support PixelPerch	Apoyar PixelPerch
+Support Hwiniland	Apoyar Hwiniland
 Synced lyrics	Letras sincronizadas
 Tabs	Pestañas
 Task Manager	Administrador de tareas
@@ -432,7 +432,7 @@ Thin line while music plays	Línea fina mientras suena música
 This file can't be made into that format	Este archivo no se puede convertir a ese formato
 This file can't be read: {}	No se puede leer este archivo: {}
 This file couldn't be converted	No se pudo convertir este archivo
-This is PixelPerch {}	Esto es PixelPerch {}
+This is Hwiniland {}	Esto es Hwiniland {}
 This is the newest	Es la versión más reciente
 This needs Microsoft Office or LibreOffice	Esto requiere Microsoft Office o LibreOffice
 Thunderstorm	Tormenta

@@ -617,17 +617,16 @@ impl Host {
         }
         h.tasks.set_active(winwatch::foreground());
         log::debug(&format!("taskbar: watching windows, {} buttons", h.tasks.groups().len()));
-        // A preview shows the real icons too: everything still reaches
-        // Windows' own bar.
-        if mode != Mode::Floating { h.start_tray(); }
+        // Keep a tray host in every dock mode. Floating mode leaves Explorer's
+        // bar visible, but still needs to receive the apps' notifications so
+        // the Dynamic Island can show and activate their icons.
+        h.start_tray();
         NOTES.with_borrow(|n| h.badges.update(n));
         h.redraw_all();
         h.refresh_hiding();
-        if mode != Mode::Floating {
-            h.arm_clock();
-            h.arm_live_speed();
-            h.watch_power();
-        }
+        h.arm_clock();
+        h.arm_live_speed();
+        h.watch_power();
         Some(h)
     }
 
@@ -642,6 +641,7 @@ impl Host {
                     let _ = PostMessageW(Some(HWND_BROADCAST), CREATED_MSG.with(|m| *m), WPARAM(0), LPARAM(0));
                 }
                 if let Some(t) = &self.tray {
+                    t.adopt_missing_now();
                     t.adopt_missing_later();
                 }
             }
@@ -1611,7 +1611,41 @@ mod tests {
     }
 }
 
-pub(crate) use tray::island::items as island_tray;
+/// Dynamic tray entries used by the island. UI Automation sees modern
+/// Explorer buttons, while TrayHost owns icons taken over from Explorer
+/// (including hidden overflow entries). Merge both sources so an icon does
+/// not disappear just because the overflow flyout is closed.
+pub(crate) fn island_tray() -> Vec<tray::island::Item> {
+    let mut items = tray::island::items();
+    let host = enter(|slot| {
+        slot.as_ref().and_then(|h| h.tray.as_ref()).map(|t| t.snapshot()).unwrap_or_default()
+    }).unwrap_or_default();
+    for icon in host {
+        if tray::windows_sign(icon.id) == Some(tray::Sign::Replaced) {
+            continue;
+        }
+        if icon.icon.is_none() && std::path::Path::new(&icon.exe).file_name().and_then(|n| n.to_str()).is_some_and(|n| n.eq_ignore_ascii_case("explorer.exe")) {
+            continue;
+        }
+        let duplicate = items.iter().any(|item| {
+            (!item.exe.is_empty() && item.exe.eq_ignore_ascii_case(&icon.exe))
+                || (!item.tip.is_empty() && item.tip.eq_ignore_ascii_case(&icon.tip))
+        });
+        if duplicate {
+            continue;
+        }
+        use std::hash::{DefaultHasher, Hash, Hasher};
+        let mut hash = DefaultHasher::new();
+        icon.id.hash(&mut hash);
+        items.push(tray::island::Item {
+            id: hash.finish(),
+            tip: icon.tip,
+            exe: icon.exe,
+            icon: icon.icon,
+        });
+    }
+    items
+}
 
 /// Cached connection status, maintained by the existing network watcher.
 pub(crate) fn island_network() -> bar::Net {

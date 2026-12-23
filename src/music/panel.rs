@@ -36,6 +36,27 @@ const CHIP_H: f32 = 18.0;
 const CHIP_PAD: f32 = 7.0;
 const NO_LYRICS: &str = k!("No lyrics for this track");
 
+fn is_netflix(s: &MediaSnapshot) -> bool {
+    let title = s.title.to_ascii_lowercase();
+    let app = s.app_id.to_ascii_lowercase();
+    title.contains("netflix") || app.contains("netflix")
+}
+
+/// Sharp Netflix identity mark used when a browser session has no thumbnail.
+/// Chrome's icon is deliberately not used for a Netflix session.
+fn draw_netflix_mark(p: &mut Painter, r: RectF) {
+    let card = r.inset(r.w.min(r.h) * 0.16);
+    p.round_rect(card, card.w.min(card.h) * 0.12, Rgba(0x08, 0x08, 0x0A, 0xFF));
+    let h = card.h * 0.34;
+    let w = h * 0.62;
+    let x = card.x + (card.w - w) / 2.0;
+    let y = card.y + (card.h - h) / 2.0;
+    let red = Rgba(0xE5, 0x20, 0x20, 0xFF);
+    p.stroke(&[v(x, y), v(x, y + h)], w * 0.20, red);
+    p.stroke(&[v(x + w, y), v(x + w, y + h)], w * 0.20, red);
+    p.stroke(&[v(x + w * 0.08, y + h * 0.02), v(x + w * 0.92, y + h * 0.98)], w * 0.18, red);
+}
+
 /// The note shown in place of lyrics once a lookup found none.
 fn lyric_note(on: bool, lines: Option<&Vec<LyricLine>>) -> Option<&'static str> {
     (on && lines.is_some_and(|l| l.is_empty())).then_some(NO_LYRICS)
@@ -529,6 +550,16 @@ impl MusicPanel {
             }
             self.art_src = src;
         }
+        // Chromium/Netflix sometimes exposes a video session without a GSMTC
+        // thumbnail. Keep the player visual useful by resolving the app icon
+        // instead of leaving an empty cover. This is asynchronous and does
+        // not block media-session refresh.
+        if self.art.is_none()
+            && !self.snap.as_ref().is_some_and(is_netflix)
+            && let Some(app) = self.snap.as_ref().map(|s| s.app_id.as_str()).filter(|id| !id.is_empty()) {
+            crate::ui::app_icons::start(ctx.tx.clone());
+            self.art = crate::ui::app_icons::get(app);
+        }
         // The thumbnail and accent stay stable when switching tabs. Only
         // the expanded player holds a full-size texture.
         let card = ctx.cfg.panels.iter().any(|name| PanelId::from_config_name(name) == Some(PanelId::Calendar));
@@ -562,7 +593,9 @@ impl MusicPanel {
     fn draw_art(&self, p: &mut Painter, art: RectF) {
         let theme = p.theme.clone();
         p.push_clip(art);
-        if art.w == art.h && let Some(bmp) = &self.art {
+        if self.snap.as_ref().is_some_and(is_netflix) && self.art_src.is_none() {
+            draw_netflix_mark(p, art);
+        } else if art.w == art.h && let Some(bmp) = &self.art {
             p.image(bmp, art, art.h * 0.21);
         } else if let Some(bmp) = &self.faded_cover {
             p.scaled_image(bmp, art);
@@ -741,6 +774,12 @@ impl Panel for MusicPanel {
                     self.lyrics.pop_front();
                 }
                 self.lyrics.push_back((key.clone(), lines.clone()));
+                true
+            }
+            AppEvent::AppIcon { .. } => {
+                // The asynchronous app-icon worker may finish after the
+                // media snapshot. Rebind the fallback cover when it arrives.
+                self.update_art(ctx);
                 true
             }
             _ => false,

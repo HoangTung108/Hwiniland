@@ -50,7 +50,29 @@ fn installed() -> Option<PathBuf> {
 
 pub fn default_dir() -> PathBuf {
     let usual = || known(&FOLDERID_LocalAppData).unwrap_or_else(|| PathBuf::from(r"C:\")).join(r"Programs\Hwiniland");
-    installed().filter(|d| d.is_absolute()).unwrap_or_else(usual)
+    installed().filter(|d| d.is_absolute() && can_create_in(d)).unwrap_or_else(usual)
+}
+
+/// Whether the installer can create files in `dir` (or in its nearest
+/// existing parent). The registry can contain an old machine-wide install
+/// path, which is readable but not writable by this user.
+fn can_create_in(dir: &Path) -> bool {
+    let mut parent = dir;
+    while !parent.exists() {
+        let Some(next) = parent.parent() else { return false };
+        parent = next;
+    }
+    if !parent.is_dir() {
+        return false;
+    }
+    let probe = parent.join(format!(".hwiniland-write-{}", std::process::id()));
+    match std::fs::OpenOptions::new().write(true).create_new(true).open(&probe) {
+        Ok(_) => {
+            let _ = std::fs::remove_file(probe);
+            true
+        }
+        Err(_) => false,
+    }
 }
 
 /// A folder of its own in the one picked.

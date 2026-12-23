@@ -150,7 +150,7 @@ pub struct App {
     fullscreen: bool,
     game_active: bool,
     system_status: Option<(u64, PopupKind)>,
-    tray_row: Vec<(u64, Option<windows::Win32::Graphics::Direct2D::ID2D1Bitmap1>)>,
+    tray_row: Vec<TrayBitmap>,
     fullscreen_checked_at: u64,
 
     dwell: HoverDwell,
@@ -253,8 +253,8 @@ fn shape_of(island: &crate::config::IslandCfg, size: SizeClass, scale: f32) -> (
 /// Whether the island brings its window in front of other topmost windows
 /// at `size`: open or with a popup, a top bar shown since (a dock sliding
 /// out, Windows' taskbar) would cover it, but never over a game (#37).
-fn comes_to_front(size: SizeClass, game_holds_screen: bool) -> bool {
-    !game_holds_screen && (size == SizeClass::Expanded || size.is_popup())
+fn comes_to_front(size: SizeClass, fullscreen_or_game: bool) -> bool {
+    !fullscreen_or_game && (size == SizeClass::Expanded || size.is_popup())
 }
 
 /// What fills the closed island between the cover and the bars while
@@ -313,6 +313,14 @@ struct MiniMarquee {
     last_offset: f32,
     last_full: u64,
     glass: Option<(RectF, f32)>,
+}
+
+/// Cache the small tray bitmaps across the periodic tray scan.
+struct TrayBitmap {
+    id: u64,
+    source: Option<isize>,
+    exe: String,
+    bitmap: Option<windows::Win32::Graphics::Direct2D::ID2D1Bitmap1>,
 }
 
 fn marquee_now() -> u64 {
@@ -820,7 +828,7 @@ impl App {
         }
         app.apply_autostart();
         match update::finish() {
-            Some(Finished::New) => app.note(GLYPH_UPDATE, tr("Updated"), &trf("This is PixelPerch {}", &[&env!("CARGO_PKG_VERSION")])),
+            Some(Finished::New) => app.note(GLYPH_UPDATE, tr("Updated"), &trf("This is Hwiniland {}", &[&env!("CARGO_PKG_VERSION")])),
             Some(Finished::Not) => app.push_popup(PopupKind::Error(tr("The update couldn't be put in place. Nothing has changed.").into())),
             None => {}
         }
@@ -1158,7 +1166,7 @@ impl App {
         let moved = self.window_rect != frame;
         if moved {
             self.move_window(frame)?;
-        } else if self.fullscreen || comes_to_front(size, crate::monitors::game_holds_screen()) {
+        } else if comes_to_front(size, self.game_active || self.fullscreen) {
             self.come_to_front();
         }
         let offset = Vector2 { x: (target.left - frame.left) as f32, y: (target.top - frame.top) as f32 };
@@ -1207,14 +1215,19 @@ impl App {
 
     /// In front of other topmost windows, where it is.
     fn come_to_front(&self) {
+        if self.fullscreen || self.game_active || monitors::game_holds_screen() { return; }
         unsafe {
             let _ = SetWindowPos(self.hwnd(), Some(HWND_TOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         }
     }
 
     fn move_window(&mut self, r: RectI) -> Result<()> {
+        let mut flags = SWP_NOACTIVATE;
+        if self.fullscreen || self.game_active || monitors::game_holds_screen() {
+            flags |= windows::Win32::UI::WindowsAndMessaging::SWP_NOZORDER;
+        }
         unsafe {
-            SetWindowPos(self.hwnd(), Some(HWND_TOPMOST), r.left, r.top, r.width(), r.height(), SWP_NOACTIVATE)?;
+            SetWindowPos(self.hwnd(), Some(HWND_TOPMOST), r.left, r.top, r.width(), r.height(), flags)?;
         }
         self.window_rect = r;
         Ok(())
@@ -1276,13 +1289,20 @@ impl App {
             self.weather_tint = sky;
             self.set_island_theme();
         }
-        let theme = self.island_theme();
+        let controls = size == SizeClass::Expanded && order[active] == PanelId::Controls;
+        let mut theme = self.island_theme();
+        if controls {
+            theme.text = config::Rgba(250, 251, 253, 255);
+            theme.subtext = config::Rgba(204, 211, 219, 255);
+            theme.accent = config::Rgba(255, 105, 143, 255);
+        }
         let rim = crate::render::island::island_rim(theme.tint);
         let now = marquee_now();
         if live.is_none() { self.mini_marquee = MiniMarquee::default(); }
         self.mini_marquee.scrolling = false;
         self.mini_marquee.progress = None;
         self.mini_marquee.last_full = now;
+        let toolbar_state = self.toolbar_state();
         let marquee = &mut self.mini_marquee;
         let progress = self.panels.iter().find(|p| p.live_color().is_some()).and_then(|p| p.activity_progress()).or_else(|| if live.is_none() { self.panels.iter().find(|p| p.countdown().is_some()).and_then(|p| p.activity_progress()) } else { None });
         let split = size == SizeClass::Expanded && full.w >= 476.0 && full.h >= 260.0
@@ -1307,7 +1327,11 @@ impl App {
             }
             match size {
                 SizeClass::Expanded => {
-                    if let Some((sky, day)) = sky { draw_weather_vfx(p, full, sky, day, now, rim); }
+                    if controls {
+                        p.round_rect(full, if flush_top { 0.0 } else { radius }, config::Rgba(36, 42, 50, 250));
+                    } else if let Some((sky, day)) = sky {
+                        draw_weather_vfx(p, full, sky, day, now, rim);
+                    }
                     p.keep_shapes();
                     let toolbar = RectF { y: full.y + TAB_TOP, h: (full.h - TAB_TOP).max(0.0), ..full };
                     let ready = matches!(update::status(), Status::Ready(_));
@@ -1317,28 +1341,34 @@ impl App {
                     let count = 4.min((space / step) as usize);
                     let reserve = (count + 2) as f32 * step + 10.0;
                     let tabs = RectF { w: (toolbar.w - reserve).max(1.0), ..toolbar };
-                    let mut area = draw_tabs(p, tabs, &order, order[active], marker, &mut hits, ready);
+                    let mut area = draw_tabs(p, tabs, &order, order[active], toolbar_state, &mut hits, ready);
                     area.w += toolbar.w - tabs.w;
-                    if ready { draw_update(p, tabs, order.len(), &mut hits); }
-                    let slot = |i: usize| RectF { x: tabs.x + tabs.w + step * i as f32, y: toolbar.y + 1.0, w: step, h: 27.0 };
-                    for (i, (id, bmp)) in tray_row.iter().take(count).enumerate() {
+                    if ready { draw_update(p, tabs, order.len(), &mut hits, toolbar_state); }
+                    let slot = |i: usize| crate::ui::tabs::toolbar_icon(RectF {
+                        x: tabs.x + tabs.w + step * i as f32, y: toolbar.y + 1.0, w: step, h: 27.0,
+                    });
+                    for (i, row) in tray_row.iter().take(count).enumerate() {
                         let r = slot(count.saturating_sub(tray_row.len()) + i);
-                        if let Some(image) = bmp {
-                            p.scaled_image(image, RectF { x: r.x + (step - 16.0) / 2.0, y: r.y + 5.5, w: 16.0, h: 16.0 });
+                        p.light_as(r, r.w / 2.0);
+                        if let Some(image) = &row.bitmap {
+                            let dst = r.inset((r.w - 16.0).max(0.0) / 2.0);
+                            if toolbar_state.hot == Some(r) {
+                                p.tinted_icon(image, dst, toolbar_state.color(r, false, theme.text));
+                            } else {
+                                p.scaled_image(image, dst);
+                            }
                         } else {
-                            p.icon('\u{E7C3}', r, 16.0, theme.text);
+                            p.icon('\u{E7C3}', r, 16.0, toolbar_state.color(r, false, theme.text));
                         }
-                        hits.push(HitRegion { rect: r, action: Action::Ctl(crate::controls::panel::CtlAction::TrayIcon(*id)), drag: false });
+                        hits.push(HitRegion { rect: r, action: Action::Ctl(crate::controls::panel::CtlAction::TrayIcon(row.id)), drag: false });
                     }
                     let tray = slot(count);
-                    p.icon('\u{E70D}', tray, 13.0, theme.text);
+                    p.light_as(tray, tray.w / 2.0);
+                    p.icon('\u{E70D}', tray, 13.0, toolbar_state.color(tray, false, theme.text));
                     hits.push(HitRegion { rect: tray, action: Action::OpenTray, drag: false });
                     let game = slot(count + 1);
-                    if game_mode {
-                        let c = theme.accent;
-                        p.round_rect(game, 12.0, config::Rgba(c.0, c.1, c.2, 95));
-                    }
-                    p.icon('\u{E7FC}', game, 16.0, theme.text);
+                    p.light_as(game, game.w / 2.0);
+                    p.icon('\u{E7FC}', game, 15.0_f32.min(game.w * 0.65), toolbar_state.color(game, game_mode, theme.subtext));
                     hits.push(HitRegion { rect: game, action: Action::ToggleGameMode, drag: false });
                     if split {
                         let side = (area.w * 0.32).clamp(150.0, 218.0);
@@ -1359,7 +1389,13 @@ impl App {
                         area.y += STATUS_HEADER_H;
                         area.h = (area.h - STATUS_HEADER_H).max(1.0);
                     }
-                    glass_card(p, if split { area.inset(-6.0) } else { area }, theme.text);
+                    if controls {
+                        let card = area.inset(-4.0);
+                        p.round_rect(card, 17.0, config::Rgba(48, 56, 65, 255));
+                        p.round_rect_stroke(card, 17.0, 0.8, config::Rgba(255, 255, 255, 42));
+                    } else {
+                        glass_card(p, if split { area.inset(-6.0) } else { area }, theme.text);
+                    }
                     let first = hits.len();
                     p.push_clip(area);
                     let dx = marker.map_or(0.0, |m| m.offset(active));
@@ -1601,8 +1637,19 @@ impl App {
         self.redraw();
     }
 
-    /// Lights what the pointer is over (or puts the light out), from the hit
-    /// regions of the last drawing.
+    fn toolbar_state(&self) -> crate::ui::tabs::ToolbarState {
+        let hot = self.hover.lit().map(|(r, _)| r).filter(|r| over_tabs(r.y + r.h / 2.0));
+        crate::ui::tabs::ToolbarState { hot, pressed: self.hover.pressed() }
+    }
+
+    fn refresh_toolbar(&mut self) {
+        let old = self.toolbar_state().hot;
+        self.apply_hover();
+        if self.size == SizeClass::Expanded && (old.is_some() || self.toolbar_state().hot.is_some()) {
+            self.redraw();
+        }
+    }
+
     fn apply_hover(&mut self) {
         if self.size != SizeClass::Expanded {
             self.hover.set_pointer(None);
@@ -1616,7 +1663,9 @@ impl App {
         let text = self.cfg.current.active_theme().text;
         let lit = self.hover.lit().map(|(r, radius)| (RectF { x: r.x * s, y: r.y * s, w: r.w * s, h: r.h * s }, radius * s));
         let (r, radius) = lit.unzip();
-        if let Err(e) = self.visual.set_hover(r, radius.unwrap_or(0.0), crate::config::Rgba(text.0, text.1, text.2, HOVER_ALPHA), crate::ui::hover::animations_on()) {
+        let toolbar = self.toolbar_state().hot.is_some();
+        let alpha = if toolbar { 0 } else { HOVER_ALPHA };
+        if let Err(e) = self.visual.set_hover(r, radius.unwrap_or(0.0), crate::config::Rgba(text.0, text.1, text.2, alpha), !toolbar && crate::ui::hover::animations_on()) {
             log::debug(&format!("hover failed: {e}"));
         }
     }
@@ -2057,7 +2106,8 @@ impl App {
                 }
             }
             AppEvent::AppIcon { aumid, size, pixels } => {
-                crate::ui::app_icons::add(&self.dev, aumid, size, &pixels);
+                crate::ui::app_icons::add(&self.dev, aumid.clone(), size, &pixels);
+                self.route_to_panels(&AppEvent::AppIcon { aumid, size, pixels });
                 self.redraw();
             }
             AppEvent::Update(s) => self.on_update(s),
@@ -2115,8 +2165,14 @@ impl App {
             => {}
             AppEvent::IslandTray(generation, icons) => {
                 if taskbar::tray::island::install(generation, icons) {
+                    let old = std::mem::take(&mut self.tray_row);
                     self.tray_row = taskbar::island_tray().into_iter().take(4).map(|item| {
-                        (item.id, item.bitmap(&self.dev, 32))
+                        let source = item.icon.as_ref().map(|h| h.handle().0 as isize);
+                        let bitmap = old.iter()
+                            .find(|cached| cached.id == item.id && cached.source == source && cached.exe == item.exe)
+                            .map(|cached| cached.bitmap.clone())
+                            .unwrap_or_else(|| item.bitmap(&self.dev, 24));
+                        TrayBitmap { id: item.id, source, exe: item.exe, bitmap }
                     }).collect();
                     self.route_to_panels(&AppEvent::TrayChanged);
                     if self.size == SizeClass::Expanded { self.redraw(); }
@@ -2257,16 +2313,16 @@ impl App {
         self.refresh_rest();
     }
 
-    /// Pause hides the overlay. Fullscreen keeps the compact strip available.
+    /// Keep polling while hidden so a game leaving fullscreen restores the overlay.
     fn apply_visibility(&mut self) {
-        let show = !self.paused && (self.presence != Presence::Hidden || self.popups.showing_notification());
+        let show = !self.paused && !self.game_active && (self.presence != Presence::Hidden || self.popups.showing_notification());
         self.update_volume_keys();
         let _ = self.visual.set_visible(show);
         unsafe {
             let _ = ShowWindow(self.hwnd(), if show { SW_SHOWNOACTIVATE } else { SW_HIDE });
         }
         let follow = self.cfg.current.general.follow == FollowMode::Follow;
-        self.set_polling(polls(show, self.paused, self.presence, follow, self.monitor_count));
+        self.set_polling(polls(show || self.game_active, self.paused, self.presence, follow, self.monitor_count));
         self.update_tick();
         for p in self.panels.iter_mut() {
             p.on_visibility(show || (!self.paused && p.id() == PanelId::Notifications));
@@ -2352,7 +2408,7 @@ impl App {
         let (fullscreen, new) = self.screen_state();
         let changed = fullscreen != self.fullscreen;
         self.fullscreen = fullscreen;
-        if fullscreen && !self.paused { self.come_to_front(); }
+        // Passive fullscreen changes must never raise the overlay above the foreground window.
         if new == self.presence && !game_changed && !changed {
             self.keep_room();
             return;
@@ -2413,6 +2469,7 @@ impl App {
                 taskbar::visibility::foreground();
             }
         }
+        if self.game_active { return; }
         if self.dragging.is_some() || self.bar_drag.is_some() || self.tab_drag.is_some() || self.pressed_in || self.opening_press {
             return;
         }
@@ -2769,6 +2826,13 @@ impl App {
                     self.opening_press = true;
                     return Some(LRESULT(0));
                 }
+                if self.size == SizeClass::Expanded && over_tabs(y) && !touch::from_finger()
+                    && let Some(hit) = hit_test(&self.hits, x, y)
+                {
+                    self.hover.set_pointer(Some((x, y)));
+                    self.hover.set_pressed(Some(hit.rect));
+                    self.refresh_toolbar();
+                }
                 // A mouse may drag a tab; a finger swipes between them.
                 if self.size == SizeClass::Expanded && !touch::from_finger() {
                     if let Some(Action::SelectTab(id)) = hit_test(&self.hits, x, y).map(|h| h.action.clone()) {
@@ -3005,6 +3069,8 @@ impl App {
             }
             // Taken away (another window came up): no button-up follows.
             WM_CAPTURECHANGED => {
+                self.hover.set_pressed(None);
+                self.refresh_toolbar();
                 self.end_tab_drag();
                 if std::mem::take(&mut self.pressed_in) && self.with_active(|p, ctx| p.on_press_end(false, ctx)) {
                     self.redraw();
@@ -3044,7 +3110,10 @@ impl App {
                 if self.size == SizeClass::Expanded && !touch::from_finger() {
                     let (x, y) = self.dip_from_lparam(lparam);
                     self.hover.set_pointer(Some((x, y)));
+                    if self.panels[self.active].update_hint(Some((x, y))) { self.redraw(); }
+                    let old = self.toolbar_state().hot;
                     self.apply_hover();
+                    if old != self.toolbar_state().hot { self.redraw(); }
                     // The pointer over a scrolling tab shows its bar.
                     if self.scroll.is_some_and(|i| i.over(x, y)) && Self::now_ms().saturating_sub(self.bar_woke) > BAR_WAKE_MS {
                         self.sync_scrollbar(self.scroll, true);
@@ -3055,7 +3124,8 @@ impl App {
             WM_MOUSELEAVE => {
                 self.tracking_leave = false;
                 self.hover.set_pointer(None);
-                self.apply_hover();
+                if self.size == SizeClass::Expanded && self.panels[self.active].update_hint(None) { self.redraw(); }
+                self.refresh_toolbar();
                 self.schedule_collapse();
                 Some(LRESULT(0))
             }
@@ -3139,6 +3209,8 @@ impl App {
                 Some(LRESULT(0))
             }
             WM_LBUTTONUP => {
+                self.hover.set_pressed(None);
+                self.refresh_toolbar();
                 if self.tab_drag.is_some() {
                     // Saved before letting go, as with sliders below.
                     let moved = self.end_tab_drag();
@@ -3228,8 +3300,12 @@ impl App {
             }
             WM_APP_TRAY => {
                 let mouse = (lparam.0 as u32) & 0xFFFF;
-                if mouse == WM_RBUTTONUP || mouse == WM_LBUTTONUP {
+                if mouse == WM_RBUTTONUP {
                     self.show_app_menu();
+                } else if matches!(mouse, WM_LBUTTONUP | 0x203 | 0x400 | 0x401) {
+                    // Left click activates the notch; right click owns the
+                    // tray menu, matching the normal Windows tray contract.
+                    self.open_controls();
                 }
                 Some(LRESULT(0))
             }
@@ -3320,7 +3396,7 @@ fn choose_monitor(cfg: &Config, current: Option<&str>) -> Option<MonitorInfo> {
 fn open_settings_file() {
     let path = config::config_path();
     if !path.exists() {
-        let _ = std::fs::write(&path, "# PixelPerch settings. Empty = all defaults. See README for every option.\n");
+        let _ = std::fs::write(&path, "# Hwiniland settings. Empty = all defaults. See README for every option.\n");
     }
     unsafe {
         ShellExecuteW(None, w!("open"), &HSTRING::from(path.as_os_str()), None, None, SW_SHOWNORMAL);
@@ -3393,54 +3469,39 @@ fn draw_weather_vfx(p: &mut Painter, area: RectF, sky: crate::widgets::sky::Sky,
     use crate::widgets::sky::Sky;
     use crate::config::Rgba;
     use windows::Foundation::Numerics::Vector2;
-    let r = area.inset(8.0);
-    if r.w < 20.0 || r.h < 4.0 { return; }
+    // Keep the weather layer graphic and restrained, like iOS Lock Screen:
+    // crisp strokes, no blurred bands, and no geometry reaching the rounded
+    // edge of the island.
+    let r = area.inset(12.0);
+    if r.w < 32.0 || r.h < 16.0 { return; }
     let animate = crate::ui::hover::animations_on();
-    let count = 3;
+    let count = 5;
     p.push_clip(r);
     for i in 0..count {
-        let seed = i as f32 * 0.618034;
-        let period = 6000 + i as u64 * 1300;
-        let t = if animate { (now % period) as f32 / period as f32 } else { 0.35 };
-        let u = (seed + t).fract();
-        let fade = (std::f32::consts::PI * u).sin().powi(2);
-        let ink = Rgba(rim.0, rim.1, rim.2, (fade * 32.0) as u8);
-        let x = r.x + r.w * (seed + 0.08 * (t * std::f32::consts::TAU).sin()).rem_euclid(1.0);
+        let seed = (i as f32 * 0.37 + 0.11).fract();
+        let period = 5200 + i as u64 * 700;
+        let t = if animate { (now % period) as f32 / period as f32 } else { 0.45 };
+        let u = (seed + t * 0.72).fract();
+        let ink = Rgba(rim.0, rim.1, rim.2, 76);
+        let x = r.x + r.w * seed;
         let y = r.y + r.h * u;
         match sky {
             Sky::Rain | Sky::Storm => {
-                let len = (5.0 + i as f32 * 2.0).min(r.h);
-                p.weather_line(&[Vector2 { x, y }, Vector2 { x: x - len * 0.28, y: y + len }], 0.8, ink);
+                let len = 4.0 + (i % 2) as f32 * 2.0;
+                p.weather_line(&[Vector2 { x, y }, Vector2 { x: x - 1.2, y: y + len }], 0.75, ink);
             }
             Sky::Snow => {
-                let radius = (5.0 + i as f32 * 2.0).min(r.h * 0.3);
-                for arm in 0..6 {
-                    let a = arm as f32 * std::f32::consts::TAU / 6.0 + t;
-                    let (sn, cs) = a.sin_cos();
-                    let pt = |d: f32, side: f32| Vector2 { x: x + radius*(cs*d-sn*side), y: y + radius*(sn*d+cs*side) };
-                    p.weather_line(&[pt(0.0,0.0),pt(1.0,0.0)], 0.65, ink);
-                    p.weather_line(&[pt(0.48,-0.24),pt(0.72,0.0),pt(0.48,0.24)], 0.65, ink);
-                }
+                p.circle(x, y, 1.35, Rgba(rim.0, rim.1, rim.2, 92));
             }
             Sky::Fog | Sky::Cloudy | Sky::Partly => {
-                let w = r.w * 0.68;
-                let amp = (r.h * 0.08).min(12.0);
-                let pts: [Vector2; 17] = std::array::from_fn(|j| {
-                    let q = j as f32 / 16.0;
-                    Vector2 { x: r.x + (r.w-w)*u + q*w, y: r.y + r.h*(0.18+0.6*seed.fract()) + amp*(q*std::f32::consts::TAU+t*std::f32::consts::TAU).sin() }
-                });
-                p.weather_line(&pts, 0.8, ink);
+                let y = r.y + r.h * (0.25 + seed * 0.5);
+                p.weather_line(&[Vector2 { x: r.x + r.w * seed, y }, Vector2 { x: r.x + r.w * seed + 18.0, y }], 0.8, ink);
             }
             Sky::Clear if day => {
-                // Nested translucent strokes approximate soft diagonal rays without blur.
-                let start = Vector2 { x: r.x+r.w*(0.72+i as f32*0.055), y: r.y };
-                let end = Vector2 { x: start.x-r.h*0.75, y: r.y+r.h };
-                let alpha = (5.0+fade*10.0) as u8;
-                for (width, a) in [(12.0,alpha/3),(6.0,alpha/2),(2.0,alpha)] {
-                    p.weather_line(&[start,end],width,Rgba(255,218,140,a));
-                }
+                let y = r.y + r.h * (0.20 + seed * 0.55);
+                p.weather_line(&[Vector2 { x: r.x + r.w * seed, y }, Vector2 { x: r.x + r.w * seed + 5.0, y }], 0.75, Rgba(255, 221, 148, 90));
             }
-            Sky::Clear => p.circle(x,y,0.7+fade*0.5,ink),
+            Sky::Clear => p.circle(x, y, 0.8, ink),
         }
     }
     p.pop_clip();
@@ -3530,6 +3591,8 @@ mod tests {
         assert!(comes_to_front(SizeClass::Level, false));
         assert!(!comes_to_front(SizeClass::Collapsed, false), "closed, it stays put");
         assert!(!comes_to_front(SizeClass::Idle, false));
+        assert!(!comes_to_front(SizeClass::Level, true));
+        assert!(!comes_to_front(SizeClass::Popup, true));
         assert!(!comes_to_front(SizeClass::Expanded, true), "never over a game holding the screen (#37)");
     }
 

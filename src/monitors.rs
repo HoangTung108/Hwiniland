@@ -131,7 +131,18 @@ pub fn game_holds_screen() -> bool {
     unsafe { SHQueryUserNotificationState() }.is_ok_and(|s| s == QUNS_RUNNING_D3D_FULL_SCREEN)
 }
 
-/// Exclusive Direct3D or a foreground borderless fullscreen window.
+/// A fullscreen browser or player alone is not evidence of a game.
+fn game_window(class: &str, path: Option<&str>) -> bool {
+    if matches!(class, "UnityWndClass" | "UnrealWindow" | "Valve001" | "RiotWindowClass") {
+        return true;
+    }
+    let Some(path) = path else { return false };
+    let path = path.to_ascii_lowercase();
+    path.ends_with("-win64-shipping.exe") || path.ends_with("-win32-shipping.exe")
+        || path.contains(r"\xboxgames\") || path.contains(r"\steamapps\common\")
+}
+
+/// Exclusive Direct3D or a recognized borderless fullscreen game.
 pub fn game_mode_active() -> bool {
     use windows::Win32::Graphics::Gdi::{MonitorFromWindow, MONITOR_DEFAULTTONEAREST, MONITORINFO};
     use windows::Win32::System::Threading::GetCurrentProcessId;
@@ -152,7 +163,10 @@ pub fn game_mode_active() -> bool {
         let screen = RectI { left: m.left, top: m.top, right: m.right, bottom: m.bottom };
         let framed = GetWindowLongW(hwnd, GWL_STYLE) as u32 & (WS_CAPTION.0 | WS_THICKFRAME.0) != 0;
         let class = crate::taskbar::winwatch::class_of(hwnd);
-        !is_desktop(&class) && is_fullscreen(w, screen, &class) && (!framed || (!IsZoomed(hwnd).as_bool() && w == screen))
+        if !is_fullscreen(w, screen, &class) || (framed && (IsZoomed(hwnd).as_bool() || w != screen)) {
+            return false;
+        }
+        game_window(&class, crate::taskmgr::sys::exe_path(pid).as_deref())
     }
 }
 
@@ -172,6 +186,16 @@ pub fn cursor_monitor() -> Option<MonitorInfo> {
 mod tests {
     use super::*;
     use crate::config::FollowMode;
+
+    #[test]
+    fn fullscreen_apps_need_game_evidence() {
+        assert!(!game_window("Chrome_WidgetWin_1", Some(r"C:\Browser\chrome.exe")));
+        assert!(!game_window("QtWindow", Some(r"C:\Video\vlc.exe")));
+        assert!(!game_window("Unknown", None));
+        assert!(game_window("UnityWndClass", None));
+        assert!(game_window("UnrealWindow", None));
+        assert!(game_window("Unknown", Some(r"D:\SteamApps\Common\Game\game.exe")));
+    }
     use crate::layout::RectI;
 
     fn mons() -> Vec<MonitorInfo> {
